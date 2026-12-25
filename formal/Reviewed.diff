@@ -1,0 +1,11 @@
+--- original/Reviewed.tla
++++ mutated/Reviewed.tla
+@@ -16,7 +16,7 @@
+ Inspect ==
+   /\ bound = "-" /\ ~sealed /\ phase = "Review" /\ current
+   /\ remote # "invalid" \/ Fault = "schema"
+-  /\ bound' = remote
++  /\ bound' = CASE remote = "A" -> "B" [] remote = "B" -> "A" [] OTHER -> remote
+   /\ UNCHANGED <<vars,remote,seen,outcome,settled,bad>>
+ GrantR(w) == /\ Grant(w) /\ (bound # "-" \/ Fault = "blind")
+              /\ UNCHANGED extra

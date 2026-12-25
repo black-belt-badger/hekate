@@ -1,0 +1,15 @@
+--- original/Shutdown.tla
++++ control/Shutdown.tla
+@@ -12,8 +12,10 @@
+ Dispose(d) == /\ release \in Outcomes /\ stop \in Outcomes /\ dispose = "-"
+               /\ dispose' = d /\ UNCHANGED <<release,stop,ticket,overlapped>>
+ Publish == /\ dispose \in Outcomes /\ ticket = <<>>
+-           /\ ticket' = <<release,stop,dispose>>
+-           /\ UNCHANGED <<release,stop,dispose,overlapped>>
++           /\ stop' = IF overlapped THEN dispose ELSE stop
++           /\ dispose' = IF overlapped THEN stop ELSE dispose
++           /\ ticket' = <<release,stop',dispose'>>
++           /\ UNCHANGED <<release,overlapped>>
+ Next == Publish \/ \E x \in Outcomes : Finish(x) \/ Stop(x) \/ Dispose(x)
+ Spec == Init /\ [][Next]_vars
+ Order == dispose \in Outcomes => (release \in Outcomes /\ stop \in Outcomes)

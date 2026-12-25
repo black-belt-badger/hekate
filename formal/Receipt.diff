@@ -1,0 +1,12 @@
+--- original/Receipt.tla
++++ mutated/Receipt.tla
+@@ -41,7 +41,8 @@
+        /\ delivery' = CASE delivery = "media" -> "ok" [] delivery = "ok" -> "media" [] OTHER -> delivery
+        /\ issue' = Body(delivery')
+      ELSE UNCHANGED <<delivery,issue>>
+-  /\ UNCHANGED <<date,status,first,owners,repairs>>
++  /\ status' = IF date = "jul" /\ issue = "short" THEN IF status = 200 THEN 404 ELSE 200 ELSE status
++  /\ UNCHANGED <<date,first,owners,repairs>>
+ Repair ==
+   /\ step = "repair" /\ step' = "ready" /\ repairs' = repairs+1
+   /\ UNCHANGED <<date,status,delivery,issue,first,owners,releases>>

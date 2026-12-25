@@ -1,0 +1,37 @@
+"""Only an intended runtime witness counts. Compilation failures cannot pass."""
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+source = Path(__file__).resolve().parents[1]
+cases = [
+    ("MCP", "Stopped terminal -> Halted h terminal", "Stopped _ -> Halted h why", "masked endpoint loss"),
+    ("MCP", "0 (Just version) summary", "0 (Just version) (summary >> Nothing)", "missing initial offer"),
+    ("MCP/Client", "approved /= def -> failure", "approved /= def && False -> failure", "changed declaration issued"),
+    ("MCP/Client", "generation /= sessionNo", "(generation /= sessionNo && False)", "old pairing reached invocation"),
+    ("MCP/Client", "poisonedAtExit /= Nothing", "poisonedAtExit /= Nothing && False", "invalid preparation reached approval"),
+    ("MCP/Client", "currentEpoch /= version", "currentEpoch /= version && False", "invalid preparation reached approval"),
+]
+
+
+def run(path):
+    return subprocess.run(["bash", "check.sh", "--fourteen-only"], cwd=path, text=True,
+                          capture_output=True, timeout=160)
+
+
+base = run(source)
+if base.returncode or base.stdout.count("PASS v14 ") != 7 or base.stdout.count("PASS v14.1 ") != 16:
+    raise RuntimeError(base.stdout + base.stderr)
+for module, before, after, witness in cases:
+    with tempfile.TemporaryDirectory() as tmp:
+        path = shutil.copytree(source, Path(tmp)/"trial", ignore=shutil.ignore_patterns("dist-newstyle"))
+        file = path / "src" / (module + ".hs")
+        original = file.read_text()
+        if original.count(before) != 1:
+            raise RuntimeError(before)
+        file.write_text(original.replace(before, after))
+        result = run(path)
+        if result.returncode != 1 or ("user error (" + witness + ")") not in result.stderr:
+            raise RuntimeError(result.stdout + result.stderr)
+        print("DETECTED", before, witness, flush=True)

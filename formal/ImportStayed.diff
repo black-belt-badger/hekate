@@ -1,0 +1,12 @@
+--- original/Admission.tla
++++ control/Admission.tla
+@@ -44,7 +44,8 @@
+ Import ==
+   /\ stage = "import" /\ (Fits(ticketKey) \/ Fault = "import")
+   /\ (Fault = "initial" \/ ticketKey[1] + 79 <= 61440)
+-  /\ stage' = StartStage /\ attempt' = "imported"
++  /\ stage' = IF ticketKey = <<5,0>> THEN "import" ELSE StartStage
++  /\ attempt' = "imported"
+   /\ UNCHANGED <<allvars,denied>>
+ \* Omitted metadata and extension objects are both well formed.
+ \* A malformed initialized notification cannot authorize normal traffic.

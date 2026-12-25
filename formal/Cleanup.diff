@@ -1,0 +1,20 @@
+--- original/Cleanup.tla
++++ mutated/Cleanup.tla
+@@ -39,13 +39,14 @@
+   /\ UNCHANGED <<route,raw,recorded,quarantine,traffic,stop,ticket>>
+ Publish ==
+   /\ phase = "publish" /\ phase' = "done"
+-  /\ LET s == Guard(stop,"stop")
+-         d == Guard(dispose,"dispose")
++  /\ LET s == Guard(dispose,"stop")
++         d == Guard(stop,"dispose")
+          outcome == IF s = "failed" THEN
+                       IF d = "failed" /\ Fault # "both" THEN "BothFailed" ELSE "StopFailed"
+                     ELSE IF d = "failed" THEN "DisposalFailed" ELSE "Clean"
+      IN ticket' = IF "escaped" \in {s,d} THEN <<>> ELSE <<quarantine,outcome>>
+-  /\ UNCHANGED <<route,raw,recorded,quarantine,traffic,stop,dispose>>
++  /\ stop' = dispose /\ dispose' = stop
++  /\ UNCHANGED <<route,raw,recorded,quarantine,traffic>>
+ Next == (\E m \in Modes : Release(m) \/ Stop(m) \/ Dispose(m)) \/ Decide \/ Publish
+ Spec == Init /\ [][Next]_vars
+ 

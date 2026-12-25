@@ -1,0 +1,43 @@
+"""Supply the same elapsed duration at two subsecond phases to the July queue peer."""
+import json, sys, tempfile, types
+from pathlib import Path
+if not __debug__: raise RuntimeError("Enable assertions")
+sys.path.insert(0,str(Path(sys.argv[1]).resolve()))
+import peer
+
+def trial(http,phase,elapsed):
+    with tempfile.TemporaryDirectory() as work:
+        path=Path(work)/'queue.db'
+        q=peer.Peer(path,peer.JUL,http)
+        try:
+            q.db.execute("insert into jobs(ticket,title) values('A','Dispatch')")
+            meta={peer.PREFIX+"protocolVersion":peer.JUL,peer.PREFIX+"clientCapabilities":{}}
+            params={"name":"queue.claim","arguments":dict(target='A',subject='Dispatch',expected=1,worker='Ada',reference='ref'),"_meta":meta}
+            body=dict(jsonrpc="2.0",method="tools/call",id=5,params=params)
+            headers={"MCP-Protocol-Version":peer.JUL,"Mcp-Method":"tools/call","Mcp-Name":"queue.claim"} if http else {}
+            start=1_800_000_000+phase
+            peer.time=types.SimpleNamespace(time=lambda:start)
+            status,_,initial=q.handle(body,headers)
+            assert status==200 and initial["result"]["resultType"]=="input_required"
+            expiry,=q.db.execute("select expires from offers").fetchone()
+            params["requestState"]=initial["result"]["requestState"]
+            body["id"]=6
+            peer.time=types.SimpleNamespace(time=lambda:start+elapsed)
+            status,_,final=q.handle(body,headers)
+            assert status==200 and final["result"]["resultType"]=="complete"
+            result=final["result"]
+            assigned=not result.get("isError",False)
+            row=tuple(q.db.execute("select ticket,title,version,assignee,operation from jobs").fetchone())
+            if assigned:
+                assert row==('A','Dispatch',2,'Ada','ref')
+            else:
+                assert row==('A','Dispatch',1,None,None)
+                assert result["content"]==[dict(type="text",text="This review is no longer available")]
+            assert not q.db.execute("select * from offers").fetchall()
+            print(json.dumps(dict(date=peer.JUL,via="http" if http else "stdio",phase=phase,storedTTL=expiry-start,elapsed=elapsed,assigned=assigned,expected=elapsed<120)))
+            return assigned
+        finally:
+            q.db.close()
+for h in (False,True):
+    for delay,expected in [(119,(True,True)),(119.5,(True,True)),(120,(False,False))]:
+        assert tuple(trial(h,offset,delay) for offset in (0.125,0.875))==expected

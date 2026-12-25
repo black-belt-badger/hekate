@@ -1,0 +1,15 @@
+cabal-version: 3.0
+name: mcp-fourteen
+version: 0.0.14.14
+build-type: Simple
+license: BSD-3-Clause
+license-file: LICENSE
+synopsis: Private iteration fourteen experiment
+extra-source-files: *.md, *.sh, formal/*.diff, formal/*.cfg, formal/*.tla, formal/*.sh, cabal.project, checks/*.hs, checks/*.hs.fail, checks/*.py, checks/*.sh, checks/fixtures/*.hs, examples/*.hs, examples/*.py
+library
+  hs-source-dirs: src
+  exposed-modules: MCP, MCP.Host, MCP.Shape
+  other-modules: MCP.Definition, MCP.Client, MCP.Contract, MCP.Server, MCP.Stdio, MCP.Attempt, MCP.Mirrors, MCP.Runtime, MCP.Wire, MCP.Output
+  build-depends: base >=4.20 && <5, aeson >=2, scientific, text, bytestring, deepseq, base64-bytestring
+  default-language: GHC2021
+  ghc-options: -Wall -Werror

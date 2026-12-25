@@ -1,0 +1,18 @@
+cabal-version: 3.0
+name: triage
+version: 0.2.0.14
+build-type: Simple
+license: BSD-3-Clause
+synopsis: Private work queue consumer for the v14.14 experiment
+extra-source-files: *.hs, *.py, *.sh, *.md, cabal.project
+
+executable triage
+  main-is: Main.hs
+  other-modules: Queue, Supervisor, Transport
+  hs-source-dirs: app
+  build-depends: base >=4.20 && <5, aeson >=2, bytestring, deepseq, text, process,
+                 mcp-fourteen ==0.0.14.14
+  default-language: GHC2021
+  default-extensions: OverloadedStrings
+  -- Queue fields are literal data, including +RTS, -RTS and --RTS.
+  ghc-options: -Wall -Werror -threaded -rtsopts=ignore

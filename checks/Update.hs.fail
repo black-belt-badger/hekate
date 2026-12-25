@@ -1,0 +1,4 @@
+module Update where
+import qualified MCP.Client as C
+replace :: C.Next s a -> C.Next s a
+replace k = k { C.resume = undefined }
