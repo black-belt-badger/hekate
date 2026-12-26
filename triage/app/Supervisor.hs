@@ -6,7 +6,7 @@ import Data.Aeson (Value, encode, object, (.=))
 import qualified Data.ByteString.Char8 as B
 import qualified Data.ByteString.Lazy as L
 import Data.Text (Text)
-import MCP
+import Hekate
 import System.IO (hIsTerminalDevice, stdout)
 import Control.Monad (unless, when)
 import Data.IORef (newIORef, atomicModifyIORef')

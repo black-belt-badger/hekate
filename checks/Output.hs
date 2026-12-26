@@ -8,7 +8,7 @@ import Control.Monad (unless,forM)
 import qualified Data.ByteString as B
 import System.IO (hClose,hFlush)
 import System.Posix.IO (createPipe,fdToHandle)
-import MCP.Output (serialized)
+import Hekate.Output (serialized)
 
 main :: IO ()
 main = do

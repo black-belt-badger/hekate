@@ -1,6 +1,7 @@
 """Fifth-review survivors and a positive control. Require named assertion failures."""
 from pathlib import Path
 import shutil
+import trial
 import subprocess
 import tempfile
 
@@ -14,7 +15,7 @@ cases=[
      "opaque cursor finds a second-page match"),
 ]
 def run(path):
-    return subprocess.run(["bash","check.sh","--regression-only"],cwd=path,timeout=80,
+    return trial.run(["bash","check.sh","--regression-only"],cwd=path,timeout=80,
                           stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
 
 original=run(root)
@@ -23,7 +24,7 @@ for module,old,new,expected in cases:
     with tempfile.TemporaryDirectory() as tmp:
         path=Path(tmp)/"trial"
         shutil.copytree(root,path,ignore=shutil.ignore_patterns("dist-newstyle",".git"))
-        target=path/"src"/"MCP"/(module+".hs")
+        target=path/"src"/"Hekate"/(module+".hs")
         source=target.read_text()
         assert source.count(old)==1,old
         target.write_text(source.replace(old,new))

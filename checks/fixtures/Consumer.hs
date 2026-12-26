@@ -4,8 +4,8 @@ module Consumer where
 
 import Data.Text (Text)
 import GHC.Generics (Generic)
-import MCP.Contract
-import MCP.Client
+import Hekate.Contract
+import Hekate.Client
 
 data Basket = Basket { region :: Text, units :: Portable } deriving Generic
 data Money = Money { currency :: Text, cents :: Portable } deriving Generic

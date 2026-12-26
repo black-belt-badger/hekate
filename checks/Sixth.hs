@@ -17,10 +17,10 @@ import GHC.Conc (threadStatus,ThreadStatus(..))
 import System.Posix.IO (createPipe,fdToHandle)
 import System.IO
 import System.Timeout
-import qualified MCP.Server as S
-import qualified MCP.Stdio as D
-import MCP.Client
-import MCP.Contract (Revision(..),portable)
+import qualified Hekate.Server as S
+import qualified Hekate.Stdio as D
+import Hekate.Client
+import Hekate.Contract (Revision(..),portable)
 import qualified Author
 import Consumer
 

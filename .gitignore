@@ -1,0 +1,5 @@
+.stack-work/
+dist-newstyle/
+.hekate/
+__pycache__/
+*.pyc

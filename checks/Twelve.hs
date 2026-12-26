@@ -6,10 +6,10 @@ import Control.Exception (try,IOException)
 import Control.Monad (forM_,when,unless)
 import Data.IORef
 import qualified Data.ByteString as B
-import MCP
-import MCP.Shape
+import Hekate
+import Hekate.Shape
 import Data.Aeson (Value(..))
-import qualified MCP.Host as H
+import qualified Hekate.Host as H
 import Checkout
 import SellerPolicy
 

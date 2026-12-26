@@ -12,13 +12,13 @@ import Data.IORef
 import qualified Data.Text as T
 import GHC.Clock
 import Data.List (sort)
-import qualified MCP.Stdio as D
+import qualified Hekate.Stdio as D
 import qualified System.Posix.IO as P
 import System.IO
 import System.Timeout
-import MCP.Client
-import MCP.Contract (Revision(..),portable)
-import qualified MCP.Server as S
+import Hekate.Client
+import Hekate.Contract (Revision(..),portable)
+import qualified Hekate.Server as S
 import qualified Author
 import Consumer
 

@@ -8,8 +8,8 @@ import qualified Data.ByteString.Lazy.Char8 as L
 import Data.IORef (IORef, newIORef, readIORef, writeIORef)
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as UTF8
-import MCP
-import qualified MCP.Host as H
+import Hekate
+import qualified Hekate.Host as H
 import System.Environment (lookupEnv)
 import System.Exit (ExitCode(..))
 import System.IO (hClose, hFlush)

@@ -11,10 +11,10 @@ import qualified Data.ByteString.Char8 as B
 import qualified Data.ByteString.Lazy as L
 import Data.IORef
 import System.IO
-import MCP.Client
-import MCP.Contract (Revision(..),portable)
+import Hekate.Client
+import Hekate.Contract (Revision(..),portable)
 import QuoteTerms (Terms(..))
-import qualified MCP.Server as S
+import qualified Hekate.Server as S
 import qualified Author
 import Consumer
 import qualified QuoteTerms as Q

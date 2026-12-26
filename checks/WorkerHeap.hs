@@ -6,8 +6,8 @@ import qualified Data.ByteString as B
 import Data.IORef
 import Checkout
 import SellerPolicy
-import MCP
-import qualified MCP.Host as H
+import Hekate
+import qualified Hekate.Host as H
 import System.Mem (performMajorGC)
 import GHC.Stats
 import System.Environment (getArgs)

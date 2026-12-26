@@ -1,5 +1,5 @@
 {-# LANGUAGE OverloadedStrings, RankNTypes, RoleAnnotations #-}
-module MCP.Client
+module Hekate.Client
   ( Client, withClient, completion, Ticket, awaitCompletion, pollCompletion, Recovery(..), Cleanup(AcquisitionFailed,Clean,StopFailed,DisposalFailed,BothFailed,Pending,Quarantined), awaitCleanup, Connection, connection, fixture, Settings(..), Cause(..), Phase(..), Block(..), defaults, Binding(..), Frame(..), Response(..), Exchange
   , Incoming(..), ControlPost(..), Control(..), Release(..), BodyFailure(..), httpConnection, standardSettings, deadlineAfter
   , Context, newContext, rotate, probeContext
@@ -24,11 +24,11 @@ import Data.Maybe (listToMaybe, mapMaybe)
 import Data.Scientific (Scientific)
 import Data.List (nub,sort)
 import Data.Text (Text)
-import MCP.Attempt
-import MCP.Contract
-import MCP.Mirrors (eligibility, Eligibility(..), ignoreMirrors, compilePlan, headers, encodeHeader)
-import MCP.Runtime (Evidence(..))
-import MCP.Wire
+import Hekate.Attempt
+import Hekate.Contract
+import Hekate.Mirrors (eligibility, Eligibility(..), ignoreMirrors, compilePlan, headers, encodeHeader)
+import Hekate.Runtime (Evidence(..))
+import Hekate.Wire
 
 type role Run nominal
 newtype Run s = Run Operation

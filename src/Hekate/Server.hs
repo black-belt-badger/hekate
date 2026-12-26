@@ -1,5 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
-module MCP.Server (buildDisplay, Service, Intake(..), receiveCall, VendorKey, vendorKey, Decision(..), prepare, prepareCheckedService, exchange, onValidated, expireSession) where
+module Hekate.Server (buildDisplay, Service, Intake(..), receiveCall, VendorKey, vendorKey, Decision(..), prepare, prepareCheckedService, exchange, onValidated, expireSession) where
 
 import Control.Concurrent.MVar
 import Control.DeepSeq (NFData,force)
@@ -9,9 +9,9 @@ import qualified Data.ByteString as B
 import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Text.Encoding (decodeUtf8)
-import MCP.Contract
-import MCP.Mirrors (compilePlan, matches, decodeHeader)
-import MCP.Wire
+import Hekate.Contract
+import Hekate.Mirrors (compilePlan, matches, decodeHeader)
+import Hekate.Wire
 
 -- One operation per prepared service for this slice.
 data Decision o = Return o | Refuse Text | AskAgain Text

@@ -1,0 +1,45 @@
+name: Linux
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        command: [test, verify]
+    env:
+      BUILD_JOBS: "2"
+      MODEL_JOBS: "2"
+      EXEC_JOBS: "2"
+      PR_HEAD: ${{ github.event.pull_request.head.sha }}
+      WORKFLOW_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Linux prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential ca-certificates curl git libffi-dev libgmp-dev libncurses-dev patch procps python3 python3-yaml xz-utils zlib1g-dev
+      - name: Run project command
+        run: ./scripts/hekate ${{ matrix.command }} "$RUNNER_TEMP/evidence"
+      - name: Record conclusion
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidence"
+          printf '%s\n' "workflow=$WORKFLOW_URL" "tested=$GITHUB_SHA" "head=$PR_HEAD" "checks=${{ job.status }}" >> "$RUNNER_TEMP/evidence/summary.txt"
+          cat "$RUNNER_TEMP/evidence/summary.txt" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: hekate-${{ matrix.command }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: error

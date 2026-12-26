@@ -10,9 +10,9 @@ import qualified Data.ByteString as B
 import Data.Text.Encoding
 import Data.Text.Encoding.Error (UnicodeException)
 import Data.Aeson (object, Value(String), (.=))
-import MCP
-import MCP.Shape (noArguments)
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape (noArguments)
+import qualified Hekate.Host as H
 
 data Mode = Normal | DecodeBody | DecodeField | DecodeSpine | StrictField | IssueClock | ReceiptClock
           | Reply | ReplyBody | ReplyField | ReplyName | ReplyStrict | ReplyClock | ReplyCaught | ReplyCancelled

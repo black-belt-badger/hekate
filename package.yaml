@@ -1,0 +1,73 @@
+name: hekate
+version: 0.1.0.0
+github: black-belt-badger/hekate
+license: BSD-3-Clause
+license-file: LICENSE
+maintainer: https://github.com/black-belt-badger/hekate/issues
+category: Network
+synopsis: Typed MCP tool callers and publishers
+description: |
+  A tools profile with explicit decisions, bounded interactions and
+  observable endpoint cleanup for stdio and HTTP adapters.
+language: GHC2021
+extra-source-files:
+- "*.md"
+- "*.sh"
+- cabal.project
+- package.yaml
+- stack.yaml
+- stack.yaml.lock
+- scripts/hekate
+- scripts/*.sh
+- scripts/*.py
+- scripts/*.tsv
+- formal/*.diff
+- formal/*.cfg
+- formal/*.tla
+- formal/*.sh
+- checks/*.hs
+- checks/*.hs.fail
+- checks/*.py
+- checks/*.sh
+- checks/fixtures/*.hs
+- examples/*.hs
+- examples/*.py
+dependencies:
+- base >= 4.20 && < 5
+- text >= 2 && < 3
+- aeson >= 2 && < 3
+library:
+  source-dirs: src
+  exposed-modules:
+  - Hekate
+  - Hekate.Host
+  - Hekate.Shape
+  dependencies:
+  - base64-bytestring >= 1.2 && < 2
+  - bytestring >= 0.11 && < 0.13
+  - deepseq >= 1.4 && < 1.6
+  - scientific >= 0.3 && < 0.4
+tests:
+  hekate-test:
+    main: Spec.hs
+    source-dirs: test
+    dependencies:
+    - hekate
+    - hspec >= 2.11 && < 3
+    - QuickCheck >= 2.15 && < 3
+    build-tools:
+    - hspec-discover:hspec-discover >= 2.11 && < 3
+    # check.sh also compiles the imported white-box peer against this DB.
+    when:
+      condition: flag(wire-tests)
+      dependencies:
+      - case-insensitive >= 1.2 && < 2
+      - http-types >= 0.12 && < 0.13
+      - wai >= 3.2 && < 4
+      - warp >= 3.3 && < 4
+      - unix >= 2.8 && < 3
+flags:
+  wire-tests:
+    description: Include dependencies for the independent HTTP verification runners
+    manual: true
+    default: false

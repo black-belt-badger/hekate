@@ -11,9 +11,9 @@ import System.Timeout (timeout)
 import qualified Data.Aeson.KeyMap as K
 import qualified Data.Aeson.Key as Key
 import Data.IORef
-import MCP.Client
-import MCP.Contract
-import qualified MCP.Server as S
+import Hekate.Client
+import Hekate.Contract
+import qualified Hekate.Server as S
 import Consumer
 import qualified QuoteTerms as Q
 import System.IO

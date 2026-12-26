@@ -51,7 +51,7 @@ These projections are finite. Enabledness does not guarantee scheduling. The cor
 
 [Delivery](formal/Delivery.tla) projects one live job, up to two recognized notices and a shutdown. Reply suppression, queued delivery, actual interruption, resource release and join are separate steps. The [runner](formal/delivery.sh) exhausts 70 states. Ownership persists across reader retirement. At most one interrupt reaches the job. A queued send remains enabled, either release result remains possible, and joining requires a terminal release. A failed release must be reported. No later stop changes a committed reply.
 
-Eight injected faults cover second sends from either source, absent or orphaned delivery, a blocked send, premature join, hidden failure and retraction. Five ordered witnesses cover repeat or shutdown during release, teardown with delivery still queued, failed release after a repeat, and two notices after commitment. In [the implementation](src/MCP/Stdio.hs) the sender owns the interrupt, its completion cell acknowledges delivery, and the worker has its own join barrier. [Booking](checks/Booking.hs) pauses a real handler and observes the sender before terminating the reader.
+Eight injected faults cover second sends from either source, absent or orphaned delivery, a blocked send, premature join, hidden failure and retraction. Five ordered witnesses cover repeat or shutdown during release, teardown with delivery still queued, failed release after a repeat, and two notices after commitment. In [the implementation](src/Hekate/Stdio.hs) the sender owns the interrupt, its completion cell acknowledges delivery, and the worker has its own join barrier. [Booking](checks/Booking.hs) pauses a real handler and observes the sender before terminating the reader.
 
 Delivery abstracts away date-specific recognition, normal handler completion racing a send, write failure, unrelated jobs and scheduler fairness. The committed branch assumes successful release. It covers the cancellation decision at commitment. Teardown of blocked output is separate. This finite projection and Intake have a manual correspondence with the code.
 
@@ -88,7 +88,7 @@ The conditional read guarantee is an enabled transition. It does not force a net
 
 | Model | Runtime correspondence |
 | --- | --- |
-| `Inspect` binds one valid declaration before `GrantR`. `Known` and `Compatible` exclude blind grants and invalid bindings. | [selectTool](src/MCP/Client.hs) reuses the bounded resolver without sending a business request. [withReviewed](src/MCP.hs) creates a fresh bound interaction after selection. |
+| `Inspect` binds one valid declaration before `GrantR`. `Known` and `Compatible` exclude blind grants and invalid bindings. | [selectTool](src/Hekate/Client.hs) reuses the bounded resolver without sending a business request. [withReviewed](src/Hekate.hs) creates a fresh bound interaction after selection. |
 | `Change` can replace a remote declaration at any time. `Sample` stores the last observed value. `BoundAtIssue` compares that sample to the binding at reservation. `ResetScan` discards it on retry or promotion. | The client compares the complete parsed tool declaration, context epoch and negotiated generation on a fresh scan. Admission still enforces the context and deadline. Drift after sampling remains possible. |
 | `JoinedOnReturn` requires a closed, terminal interaction without a running worker when the supervisor returns. `FinishR` requires eventual return after owner exit under weak fairness. | `supervise` executes synchronously in its caller, releases the serial gate on exceptions and leaves observation with the supervisor. |
 | `Lose` can leave either durable state. `NoGuess` prevents confirmation from either loss. `Verified` requires a committed effect. `OutcomeStable` preserves an accepted answer. | [Triage](triage/app/Queue.hs) checks the caller-supplied approval in a new operation. The model represents lookup evidence with four possible observations. It cannot verify the database transaction or the identity predicate. |
@@ -165,10 +165,10 @@ The verifier expects a particular invariant violation and exit code 12 for each 
 
 | Model | Prototype |
 | --- | --- |
-| Grant and Start | [MCP](src/MCP.hs) compares opaque choices, consumes one Work cell and claims a matching attempt under the operation gate. |
-| Leave, Seal, Exit | The bracket captures the first step. [Admission](src/MCP/Attempt.hs) seals before sweeping. No cursor lock is acquired by retirement. |
+| Grant and Start | [Hekate](src/Hekate.hs) compares opaque choices, consumes one Work cell and claims a matching attempt under the operation gate. |
+| Leave, Seal, Exit | The bracket captures the first step. [Admission](src/Hekate/Attempt.hs) seals before sweeping. No cursor lock is acquired by retirement. |
 | ReleaseClaim, InterruptReturn, Join | The masked finalizer renews the attempt and clears the running claim together. A closed owner causes another local sweep. The model merges the last private actions before join. |
-| Issue, Ask, Promote | [Attempt](src/MCP/Attempt.hs) and [Client](src/MCP/Client.hs) reserve or commit under context, endpoint and interaction gates. The public watch records a handoff only after acceptance. |
+| Issue, Ask, Promote | [Attempt](src/Hekate/Attempt.hs) and [Client](src/Hekate/Client.hs) reserve or commit under context, endpoint and interaction gates. The public watch records a handoff only after acceptance. |
 | Publish and Release | Outcome publication precedes release. Checked results and cleanup evidence remain separately observable. |
 
 This mapping is manual. TLC checks a finite transition system with fingerprinting. There is no mechanized proof that the Haskell implementation refines it. In particular the runtime must justify that no stalled reader holds the admission gate. [Lock contention tests](checks/Boundary.hs) and the [public stress tests](checks/Thirteen.hs) exercise that assumption.
@@ -189,6 +189,7 @@ bash formal/owner.sh "$out/owner"
 bash formal/receipt.sh "$out/receipt"
 bash formal/response.sh "$out/response"
 bash formal/cleanup.sh "$out/cleanup"
+bash formal/history.sh "$out/history"
 ```
 
-The [full verifier](verify.sh) repeats this stage on a hashed snapshot before compiling the prototype.
+The [full verifier](verify.sh) repeats this stage on a hashed snapshot before running any executable checks.

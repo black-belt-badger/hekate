@@ -7,8 +7,8 @@ import Control.Exception (SomeException,throwIO)
 import Control.Monad (unless,when)
 import Data.IORef
 import System.Timeout (timeout)
-import MCP
-import qualified MCP.Host as H
+import Hekate
+import qualified Hekate.Host as H
 import Checkout
 import SellerPolicy
 

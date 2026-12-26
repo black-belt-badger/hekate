@@ -5,9 +5,9 @@ import Data.IORef
 import qualified Data.ByteString.Lazy.Char8 as B
 import Data.Aeson (encode)
 import Data.List (sort)
-import MCP
-import MCP.Shape (textField)
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape (textField)
+import qualified Hekate.Host as H
 import System.IO
 
 main :: IO ()

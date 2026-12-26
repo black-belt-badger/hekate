@@ -7,9 +7,9 @@ import qualified Data.ByteString as B
 import Data.IORef
 import qualified Data.Text as T
 import Data.Text.Encoding (decodeUtf8, encodeUtf8)
-import MCP
-import MCP.Shape (textField)
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape (textField)
+import qualified Hekate.Host as H
 
 data Delivery = Raised | Deferred | Explicit | EagerUtf8 | LazyUtf8 | Raw deriving (Eq,Show)
 

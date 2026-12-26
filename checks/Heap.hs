@@ -9,11 +9,11 @@ import Data.Aeson (Value(..),decodeStrict',encode)
 import qualified Data.ByteString.Lazy as L
 import qualified Author
 import Consumer
-import MCP.Client
+import Hekate.Client
 import Scope (cleanScope)
 import Data.Word (Word64)
-import MCP.Contract
-import qualified MCP.Server as S
+import Hekate.Contract
+import qualified Hekate.Server as S
 import System.Mem (performMajorGC)
 import GHC.Stats
 import System.Environment (getArgs)

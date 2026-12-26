@@ -1,18 +1,79 @@
-cabal-version: 3.0
-name: triage
-version: 0.2.0.14
-build-type: Simple
-license: BSD-3-Clause
-synopsis: Private work queue consumer for the v14.14 experiment
-extra-source-files: *.hs, *.py, *.sh, *.md, cabal.project
+cabal-version: 2.2
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           triage
+version:        0.2.0.14
+synopsis:       Review and assign tickets with Hekate
+description:    A command line consumer of the Hekate library with a local SQLite peer.
+category:       Network
+homepage:       https://github.com/black-belt-badger/hekate#readme
+bug-reports:    https://github.com/black-belt-badger/hekate/issues
+maintainer:     https://github.com/black-belt-badger/hekate/issues
+license:        BSD-3-Clause
+license-file:   LICENSE
+build-type:     Simple
+extra-source-files:
+    PairScope.hs
+    admission.py
+    arguments.py
+    controlled_peer.py
+    diagnostics.py
+    exercise.py
+    expiry.py
+    lifetime.py
+    limits.py
+    lookup.py
+    negotiation.py
+    offer_clock.py
+    padding.py
+    peer.py
+    post.py
+    probe.py
+    queueops.py
+    receipt.py
+    receipt_peer.py
+    refusals.py
+    relay.py
+    repeated.py
+    restart.py
+    retirement.py
+    roundtrip.py
+    scenarios.py
+    wire.py
+    run.sh
+    verify.sh
+    FINDINGS.md
+    README.md
+    cabal.project
+    package.yaml
+
+source-repository head
+  type: git
+  location: https://github.com/black-belt-badger/hekate
 
 executable triage
   main-is: Main.hs
-  other-modules: Queue, Supervisor, Transport
-  hs-source-dirs: app
-  build-depends: base >=4.20 && <5, aeson >=2, bytestring, deepseq, text, process,
-                 mcp-fourteen ==0.0.14.14
+  other-modules:
+      Queue
+      Supervisor
+      Transport
+      Paths_triage
+  autogen-modules:
+      Paths_triage
+  hs-source-dirs:
+      app
+  default-extensions:
+      OverloadedStrings
+  ghc-options: -threaded -rtsopts=ignore
+  build-depends:
+      aeson ==2.*
+    , base >=4.20 && <5
+    , bytestring >=0.11 && <0.13
+    , deepseq >=1.4 && <1.6
+    , hekate ==0.1.0.0
+    , process ==1.6.*
+    , text ==2.*
   default-language: GHC2021
-  default-extensions: OverloadedStrings
-  -- Queue fields are literal data, including +RTS, -RTS and --RTS.
-  ghc-options: -Wall -Werror -threaded -rtsopts=ignore

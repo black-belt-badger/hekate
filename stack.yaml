@@ -1,0 +1,7 @@
+snapshot: lts-24.67
+system-ghc: true
+packages:
+- .
+- triage
+ghc-options:
+  "$locals": -Wall -Werror -O0

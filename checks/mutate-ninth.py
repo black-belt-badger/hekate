@@ -1,5 +1,6 @@
 """Reproduce the four eighth-review survivors in disposable copies."""
-import shutil, subprocess, tempfile
+import shutil, tempfile
+import trial
 from pathlib import Path
 src=Path(__file__).resolve().parents[1]
 changes=[
@@ -16,14 +17,14 @@ changes=[
 expect=[("--ninth-only","user error ("+case+")") for case in
         ["agreement late-price","preserve ping identity","permit after release slow","require reverse 202"]]
 def run(path,mode):
-    return subprocess.run(["bash","check.sh",mode],cwd=path,text=True,capture_output=True,timeout=100)
+    return trial.run(["bash","check.sh",mode],cwd=path,text=True,capture_output=True,timeout=100)
 for mode in sorted({m for m,_ in expect}):
     base=run(src,mode)
     if base.returncode: raise RuntimeError(base.stdout+base.stderr)
 for (module,label,old,new),(mode,message) in zip(changes,expect,strict=True):
     with tempfile.TemporaryDirectory() as tmp:
         path=shutil.copytree(src,Path(tmp)/"trial",ignore=shutil.ignore_patterns("dist-newstyle",".git"))
-        target=path/"checks"/"fixtures"/"QuoteTerms.hs" if module=="QuoteTerms" else path/"src"/"MCP"/(module+".hs")
+        target=path/"checks"/"fixtures"/"QuoteTerms.hs" if module=="QuoteTerms" else path/"src"/"Hekate"/(module+".hs")
         original=target.read_text()
         if module=="QuoteTerms":original=original.replace("import Data.Aeson (Value,", "import qualified Data.Aeson.KeyMap as KM\nimport Data.Aeson (Value(..),")
         assert original.count(old)==1,old

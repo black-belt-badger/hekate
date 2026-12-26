@@ -2,8 +2,8 @@
 module Main where
 import Control.Concurrent
 import Data.IORef
-import MCP
-import qualified MCP.Host as H
+import Hekate
+import qualified Hekate.Host as H
 import Checkout
 import SellerPolicy
 main :: IO ()

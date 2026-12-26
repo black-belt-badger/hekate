@@ -11,8 +11,8 @@ import qualified Data.ByteString as B
 import Data.IORef
 import System.IO.Error (ioeGetErrorString, isUserError)
 import Checkout
-import MCP
-import qualified MCP.Host as H
+import Hekate
+import qualified Hekate.Host as H
 import SellerPolicy
 
 data Gate = Releasing | Sampling Binding deriving (Eq,Show)

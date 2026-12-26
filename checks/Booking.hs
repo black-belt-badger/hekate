@@ -7,9 +7,9 @@ import GHC.Conc (listThreads,threadStatus,ThreadStatus(..),BlockReason(..))
 import Control.Exception (SomeException, bracket_, try, onException, uninterruptibleMask_)
 import Data.IORef
 import Data.List (isInfixOf)
-import MCP
-import MCP.Shape (textField)
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape (textField)
+import qualified Hekate.Host as H
 import System.Environment (getArgs)
 import System.IO
 import System.Timeout (timeout)

@@ -6,9 +6,9 @@ import Control.Concurrent
 import Control.Monad (unless, forM_)
 import qualified Data.ByteString.Char8 as B
 import Data.IORef
-import MCP
-import qualified MCP.Host as H
-import MCP.Shape (noArguments)
+import Hekate
+import qualified Hekate.Host as H
+import Hekate.Shape (noArguments)
 import System.Timeout (timeout)
 
 main :: IO ()

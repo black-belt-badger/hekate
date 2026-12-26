@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 -- A single outbound business lane, independent reader and serialized output.
-module MCP.Stdio (serveProfile,stdio,stdioObserved,Monitor,ControlFailure(..),awaitReader,controlFailure,serve,readFrame,readFrameUpTo) where
+module Hekate.Stdio (serveProfile,stdio,stdioObserved,Monitor,ControlFailure(..),awaitReader,controlFailure,serve,readFrame,readFrameUpTo) where
 
 import Control.Applicative ((<|>))
 import Control.Concurrent
@@ -12,12 +12,12 @@ import Data.IORef
 import Data.Text (Text)
 import System.IO (Handle,hFlush)
 import System.Timeout (timeout)
-import MCP.Attempt (Connection,Endpoint(..),buffered,deferred)
-import MCP.Contract (Revision(..))
-import qualified MCP.Runtime as R
-import qualified MCP.Server as S
-import MCP.Output (serialized)
-import MCP.Wire
+import Hekate.Attempt (Connection,Endpoint(..),buffered,deferred)
+import Hekate.Contract (Revision(..))
+import qualified Hekate.Runtime as R
+import qualified Hekate.Server as S
+import Hekate.Output (serialized)
+import Hekate.Wire
 
 -- Retain at most one bounded frame and a single 4 KiB input chunk.
 readFrame :: Handle -> IO (IO (Maybe B.ByteString))

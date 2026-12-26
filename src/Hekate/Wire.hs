@@ -1,5 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
-module MCP.Wire where
+module Hekate.Wire where
 
 import System.Timeout (Timeout)
 import Control.Exception (SomeAsyncException, SomeException, fromException, throwIO, try)
@@ -12,7 +12,7 @@ import Data.Text (Text)
 import Data.Char (isAscii,isAlphaNum,isAlpha)
 import Data.Scientific (toBoundedInteger)
 import qualified Data.Text as T
-import MCP.Contract (Revision(..))
+import Hekate.Contract (Revision(..))
 
 data Binding = Stdio | Http deriving (Eq,Show)
 type Headers = [(Text,Text)]

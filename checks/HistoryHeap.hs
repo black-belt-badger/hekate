@@ -10,9 +10,9 @@ import Data.Word (Word64)
 import GHC.Stats
 import System.Environment (getArgs)
 import System.Mem (performMajorGC)
-import MCP
-import MCP.Shape (noArguments,textField)
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape (noArguments,textField)
+import qualified Hekate.Host as H
 
 live :: IO Word64
 live = performMajorGC >> (gcdetails_live_bytes . gc <$> getRTSStats)

@@ -1,0 +1,279 @@
+cabal-version: 2.2
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           hekate
+version:        0.1.0.0
+synopsis:       Typed MCP tool callers and publishers
+description:    A tools profile with explicit decisions, bounded interactions and
+                observable endpoint cleanup for stdio and HTTP adapters.
+category:       Network
+homepage:       https://github.com/black-belt-badger/hekate#readme
+bug-reports:    https://github.com/black-belt-badger/hekate/issues
+maintainer:     https://github.com/black-belt-badger/hekate/issues
+license:        BSD-3-Clause
+license-file:   LICENSE
+build-type:     Simple
+extra-source-files:
+    ACCEPTANCE.md
+    AGENTS.md
+    AGREEMENT.md
+    API.md
+    CLAUDE.md
+    CONTRIBUTING.md
+    DECISIONS.md
+    FORMAL.md
+    GEMINI.md
+    PROVENANCE.md
+    README.md
+    REVIEW.md
+    REVIEWER.md
+    RUNTIME.md
+    VERIFICATION.md
+    check.sh
+    verify.sh
+    cabal.project
+    package.yaml
+    stack.yaml
+    stack.yaml.lock
+    scripts/hekate
+    scripts/bootstrap.sh
+    scripts/controls.sh
+    scripts/metadata.sh
+    scripts/package.sh
+    scripts/api.py
+    scripts/deadline.py
+    scripts/guidance.py
+    scripts/models.py
+    scripts/runners.py
+    scripts/models.tsv
+    scripts/mutations.tsv
+    formal/Admission.diff
+    formal/Cleanup.diff
+    formal/ImportDisabled.diff
+    formal/ImportStayed.diff
+    formal/MissingSchedules.diff
+    formal/OverlapTicket.diff
+    formal/Receipt.diff
+    formal/Response.diff
+    formal/Reviewed.diff
+    formal/Admission.cfg
+    formal/AdmissionHistory.cfg
+    formal/Cleanup.cfg
+    formal/CleanupHistory.cfg
+    formal/Delivery.cfg
+    formal/Intake.cfg
+    formal/Interaction.cfg
+    formal/Owner.cfg
+    formal/Receipt.cfg
+    formal/ReceiptHistory.cfg
+    formal/Response.cfg
+    formal/ResponseHistory.cfg
+    formal/Reviewed.cfg
+    formal/ReviewedHistory.cfg
+    formal/Shutdown.cfg
+    formal/Admission.tla
+    formal/Cleanup.tla
+    formal/Delivery.tla
+    formal/Intake.tla
+    formal/Interaction.tla
+    formal/Owner.tla
+    formal/Receipt.tla
+    formal/Response.tla
+    formal/Reviewed.tla
+    formal/Shutdown.tla
+    formal/ShutdownSchedule.tla
+    formal/admission.sh
+    formal/check.sh
+    formal/cleanup.sh
+    formal/delivery.sh
+    formal/history.sh
+    formal/intake.sh
+    formal/owner.sh
+    formal/receipt.sh
+    formal/response.sh
+    formal/reviewed.sh
+    checks/Booking.hs
+    checks/Boundary.hs
+    checks/Callbacks.hs
+    checks/CancelHost.hs
+    checks/ChildHeap.hs
+    checks/CleanupBoundary.hs
+    checks/Decisions.hs
+    checks/Diagnostics.hs
+    checks/Eighth.hs
+    checks/Eleven.hs
+    checks/Entity.hs
+    checks/Fifth.hs
+    checks/Fourteen.hs
+    checks/Fragments.hs
+    checks/Handoff.hs
+    checks/Head.hs
+    checks/Heap.hs
+    checks/HistoryHeap.hs
+    checks/Intake.hs
+    checks/Integration.hs
+    checks/Ninth.hs
+    checks/Observers.hs
+    checks/Once.hs
+    checks/Output.hs
+    checks/Overlap.hs
+    checks/OwnerScope.hs
+    checks/Public.hs
+    checks/ReadyHost.hs
+    checks/Regression.hs
+    checks/Repair.hs
+    checks/ReplyScope.hs
+    checks/ResponseBoundary.hs
+    checks/Retain.hs
+    checks/Retention.hs
+    checks/ReviewHeap.hs
+    checks/Scope.hs
+    checks/Scoped.hs
+    checks/Seventh.hs
+    checks/Sixth.hs
+    checks/StreamScope.hs
+    checks/Table.hs
+    checks/Tenth.hs
+    checks/Thirteen.hs
+    checks/Tickets.hs
+    checks/Transitions.hs
+    checks/Twelve.hs
+    checks/WorkerHeap.hs
+    checks/Writer.hs
+    checks/Escape.hs.fail
+    checks/Update.hs.fail
+    checks/booking.py
+    checks/boundaries.py
+    checks/callback_results.py
+    checks/cancel_metadata.py
+    checks/capacity.py
+    checks/conversations.py
+    checks/edges.py
+    checks/eleven.py
+    checks/fields.py
+    checks/fifth.py
+    checks/heads.py
+    checks/http_cases.py
+    checks/http_fields.py
+    checks/metadata.py
+    checks/methods.py
+    checks/mutate-cleanup.py
+    checks/mutate-client.py
+    checks/mutate-eighth.py
+    checks/mutate-eleven.py
+    checks/mutate-fifth.py
+    checks/mutate-fourteen.py
+    checks/mutate-ninth.py
+    checks/mutate-seventh.py
+    checks/mutate-sixth.py
+    checks/mutate-tenth.py
+    checks/mutate-thirteen.py
+    checks/mutate-twelve.py
+    checks/mutate-wire.py
+    checks/mutate.py
+    checks/ninth.py
+    checks/owner_scope.py
+    checks/peer.py
+    checks/public.py
+    checks/readiness.py
+    checks/reverse.py
+    checks/runner_controls.py
+    checks/seventh.py
+    checks/sixth.py
+    checks/stdio_cases.py
+    checks/stream.py
+    checks/tenth.py
+    checks/thirteen.py
+    checks/trial.py
+    checks/twelve.py
+    checks/versions.py
+    checks/wire.py
+    checks/wire_cases.py
+    checks/installed.sh
+    checks/fixtures/Author.hs
+    checks/fixtures/Checkout.hs
+    checks/fixtures/Consumer.hs
+    checks/fixtures/Inventory.hs
+    checks/fixtures/QuoteTerms.hs
+    examples/Buyer.hs
+    examples/Checkout.hs
+    examples/Driver.hs
+    examples/Peer.hs
+    examples/Red.hs
+    examples/Seller.hs
+    examples/SellerPolicy.hs
+    examples/Stream.hs
+    examples/red.py
+    examples/relay.py
+
+source-repository head
+  type: git
+  location: https://github.com/black-belt-badger/hekate
+
+flag wire-tests
+  description: Include dependencies for the independent HTTP verification runners
+  manual: True
+  default: False
+
+library
+  exposed-modules:
+      Hekate
+      Hekate.Host
+      Hekate.Shape
+  other-modules:
+      Hekate.Attempt
+      Hekate.Client
+      Hekate.Contract
+      Hekate.Definition
+      Hekate.Mirrors
+      Hekate.Output
+      Hekate.Runtime
+      Hekate.Server
+      Hekate.Stdio
+      Hekate.Wire
+      Paths_hekate
+  autogen-modules:
+      Paths_hekate
+  hs-source-dirs:
+      src
+  build-depends:
+      aeson ==2.*
+    , base >=4.20 && <5
+    , base64-bytestring >=1.2 && <2
+    , bytestring >=0.11 && <0.13
+    , deepseq >=1.4 && <1.6
+    , scientific ==0.3.*
+    , text ==2.*
+  default-language: GHC2021
+
+test-suite hekate-test
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  other-modules:
+      InteractionSpec
+      ShapeSpec
+      Paths_hekate
+  autogen-modules:
+      Paths_hekate
+  hs-source-dirs:
+      test
+  build-tool-depends:
+      hspec-discover:hspec-discover >=2.11 && <3
+  build-depends:
+      QuickCheck >=2.15 && <3
+    , aeson ==2.*
+    , base >=4.20 && <5
+    , hekate
+    , hspec >=2.11 && <3
+    , text ==2.*
+  default-language: GHC2021
+  if flag(wire-tests)
+    build-depends:
+        case-insensitive >=1.2 && <2
+      , http-types ==0.12.*
+      , unix >=2.8 && <3
+      , wai >=3.2 && <4
+      , warp >=3.3 && <4

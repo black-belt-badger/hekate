@@ -1,16 +1,88 @@
-# Haskell MCP v14.14
+# Hekate
 
-Triage returns tool execution errors for invalid inputs to known tools. The model checks dated import through the composed transition relation and verifies overlapping shutdown against previously observed callback results.
+Use `hekate-0.1.0.0` to call or publish MCP tools over stdio or a bounded HTTP adapter.
+The library exposes [Hekate](src/Hekate.hs), [Hekate.Host](src/Hekate/Host.hs)
+and [Hekate.Shape](src/Hekate/Shape.hs). The [import](PROVENANCE.md) records the
+previous package and license. No release to Hackage is assumed.
 
-[BBB #1](https://github.com/black-belt-badger/haskell-mcp/issues/1) · Private experiment on `issue-1-library-review` based on [0801b15](https://github.com/black-belt-badger/haskell-mcp/tree/0801b1505c9ba459006b7b0f4d8a74a47b9889ba)
+## Try a read-only tool
 
-[Public API](API.md) · [Runtime](RUNTIME.md) · [Model](FORMAL.md) · [Patch history](REVIEW.md) · [Acceptance](ACCEPTANCE.md) · [Runnable Triage](triage/README.md)
+From a clone, run `./scripts/hekate bootstrap` with the [Linux prerequisites](CONTRIBUTING.md).
+For a Stack application add the absolute path to the Hekate package to
+`packages` alongside your own package, use LTS 24.67 and depend on
+`hekate == 0.1.0.0`. [Triage](triage/package.yaml) does that in this project.
 
-The runtime checks each adapter's returned unit while it can still classify an error. A failed release prevents reuse, and a cooperative shutdown completes its ticket even when both callbacks fail. Triage keeps successful rows in a partially failed pair and distinguishes known reasons for refusal. [Ten bounded models](FORMAL.md) run before the [executable checks](ACCEPTANCE.md).
+To try the same public boundary from an empty directory, export `HEKATE` as
+the absolute path to the library checkout or unpacked library. Use GHC 9.10.3,
+Cabal 3.16.1.0 and Python 3.11+. For a bootstrapped clone,
+`source "$HEKATE/.hekate/env"` selects its tools and package caches.
+Save this caller as `Call.hs` in the empty directory.
 
-A reviewer can see a tool's declaration before approving its first invocation. A shared supervisor can serialize operations while leaving the connection free during human review. Domain reconciliation stays in the application. Exact typed compatibility retains its previous acceptance boundary and gains a path-specific diagnostic during review.
+```haskell
+{-# LANGUAGE OverloadedStrings #-}
+module Main where
 
-The two target dates are [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) and [2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25), as identified by the [July changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog). The private package is `mcp-fourteen-0.0.14.14`. Its three exposed modules, signatures and constructors are unchanged from v14.
+import Hekate
+import Hekate.Host (stdio)
+import Hekate.Shape (noArguments)
+import System.IO (hClose)
+import System.Process
+
+main :: IO ()
+main = mapM_ run [("2025-11-25", November2025), ("2026-07-28", July2026)]
+  where
+    run (date, rev) = do
+      let child = (proc "./red" [date]) {std_in = CreatePipe, std_out = CreatePipe}
+      withCreateProcess child $ \inPipe outPipe _ pid -> do
+        input <- maybe (fail "missing stdin") pure inPipe
+        output <- maybe (fail "missing stdout") pure outPipe
+        link <- stdio rev output input
+        Right query <- pure (readText "red" noArguments ())
+        (result, cleanup) <- withClient (standardSettings rev Stdio) link $ \client -> do
+          end <- deadlineAfter 5000
+          Right answer <- withInteraction client end query $ \owner -> do
+            Snapshot _ (Offered choice) <- snapshot owner
+            Just job <- authorize owner choice
+            Updated <- execute job
+            Snapshot _ (Ended (Accepted blocks _)) <- snapshot owner
+            pure blocks
+          pure answer
+        Clean <- awaitCleanup cleanup
+        hClose input
+        status <- waitForProcess pid
+        print (date, result, status)
+```
+
+Install into an isolated build database, then compile and run from that same
+consumer directory. The [publisher](examples/Red.hs) runs as a child. The
+[Python driver](examples/red.py) sends additional requests on each connection.
+
+```bash
+set -euo pipefail
+build="$PWD/build"
+(cd "$HEKATE" && cabal build --builddir="$build" lib:hekate)
+store=$(cabal path --output-format=json | python3 -c 'import json,sys; print(json.load(sys.stdin)["compiler"]["store-path"]+"/package.db")')
+opts=(-i -Wall -Werror -threaded -hide-all-packages -package-db "$store" -package-db "$build/packagedb/ghc-9.10.3" -package base -package hekate)
+cp "$HEKATE/examples/Red.hs" .
+ghc "${opts[@]}" Red.hs -o red
+ghc "${opts[@]}" -package process Call.hs -o caller
+timeout 20 ./caller
+python3 "$HEKATE/examples/red.py" ./red
+```
+
+Expect `("2025-11-25",["#ff0000"],ExitSuccess)` and the same result for
+`2026-07-28`. The driver shows an extra field refused with `isError: true`,
+a non-object rejected with protocol error −32602 and a successful next call.
+It closes stdin and checks for a clean exit with no extra output.
+
+The example trusts a local read. Supported shapes are the empty record and
+named products of text and portable integers from −9007199254740991 through
+9007199254740991. Use `pack` and `unpackAt Closed` for exact fields or
+`Project` to accept extra fields. A monotonic deadline covers review and
+execution. Callbacks and cleanup must cooperate. Keep the watch and completion
+ticket for observations after interruption. A possible issue requires
+reconciliation by stable identity before considering another action. Never
+replay a write to find out what happened.
 
 ## First call through Triage
 
@@ -40,11 +112,11 @@ latest <- pollPurchase view
 | Layer | Owns | Boundary |
 | --- | --- | --- |
 | Application | Order identity, reviewed values, decision and reconciliation | Keep PurchaseView before dispatch. A local identifier dies with the process. |
-| [Public owner](src/MCP.hs) | Current round and observer cursor | Compare the whole choice at claim. A worker cannot retrieve a successor or change the request. |
-| [Client](src/MCP/Client.hs) | Lookup, compatibility, interpretation and continuation delivery | Revalidate a fresh catalogue and the pinned context. Publish a checked answer independently of release. |
-| [Operation](src/MCP/Attempt.hs) | Phase, receipts, open and running flags, attempt and shared epoch | Reserve under context, endpoint and interaction gates. A reservation remains potentially effective after closure. |
-| [Host](src/MCP/Host.hs) | Publisher modes, connection adapters and cleanup | A synchronous handler can finish or refuse. Only July interactive publishers can ask again. |
-| [Server](src/MCP/Server.hs) and [stdio](src/MCP/Stdio.hs) | Dated envelopes, pairing and framing | Validate requests before effects, preserve usable identifiers, bound concurrent work. |
+| [Public owner](src/Hekate.hs) | Current round and observer cursor | Compare the whole choice at claim. A worker cannot retrieve a successor or change the request. |
+| [Client](src/Hekate/Client.hs) | Lookup, compatibility, interpretation and continuation delivery | Revalidate a fresh catalogue and the pinned context. Publish a checked answer independently of release. |
+| [Operation](src/Hekate/Attempt.hs) | Phase, receipts, open and running flags, attempt and shared epoch | Reserve under context, endpoint and interaction gates. A reservation remains potentially effective after closure. |
+| [Host](src/Hekate/Host.hs) | Publisher modes, connection adapters and cleanup | A synchronous handler can finish or refuse. Only July interactive publishers can ask again. |
+| [Server](src/Hekate/Server.hs) and [stdio](src/Hekate/Stdio.hs) | Dated envelopes, pairing and framing | Validate requests before effects, preserve usable identifiers, bound concurrent work. |
 
 The cursor serializes review and the initial claim. A separate bounded operation gate serializes sealing, claim release, reservation and promotion. Neither closure nor claim release waits for the cursor. The same grant can succeed only once, including when a worker finishes with a retryable lookup failure. Human decisions and notifications run outside the supervisor gate. During selection and execution the supervisor holds its own gate across transport I/O. The cursor and admission gates are released before I/O. A connection still has one outbound lane. A busy lane does not queue permission. A retry needs a fresh choice, even within the same numbered round. A watch remains attached to its original round while the shared journal can advance. Every later observation therefore identifies both the round and its disposition.
 
@@ -58,32 +130,12 @@ Only the [2026-07-28 revision](https://modelcontextprotocol.io/specification/202
 
 The suite uses child processes, controlled adapters, a loopback Warp server and an HTTP relay. The HTTP client corpus includes simulated framed exchanges. The prototype supports selected schema and text shapes, no general task engine, no full JSON Schema validator, no durable order store and no general remote deployment. See [policy and limits](RUNTIME.md).
 
-## Run locally
+Triage's [HTTP helper](triage/post.py) accepts JSON only and reports SSE as a
+media failure. The [July publisher](RUNTIME.md#july-interim-response-metadata)
+omits optional server identity on interim state-only input requests.
 
-Use Linux, GHC 9.10.3, a populated offline Cabal store, Bash, GNU timeout, Java 21 and Python 3.11 or newer. [Library dependencies](mcp-fourteen.cabal) include aeson, scientific, text, bytestring, deepseq and base64-bytestring. Test hosts also use containers, unix, wai, warp, http-types and case-insensitive. Set CABAL_DIR and MCP_DEMO_STORE for a custom store. Allow loopback for the full suite. Set TLA2TOOLS to the [pinned verifier](FORMAL.md#reproduce).
+## Further reading
 
-```bash
-out=$(mktemp -d)
-bash formal/check.sh "$out/first"
-bash formal/reviewed.sh "$out/extended"
-bash formal/admission.sh "$out/admission"
-bash formal/intake.sh "$out/intake"
-bash formal/delivery.sh "$out/delivery"
-bash formal/owner.sh "$out/owner"
-bash formal/receipt.sh "$out/receipt"
-bash formal/response.sh "$out/response"
-bash formal/cleanup.sh "$out/cleanup"
-bash formal/history.sh "$out/history"
-bash check.sh --intake-only
-bash check.sh --fourteen-only
-bash triage/verify.sh "$out/queue"
-bash check.sh --handoff-only
-bash check.sh --patch-only "$out/patch"
-bash check.sh --thirteen-only
-bash checks/installed.sh
-bash verify.sh "$out/full"
-cat "$out/full/results.json"
-sha256sum -c "$out/full/source.sha256"
-```
-
-`checks/installed.sh` builds the source archive, registers the library in an isolated build database, runs the two consumer programs, probes the public boundary and checks heap residency. `verify.sh` starts from a new external directory, checks all ten models first, then runs the full suite, installed consumers and deliberate faults in separate copies. No demo path is required.
+- [Public API](API.md), [dated runtime policy](RUNTIME.md) and [Triage guide](triage/README.md)
+- [Formal models](FORMAL.md), [verification map](VERIFICATION.md) and [contributing](CONTRIBUTING.md)
+- Historical [patch review](REVIEW.md), [acceptance](ACCEPTANCE.md) and [Triage findings](triage/FINDINGS.md)

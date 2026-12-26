@@ -1,10 +1,11 @@
 """Mutate the live router and driver. Require the exact failed wire assertion."""
 from pathlib import Path
 import tempfile, shutil, subprocess
+import trial
 
 root=Path(__file__).resolve().parents[1]
 def run(where):
-    return subprocess.run(["bash","check.sh","--wire-only"],cwd=where,timeout=80,
+    return trial.run(["bash","check.sh","--wire-only"],cwd=where,timeout=80,
                           stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
 
 original=run(root)
@@ -17,7 +18,7 @@ for name,old,new,expected in [
     with tempfile.TemporaryDirectory() as tmp:
         path=Path(tmp)/"trial"
         shutil.copytree(root,path,ignore=shutil.ignore_patterns("dist-newstyle",".git"))
-        target=path/"src"/"MCP"/(name+".hs")
+        target=path/"src"/"Hekate"/(name+".hs")
         source=target.read_text()
         assert source.count(old)==1
         target.write_text(source.replace(old,new))

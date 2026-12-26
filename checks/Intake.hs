@@ -6,9 +6,9 @@ import Control.Monad (unless, forM_)
 import Data.Aeson (Value(..), decodeStrict', object, (.=))
 import Data.IORef
 import Data.Text (Text)
-import MCP.Contract (Revision(..), textField)
-import qualified MCP.Server as S
-import MCP.Wire (Binding(..), Frame(..), Response(..), bytes, field)
+import Hekate.Contract (Revision(..), textField)
+import qualified Hekate.Server as S
+import Hekate.Wire (Binding(..), Frame(..), Response(..), bytes, field)
 
 frame :: Maybe Int -> Text -> Value -> Frame
 frame ident method params = Frame [] $ bytes $ object
