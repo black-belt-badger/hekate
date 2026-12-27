@@ -3,3 +3,4 @@ dist-newstyle/
 .hekate/
 __pycache__/
 *.pyc
+/.idea/
