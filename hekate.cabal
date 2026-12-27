@@ -40,6 +40,7 @@ extra-source-files:
     docs/user/discovery.md
     docs/user/operations.md
     docs/user/README.md
+    docs/user/recovery.md
     docs/developer/architecture/diagrams/red-containers.puml
     docs/developer/architecture/diagrams/red-context.puml
     docs/developer/architecture/diagrams/red-sequence.puml
