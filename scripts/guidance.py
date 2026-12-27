@@ -16,6 +16,8 @@ commands = {"bootstrap", "test", "package", "verify"}
 assert os.access("scripts/hekate", os.X_OK)
 for name in clients:
     text = Path(name).read_text()
+    if name in {"AGENTS.md", "CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md"}:
+        assert "docs/agents.md" in text, name
     if name.endswith(".toml"):
         config = tomllib.loads(text)
         assert config["description"]
@@ -32,7 +34,13 @@ for name in clients:
                          r"projects/\d+|permissionMode|bypassPermissions", text), name
     print("PASS local entry", name)
 
+for index in ["docs/README.md", "docs/user/README.md", "docs/developer/README.md",
+              "docs/developer/architecture/README.md", "docs/agents.md",
+              ".agents/README.md", ".agents/HARNESS.md"]:
+    assert Path(index).is_file(), index
+
 for path in [*root.glob("*.md"), *root.glob("triage/*.md"),
+             *root.glob("docs/**/*.md"), *root.glob(".agents/**/*.md"),
              *(root / name for name in clients if name.startswith(".") and name.endswith(".md"))]:
     for link in re.findall(r"\]\(([^()\s]+)\)", path.read_text()):
         if link.startswith(("https://", "http://")):

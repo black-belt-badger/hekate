@@ -1,0 +1,17 @@
+# Use Hekate
+
+Start with [the read-only example](../../README.md#try-a-read-only-tool).
+The caller launches the [red publisher](../../examples/Red.hs). Look for
+`#ff0000` on both dates and a successful child exit. The
+[independent driver](../../examples/red.py) also exercises invalid arguments
+and a later successful call on the same connection.
+
+| Task | Read next |
+| --- | --- |
+| Describe inputs and interpret output | [Definitions and projections](../../API.md#definitions-and-projections) and [Hekate.Shape](../../src/Hekate/Shape.hs) |
+| Decide whether to invoke a tool | [Declaration review](../../API.md#initial-declaration-review) and [supervision](../../API.md#supervised-execution) |
+| Publish a handler | [Publisher choices](../../API.md#publishers) and [Hekate.Host](../../src/Hekate/Host.hs) |
+| Check whether an assignment took effect | [Triage walkthrough](../../triage/README.md#try-it) and [settlement](../../API.md#diagnostics-and-settlement) |
+
+Check [protocol scope](../../README.md#protocol-scope) before choosing a
+transport. For implementation questions follow [the call path](../developer/architecture/README.md).

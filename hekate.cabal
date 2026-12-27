@@ -32,6 +32,26 @@ extra-source-files:
     REVIEWER.md
     RUNTIME.md
     VERIFICATION.md
+    docs/agents.md
+    docs/developer/architecture/diagrams/README.md
+    docs/developer/architecture/README.md
+    docs/developer/README.md
+    docs/README.md
+    docs/user/README.md
+    .agents/agents/reviewer.md
+    .agents/future.md
+    .agents/HARNESS.md
+    .agents/past.md
+    .agents/present.md
+    .agents/README.md
+    .agents/rules/code-style/bash.md
+    .agents/rules/code-style/Haskell.md
+    .agents/commands/check-patch.sh
+    .codex/agents/reviewer.toml
+    .claude/agents/reviewer.md
+    .gemini/commands/check.toml
+    .github/copilot-instructions.md
+    .github/agents/reviewer.agent.md
     check.sh
     verify.sh
     cabal.project

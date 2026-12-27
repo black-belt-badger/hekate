@@ -1,5 +1,7 @@
 # Contributing to Hekate
 
+[Documentation and agent workflow](docs/agents.md)
+
 Start with the [working agreement](AGREEMENT.md), [decisions](DECISIONS.md)
 and [independent review procedure](REVIEWER.md). For issue #1 use the native
 GitHub Development link to `issue-1-stack-foundation` and target `main`.

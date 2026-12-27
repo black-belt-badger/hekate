@@ -8,6 +8,10 @@ mkdir "$work" "$out/pkg"
 mkdir -p "$work/tree/triage"
 tar -xzf "$out/pkg/hekate-0.1.0.0.tar.gz" --strip-components=1 -C "$work/tree"
 tar -xzf "$out/pkg/triage-0.2.0.14.tar.gz" --strip-components=1 -C "$work/tree/triage"
+# Keep documentation navigation intact for consumers of the source archive.
+for dir in docs .agents; do
+  diff -qr "$dir" "$work/tree/$dir"
+done
 for dir in . triage; do
   cmp "$tag/LICENSE" "$work/tree/$dir/LICENSE"
   cmp "$dir/package.yaml" "$work/tree/$dir/package.yaml"
