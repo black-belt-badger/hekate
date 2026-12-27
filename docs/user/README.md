@@ -1,5 +1,7 @@
 # Use Hekate
 
+For a first reading, follow [how a host discovers and calls a tool](discovery.md).
+
 Start with [the read-only example](../../README.md#try-a-read-only-tool).
 The caller launches the [red publisher](../../examples/Red.hs). Look for
 `#ff0000` on both dates and a successful child exit. The
