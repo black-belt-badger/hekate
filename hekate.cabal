@@ -17,7 +17,6 @@ license:        BSD-3-Clause
 license-file:   LICENSE
 build-type:     Simple
 extra-source-files:
-    ACCEPTANCE.md
     AGENTS.md
     AGREEMENT.md
     API.md
@@ -28,7 +27,6 @@ extra-source-files:
     GEMINI.md
     PROVENANCE.md
     README.md
-    REVIEW.md
     REVIEWER.md
     RUNTIME.md
     VERIFICATION.md

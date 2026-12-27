@@ -1,14 +1,14 @@
-# v14.12 callback completion
+# Hekate public API
 
-The supervisor evaluates each notification result before its next decision, including after local refusal. The host evaluates beforeIssue before reservation and onValidated before handler entry. A deferred failure follows the same path as an immediate exception. Previously published observations remain available through their watch. Public signatures are preserved.
+The supervisor evaluates each notification result before its next decision, including after local refusal. The host evaluates beforeIssue before reservation and onValidated before handler entry. A deferred failure follows the same path as an immediate exception. Previously published observations remain available through their watch.
 
-## Public API and migration decisions
+## Modules and outcomes
 
-[Overview](README.md) · [Dated behavior](RUNTIME.md) · [Acceptance](ACCEPTANCE.md)
+[Overview](README.md) · [Dated behavior](RUNTIME.md) · [Verification](VERIFICATION.md)
 
-V14.11 preserves the v14 public surface. The summary in a successful `Choice` or `Declaration` detaches local tool and field names, including July follow-ups. Keeping the request or the caller’s own inputs can still retain their backing data. A supervised stop reports the [terminal cause observed after closure](RUNTIME.md#supervisor-stop-precedence). Code matching `Halted _ AlreadyUsed` should also handle endpoint loss.
+The summary in a successful `Choice` or `Declaration` detaches local tool and field names, including July follow-ups. Keeping the request or the caller’s own inputs can still retain their backing data. A supervised stop reports the [terminal cause observed after closure](RUNTIME.md#supervisor-stop-precedence). Code matching `Halted _ AlreadyUsed` should also handle endpoint loss.
 
-V14 adds reviewed preparation and serial supervision to [Hekate](src/Hekate.hs). The [shape](src/Hekate/Shape.hs) and [host](src/Hekate/Host.hs) boundaries remain intact. Existing local-term operations and the synchronous purchase example retain their semantics. Exhaustive matches on `Cause` should handle `SchemaConflict`.
+[Hekate](src/Hekate.hs) provides declaration review and supervised execution. [Hekate.Shape](src/Hekate/Shape.hs) defines records and [Hekate.Host](src/Hekate/Host.hs) provides publishers and connection adapters. Exhaustive matches on `Cause` should handle `SchemaConflict`.
 
 ## Initial declaration review
 
@@ -141,25 +141,17 @@ data Decision o = Finish (Reply o) | AskAgain Text
 
 `H.publish revision binding ttl definition mirror handler` accepts `i -> IO (Reply o)` on both dates. `H.publishInteractive binding ttl definition mirror handler` selects July and accepts `Maybe Text -> i -> IO (Decision o)`. `H.publishChecked key terms verify` takes the same remaining arguments and selects July. Its predicate checks the request metadata against decoded input. An unsupported November interaction cannot reach handler IO through this API.
 
-## V13.1 behavior change
+## Compatibility and recovery
 
-The same `readText "shop.hours" noArguments ()` call now stops with `UnsupportedSchema` before dispatch if a November tool has an output schema whose root omits `type` or declares a non-object. This affects callers that relied on projecting text from an invalid November advertisement. Such peers can omit the output declaration for text-only tools or supply a valid object schema. There is no new argument, fallback, or change to July. The same choice, watch and worker semantics apply on both bindings.
+For a November tool with an output schema, the root must declare an object.
+Even `readText` can return `UnsupportedSchema` before invocation. A text-only
+tool can omit its output declaration. Use a typed request when the caller
+needs structured evidence.
 
-## Changes from v12
+November initialization checks the recognized tasks, requests, tools and
+call capability objects. An ill-typed node yields `BadDiscovery` before
+readiness or invocation. An absent path disables task support.
 
-- A worker that finishes a restored lookup relinquishes the claim and renews the attempt before exit, independently of any snapshot reader. A matching refusal while work is claimed returns InProgress. Work already issued can still settle.
-- November initialization returns BadDiscovery with the declaration for an ill-typed tasks, requests, tools or call node on the recognized capability path. No ready notification or business request follows that failure. An absent path still disables task support. July keeps the extension opaque.
-- A text consumer that previously ignored an invalid output declaration can receive UnsupportedSchema before invocation. A reader requiring structured evidence must keep using the exact typed path. No compatibility shim silently downgrades a malformed capability.
-
-## Breaking choices awaiting adoption
-
-| Prior call or behavior | Proposed replacement and benefit | Alternative and cost |
-| --- | --- | --- |
-| `checkout client end basket decide` | Prepare, retain view, run once. Recover a published answer after cancellation. | A callback alone is shorter but loses evidence when its thread dies. Applications now own a view. |
-| Separate snapshot and unlabelled watch | `snapshotAndWatch` and identified observations prevent round confusion. | A watch per operation is simpler but loses handoff attribution. Update pattern matches. |
-| Reuse an equal offer after lookup failure | Re-read and approve the fresh Choice. This bounds stale authority. | Reserving at authorization would require explicit return of unused grants. Extra approval is intentional. |
-| Nested `requiring` silently replaces terms | Handle Either before review. No implicit weakening. | A requirement set needs composition and size rules. Multi-agreement requests stay unsupported. |
-| `publish rev ... handler` returning Decision | Return Reply or select a July interactive constructor. Impossible November decisions fail compilation. | A revision-indexed GADT would add type parameters across ordinary publishers. Update handler arity and constructors. |
-| Exact display for every text reader | Opt into readText without relaxing typed products. | A general schema/subtyping engine would widen the validation surface. Consumers choose which evidence matters. |
-
-These are private design proposals. Marek’s adoption decision remains open. There is no demo migration or compatibility shim.
+After a restored lookup the worker relinquishes its claim. Read the fresh
+choice and obtain approval again. A refusal while work is claimed returns
+`InProgress`. Work already issued can still settle.

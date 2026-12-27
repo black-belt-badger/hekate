@@ -1,6 +1,6 @@
 # Runtime and dated protocol policies
 
-[Architecture](README.md) · [API](API.md) · [Verification matrix](REVIEW.md)
+[Architecture](README.md) · [API](API.md) · [Verification map](VERIFICATION.md)
 
 ## Cancellation delivery
 

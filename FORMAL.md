@@ -45,7 +45,7 @@ The [runner](formal/response.sh) checks 170 generated and 92 distinct states, tw
 - [Admission](formal/Admission.tla) keeps its local readiness check. `ReadyViaNext` now also requires the immediate successor through `NextA` in every Starting state. `skipReady` blocks just the valid dispatch after a November level initialization and fails at state 2.
 - [Reviewed](formal/Reviewed.tla) adds `CanChangeIssued` through `NextR`. The `freezeIssued` control fails at state 6. `NoLateChange` is now a deliberately false action property. Its counterexample must move from a matching Issued state to a different remote value while keeping the reservation, binding and sample fixed. A change before issue cannot supply that edge. The four normal bounds retain their state counts. The current total is fourteen fault checks and thirteen witnesses.
 
-These projections are finite. Enabledness does not guarantee scheduling. The correspondence to actual GHC exception delivery, field parsing, byte accounting and SQLite is manual. [The acceptance matrix](ACCEPTANCE.md) requires independent executable observations of those boundaries.
+These projections are finite. Enabledness does not guarantee scheduling. The correspondence to actual GHC exception delivery, field parsing, byte accounting and SQLite is manual. The [verification map](VERIFICATION.md) identifies executable checks for those boundaries.
 
 ## Stop ownership and release
 

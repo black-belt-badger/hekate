@@ -98,7 +98,7 @@ files.
 | --- | --- | --- |
 | suite | [check.sh](check.sh) | Independent [Python peer](checks/peer.py) in peer.jsonl, controlled.jsonl, regression.jsonl, edges.jsonl, metadata.jsonl and version probes |
 | installed | [installed.sh](checks/installed.sh) | Eleven conversations, negative imports, heap checks, handoff, reply and cleanup rows in installed.log and raw traces under installed/ |
-| triage | [Triage](triage/verify.sh) | 137 SQLite workflows, 33 negotiations, [case map](triage/FINDINGS.md), triage/results.jsonl and triage/traces |
+| triage | [Triage](triage/verify.sh) | 137 SQLite workflows, 33 negotiations, [case map](triage/TESTING.md), triage/results.jsonl and triage/traces |
 | mutate | [table](checks/mutate.py) | 13 runtime transitions |
 | mutate-client | [client](checks/mutate-client.py) | 8 correlations, deadlines, content and grant checks |
 | mutate-wire | [wire](checks/mutate-wire.py) | 3 notification and cancellation checks |

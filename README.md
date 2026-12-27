@@ -4,8 +4,8 @@
 
 Use `hekate-0.1.0.0` to call or publish MCP tools over stdio or a bounded HTTP adapter.
 The library exposes [Hekate](src/Hekate.hs), [Hekate.Host](src/Hekate/Host.hs)
-and [Hekate.Shape](src/Hekate/Shape.hs). The [import](PROVENANCE.md) records the
-previous package and license. No release to Hackage is assumed.
+and [Hekate.Shape](src/Hekate/Shape.hs). Hekate builds on Dr Shade’s original Haskell MCP library.
+See the [acknowledgement and license](PROVENANCE.md). No release to Hackage is assumed.
 
 ## Try a read-only tool
 
@@ -140,4 +140,4 @@ omits optional server identity on interim state-only input requests.
 
 - [Public API](API.md), [dated runtime policy](RUNTIME.md) and [Triage guide](triage/README.md)
 - [Formal models](FORMAL.md), [verification map](VERIFICATION.md) and [contributing](CONTRIBUTING.md)
-- Historical [patch review](REVIEW.md), [acceptance](ACCEPTANCE.md) and [Triage findings](triage/FINDINGS.md)
+- [Triage regression scenarios](triage/TESTING.md)

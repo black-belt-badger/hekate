@@ -4,7 +4,7 @@ Claim and receipt commands reject all-blank arguments before opening a peer or p
 
 ## Local queue consumer
 
-[BBB #1](https://github.com/black-belt-badger/hekate/issues/1) · [Library under test](../API.md) · [Regression scenarios](FINDINGS.md)
+[Library under test](../API.md) · [Regression scenarios](TESTING.md)
 
 Triage is a local work queue for assigning a reviewed ticket once. The Haskell CLI reads two pages of tools, inspects the item, asks the operator to approve a specific revision and checks the resulting receipt. An independent Python service stores the assignment in SQLite. Stop both processes and reopen the same database to find out what happened. All examples use local synthetic data.
 
@@ -106,7 +106,7 @@ bash verify.sh "$out"
 cat "$out/results.jsonl"
 ```
 
-[verify.sh](verify.sh) builds both Cabal source archives, checks the extracted files, builds the executable against the public package and runs [the exercise](exercise.py) with isolated stores. Allow loopback access. The output includes `pkg/`, `negotiation.jsonl`, `results.jsonl` and a JSON trace per case in `traces/`. Test assertions include expected failures and the counterexamples in [the findings](FINDINGS.md). The frozen demo is never a dependency.
+[verify.sh](verify.sh) builds both Cabal source archives, checks the extracted files, builds the executable against the public package and runs [the exercise](exercise.py) with isolated stores. Allow loopback access. The output includes `pkg/`, `negotiation.jsonl`, `results.jsonl` and a JSON trace per case in `traces/`. Test assertions include expected failures and the counterexamples in [the findings](TESTING.md). The frozen demo is never a dependency.
 
 - [Queue](app/Queue.hs) owns typed wire products, domain checks and the optional July terms.
 - [Supervisor](app/Supervisor.hs) uses the library supervisor, limits restored lookup retries to one prompt, and classifies final evidence.
