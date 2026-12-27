@@ -4,6 +4,7 @@ import os
 import re
 import tomllib
 import yaml
+from doclinks import check_guides, targets
 
 root = Path.cwd()
 clients = [
@@ -39,19 +40,10 @@ for index in ["docs/README.md", "docs/user/README.md", "docs/developer/README.md
               ".agents/README.md", ".agents/HARNESS.md"]:
     assert Path(index).is_file(), index
 
+check_guides(root)
 for path in [*root.glob("*.md"), *root.glob("triage/*.md"),
-             *root.glob("docs/**/*.md"), *root.glob(".agents/**/*.md"),
              *(root / name for name in clients if name.startswith(".") and name.endswith(".md"))]:
-    for link in re.findall(r"\]\(([^()\s]+)\)", path.read_text()):
-        if link.startswith(("https://", "http://")):
-            continue
-        file, _, anchor = link.partition("#")
-        target = (path.parent / file).resolve() if file else path
-        assert target.is_relative_to(root) and target.exists(), (path, link)
-        if anchor:
-            headings = re.findall(r"^#+ (.+)$", target.read_text(), re.M)
-            assert anchor in [re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-")
-                              for h in headings], (path, link)
+    targets(root, path)
 for name in ["package.yaml", "triage/package.yaml", "stack.yaml", "stack.yaml.lock"]:
     assert isinstance(yaml.safe_load(Path(name).read_text()), dict)
 workflow = yaml.safe_load(Path(".github/workflows/linux.yml").read_text())

@@ -5,7 +5,7 @@ cache=${HEKATE_CACHE:-"$PWD/.hekate"}
 bin=${ZEROSHOT_TOOLS:-"$HOME/.local"}/bin
 mkdir -p "$cache" "$bin" .hekate
 cache=$(realpath "$cache")
-export STACK_ROOT="$cache/stack" CABAL_DIR="$cache/cabal" TLA2TOOLS="$cache/tla2tools.jar"
+export STACK_ROOT="$cache/stack" CABAL_DIR="$cache/cabal" TLA2TOOLS="$PWD/scripts/tools/tla2tools.jar"
 tool_path="$bin/hekate-ghc/bin:$bin/hekate-cabal:$bin/hekate-stack:$bin/hekate-java/bin:$bin"
 export PATH="$tool_path:$PATH"
 unset CABAL_CONFIG GHC_PACKAGE_PATH STACK_YAML MCP_DEMO_STORE
@@ -63,8 +63,7 @@ if ! java -version 2>&1 | grep -F 'version "21.0.13.1"'; then
 fi
 java -version
 java -version 2>&1 | grep -F 'version "21.0.13.1"'
-download https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar "$TLA2TOOLS" \
-  9b36e67cd0e1200c7c9cb7cb33ee3b23ace9df55d15e90a9a939f04a5a771ea1
+echo "cb415ca1d408c5201e7c039921969700e7829451ebc53605b3e500b866e7b04d  $TLA2TOOLS" | sha256sum -c -
 
 if [[ ! -f $CABAL_DIR/config ]]; then
   cabal user-config init

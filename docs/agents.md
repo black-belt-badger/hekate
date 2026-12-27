@@ -15,7 +15,8 @@ for prerequisites and executable checks.
 ## Where to write
 
 - Keep the first runnable example in the [README](../README.md). The package
-  check extracts its first Haskell and Bash examples. Put longer walkthroughs
+  check requires exactly one fenced Haskell block and one fenced Bash block
+  before the “First call through Triage” heading. Put longer walkthroughs
   in [docs/user](user/README.md) and link them from the user index.
 - Put development and verification notes in [docs/developer](developer/README.md).
   Put ownership and implementation explanations in [architecture](developer/architecture/README.md).
@@ -29,7 +30,7 @@ for prerequisites and executable checks.
 ## Before handoff
 
 Run `bash .agents/commands/check-patch.sh` from the root with Python 3.11+
-and PyYAML. Check example output and rendered figures separately. Run the
+and PyYAML and Python-Markdown. Check example output and rendered figures separately. Run the
 [package checks](../CONTRIBUTING.md) for changes to the quick start or
 distribution. Follow the [review brief](../.agents/agents/reviewer.md).
 Record live client observations separately from configuration parsing.

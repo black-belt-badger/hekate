@@ -11,7 +11,7 @@ and a later successful call on the same connection.
 | Describe inputs and interpret output | [Definitions and projections](../../API.md#definitions-and-projections) and [Hekate.Shape](../../src/Hekate/Shape.hs) |
 | Decide whether to invoke a tool | [Declaration review](../../API.md#initial-declaration-review) and [supervision](../../API.md#supervised-execution) |
 | Publish a handler | [Publisher choices](../../API.md#publishers) and [Hekate.Host](../../src/Hekate/Host.hs) |
-| Check whether an assignment took effect | [Triage walkthrough](../../triage/README.md#try-it) and [settlement](../../API.md#diagnostics-and-settlement) |
+| Check whether an assignment took effect | [Triage walkthrough](https://github.com/black-belt-badger/hekate/blob/65e923c3bfdaef0e40eb18c276f81f4fa1e277e6/triage/README.md#try-it) and [settlement](../../API.md#diagnostics-and-settlement) |
 
 Check [protocol scope](../../README.md#protocol-scope) before choosing a
 transport. For implementation questions follow [the call path](../developer/architecture/README.md).

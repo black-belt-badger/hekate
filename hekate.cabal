@@ -58,6 +58,9 @@ extra-source-files:
     package.yaml
     stack.yaml
     stack.yaml.lock
+    scripts/tools/LICENSE
+    scripts/tools/README.md
+    scripts/tools/tla2tools.jar
     scripts/hekate
     scripts/bootstrap.sh
     scripts/controls.sh
@@ -65,9 +68,11 @@ extra-source-files:
     scripts/package.sh
     scripts/api.py
     scripts/deadline.py
+    scripts/doclinks.py
     scripts/guidance.py
     scripts/models.py
     scripts/runners.py
+    scripts/test_doclinks.py
     scripts/models.tsv
     scripts/mutations.tsv
     formal/Admission.diff
