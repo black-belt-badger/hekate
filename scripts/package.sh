@@ -5,10 +5,11 @@ tag=$1 work=$2 out=$3
 mkdir "$work" "$out/pkg"
 (cd triage; cabal sdist all --output-directory="$out/pkg" --builddir="$work/sdist")
 (cd "$out/pkg"; sha256sum *.tar.gz | tee "$out/archives.sha256")
-mkdir -p "$work/tree/triage"
+mkdir "$work/tree" "$work/triage"
 tar -xzf "$out/pkg/hekate-0.1.0.0.tar.gz" --strip-components=1 -C "$work/tree"
-python3 scripts/doclinks.py "$work/tree"
-tar -xzf "$out/pkg/triage-0.2.0.14.tar.gz" --strip-components=1 -C "$work/tree/triage"
+tar -xzf "$out/pkg/triage-0.2.0.14.tar.gz" --strip-components=1 -C "$work/triage"
+python3 scripts/doclinks.py "$work/tree" "$work/triage"
+mv "$work/triage" "$work/tree/triage"
 # Keep documentation navigation intact for consumers of the source archive.
 for dir in docs .agents; do
   diff -qr "$dir" "$work/tree/$dir"

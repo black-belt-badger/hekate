@@ -92,7 +92,7 @@ files.
 | --- | --- | --- |
 | suite | [check.sh](check.sh) | Independent [Python peer](checks/peer.py) in peer.jsonl, controlled.jsonl, regression.jsonl, edges.jsonl, metadata.jsonl and version probes |
 | installed | [installed.sh](checks/installed.sh) | Eleven conversations, negative imports, heap checks, handoff, reply and cleanup rows in installed.log and raw traces under installed/ |
-| triage | [Triage](triage/verify.sh) | 137 SQLite workflows, 33 negotiations, [case map](triage/TESTING.md), triage/results.jsonl and triage/traces |
+| triage | [Triage](https://github.com/black-belt-badger/hekate/blob/fd7efce79a3c3db0b29279ac88f238bd322808af/triage/verify.sh) | 137 SQLite workflows, 33 negotiations, [case map](https://github.com/black-belt-badger/hekate/blob/fd7efce79a3c3db0b29279ac88f238bd322808af/triage/TESTING.md), triage/results.jsonl and triage/traces |
 | mutate | [table](checks/mutate.py) | 13 runtime transitions |
 | mutate-client | [client](checks/mutate-client.py) | 8 correlations, deadlines, content and grant checks |
 | mutate-wire | [wire](checks/mutate-wire.py) | 3 notification and cancellation checks |
@@ -124,7 +124,7 @@ disposable copy and compares both Hpack files and the lock. Inspect
 or snapshot changes were needed. The two solvers select different Aeson
 versions, 2.2.5.1 under LTS and 2.3.3.0 under the pinned Cabal index.
 The installed comparison uses the latter on both sides. [The archive check](scripts/package.sh)
-runs separate Cabal checks, checks both notices, builds Triage from the two
+checks local Markdown links and heading anchors in each unpacked archive before combining the packages. It runs separate Cabal checks, checks both notices, builds Triage from the two
 archives, and runs the literal README examples. See `archives.sha256`, `pkg/`,
 `stdio-DATE.jsonl` and `quick-start.log`. The [installed comparison](scripts/api.py)
 uses fresh project databases, the same dependency store, a fixed GHC and

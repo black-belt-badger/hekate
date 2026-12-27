@@ -47,6 +47,13 @@ def check_guides(root):
             targets(root, path)
 
 
+def check_archive(root):
+    for path in sorted(root.rglob("*.md")):
+        targets(root, path)
+
+
 if __name__ == "__main__":
     import sys
     check_guides(Path(sys.argv[1]).resolve())
+    for directory in sys.argv[1:]:
+        check_archive(Path(directory).resolve())

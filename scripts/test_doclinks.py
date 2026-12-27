@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from doclinks import check_guides
+from doclinks import check_archive, check_guides
 
 
 class GuideNavigation(unittest.TestCase):
@@ -33,6 +33,24 @@ class GuideNavigation(unittest.TestCase):
                 self.index.write_text(self.routes + "\n\n" + markup)
                 with self.assertRaises(AssertionError):
                     check_guides(self.root)
+
+
+class StandaloneArchive(unittest.TestCase):
+    def test_links_between_packages_require_remote_destinations(self):
+        with TemporaryDirectory() as temp:
+            library = Path(temp, "hekate").resolve()
+            consumer = Path(temp, "triage").resolve()
+            library.mkdir()
+            consumer.mkdir()
+            for package in (library, consumer):
+                (package / "README.md").write_text("# Guide")
+                (package / "TESTING.md").write_text("[Guide](README.md#guide)")
+                check_archive(package)
+            for package, target in [(library, "triage/README.md"), (consumer, "../hekate/README.md")]:
+                with self.subTest(package=package.name):
+                    (package / "TESTING.md").write_text(f"[Guide]({target})")
+                    with self.assertRaises(AssertionError):
+                        check_archive(package)
 
 
 if __name__ == "__main__":
