@@ -1,5 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
--- A normal long-lived public client. The process remains alive after timeout.
+-- Long-lived November 2025 stdio test fixture. The process stays alive after timeout.
 module Main where
 
 import Control.Concurrent (threadDelay)

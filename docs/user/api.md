@@ -170,7 +170,7 @@ whether to call. It can also publish by adding the server dependency.
 | `Hekate.Shape.noArguments` | hekate-shared | `Hekate.Shape.noArguments` | [Red](../../packages/hekate-server/examples/Red.hs) |
 | `Hekate.display`, `Hekate.July2026` | hekate-shared | `Hekate.Shared.display`, `Hekate.Shared.July2026` | [Seller](../../packages/hekate-server/examples/Seller.hs) |
 | `Hekate.deadlineAfter 0` | hekate-shared | `Hekate.Shared.deadlineAfter 0` | [SellerPolicy](../../packages/hekate-server/examples/SellerPolicy.hs) |
-| `Hekate.Host.Frame`, `Hekate.Host.Response` | hekate-shared | `Hekate.Shared.Frame`, `Hekate.Shared.Response` | [Transport](../../examples/triage/app/Transport.hs) |
+| `Hekate.Host.Frame`, `Hekate.Host.Response` | hekate-shared | `Hekate.Shared.Frame`, `Hekate.Shared.Response` | [ApprovalBinding](../../test/integration/public/ApprovalBinding.hs) |
 | `Hekate.withClient`, `Hekate.authorize` | hekate-client | `Hekate.Client.withClient`, `Hekate.Client.authorize` | [Buyer](../../packages/hekate-client/examples/Buyer.hs) |
 | `Hekate.Host.stdio`, `Hekate.Host.defaults` | hekate-client | `Hekate.Client.stdio`, `Hekate.Client.defaults` | [Approval](../../test/integration/public/ApprovalBinding.hs) and [Buyer](../../packages/hekate-client/examples/Buyer.hs) |
 | `Hekate.Host.publish`, `Hekate.Host.exchange` | hekate-server | `Hekate.Server.publish`, `Hekate.Server.exchange` | [Joint consumer](../../packaging/joint.hs) |

@@ -1,5 +1,6 @@
-"""Reproduce the documentation review failures in a disposable guide."""
+"""Check guide navigation, published examples and standalone archive links."""
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -43,6 +44,38 @@ class GuideNavigation(unittest.TestCase):
                 self.index.write_text(self.routes + "\n\n" + markup)
                 with self.assertRaises(AssertionError):
                     check_guides(self.root)
+
+
+class PublishedExamples(unittest.TestCase):
+    root = Path(__file__).resolve().parents[1]
+
+    def test_discovery_matches_red(self):
+        guide = (self.root / "docs/user/discovery.md").read_text()
+        red = (self.root / "packages/hekate-server/examples/Red.hs").read_text()
+        for package in ("hekate-shared", "hekate-client", "hekate-server"):
+            self.assertIn(f"`{package}`", guide)
+        alias = re.search(r"^import qualified Hekate\.Server as (\w+)$", red, re.M)
+        self.assertIsNotNone(alias)
+        for name in ("publish", "Return", "serve"):
+            operation = f"{alias[1]}.{name}"
+            self.assertIn(operation, red)
+            self.assertRegex(guide, rf"`{re.escape(operation)}\b")
+
+    def test_migration_examples_use_the_listed_names(self):
+        page = self.root / "docs/user/api.md"
+        table = page.read_text().split("## Migrating imports", 1)[1]
+        rows = [line for line in table.splitlines() if line.startswith("| `Hekate.")]
+        self.assertTrue(any("Hekate.Shared.Response" in row for row in rows))
+        for row in rows:
+            with self.subTest(row=row):
+                _, _, _, uses, examples, _ = row.split("|")
+                paths = re.findall(r"\]\(([^)]+\.hs)\)", examples)
+                self.assertTrue(paths)
+                source = "\n".join((page.parent / path).read_text() for path in paths)
+                names = re.findall(r"`Hekate\.\w+\.(\w+)", uses)
+                self.assertTrue(names)
+                for name in names:
+                    self.assertRegex(source, rf"\b{name}\b")
 
 
 class StandaloneArchive(unittest.TestCase):

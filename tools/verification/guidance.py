@@ -51,7 +51,7 @@ pages = [*root.glob("*.md"), *root.glob("examples/**/*.md"), *root.glob("package
 for page in pages:
     targets(root, page)
     text = page.read_text().split("## Migrating imports")[0]
-    assert not re.search(r"\./scripts/|source .*\.hekate/env|\bHekate\.Host\b|\bimport (?:qualified )?Hekate(?:\s|$)"
+    assert not re.search(r"\./scripts/|source .*\.hekate/env|\bHekate\.Host\b|\bHost\.\w+|\bimport (?:qualified )?Hekate(?:\s|$)"
                          r"|hekate-0\.1\.0\.0|[`]hekate[`]|\bblob/[0-9a-f]+/(triage|checks|src)/", text), page
 for path in [*root.glob("packages/*/examples/*.hs"), *root.glob("examples/triage/app/*.hs")]:
     for module in re.findall(r"^import (?:qualified )?(Hekate[\w.]*)", path.read_text(), re.M):
