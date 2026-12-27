@@ -13,19 +13,38 @@ available, inspect an operation's declared inputs, and invoke it by name.
 | Client | Hekate code inside `caller` | Speaks MCP to the child over stdio, checks the advertised tool against the requested operation, and returns the result to the host. |
 | Server | The `red` child process | Publishes the tool declaration, validates arguments, and runs the handler that returns `#ff0000`. |
 
-Follow the [README quick start](../../README.md#try-a-read-only-tool) to build and
-run both programs from an empty consumer directory. In the caller,
-`readText "red" noArguments ()` describes what the application wants.
-`withInteraction` opens a local interaction. The host claims its first choice
-with `authorize`. Calling `execute` then drives discovery, bounded catalogue
-selection and invocation. Use `withReviewed` when approval depends on seeing
-the remote declaration first. This example trusts a local read. A host that needs human approval
-can ask before authorizing. No language model is required.
+## Build the publisher and caller
 
-In [Red.hs](../../examples/Red.hs), `display` describes the tool, `Host.publish`
-attaches its handler, and `Host.serve` serves requests on stdin and stdout.
-The module name `Hekate.Host` refers to library code. The running application
-that manages the client connection plays the MCP host role.
+Use the [README quick start](../../README.md#try-a-read-only-tool) for the
+complete build commands and caller source. Install from a checkout or an
+unpacked Hekate package. For Stack, include the local package alongside
+your application. A Hackage release is planned.
+
+1. **Declare the server tool.** In [Red.hs](../../examples/Red.hs), `noArguments`
+   gives the handler a Haskell input of `()`, represented on the wire by
+   `{}`. Use `display` for text blocks. The declaration includes an input
+   schema and red has no output schema. A `structured` definition also
+   declares an output record.
+2. **Serve it on stdio.** Select `November2025` or `July2026` from the process
+   argument. Pass the revision, `Stdio`, definition and handler to
+   `Host.publish`. The handler returns `Host.Return ["#ff0000"]`.
+   `Host.serve service stdin stdout` runs the publisher on those pipes.
+3. **Connect from the host.** The README caller starts the executable with
+   the same date, creates two pipes and passes the child's output and input
+   handles, in that order, to `stdio`. Build the typed request with
+   `readText "red" noArguments ()`. Its successful value is a list of text
+   blocks projected to `[Text]`.
+4. **Authorize, execute and close.** Inside `withClient`, `withInteraction`
+   opens a local interaction. The host claims the offered choice with
+   `authorize`. `execute` drives discovery, bounded catalogue selection and
+   invocation. Read the accepted blocks from the final snapshot. The host
+   awaits cleanup, closes the child's stdin and waits for its exit status.
+
+This example trusts a local read. A model could suggest a tool or arguments,
+and a human could review them. The host still decides whether to authorize
+the call. Use `withReviewed` when that decision depends on seeing the remote
+declaration first. The module name `Hekate.Host` refers to library code. The
+application that manages the client connection plays the MCP host role.
 
 See the [process boundaries and message sequence](../developer/architecture/diagrams/README.md) for both dates.
 
@@ -50,8 +69,9 @@ the driver, one JSON message per line.
 
 The listing declares an empty object with no additional properties. A caller
 can therefore supply `{}`. The description says what the operation is intended
-to do. The schema alone cannot establish that the server is trustworthy or
-that the host permits a call.
+to do. Matching fields can establish structural compatibility for the shapes
+Hekate supports. They cannot establish the meaning of the returned text,
+the effects of running the handler, or the host’s permission to invoke it.
 
 Now read the invocation. The MCP method is `tools/call`. The application tool
 name, `red`, is a parameter. Match the response to the request by its
