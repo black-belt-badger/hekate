@@ -37,7 +37,16 @@ extra-source-files:
     docs/developer/architecture/README.md
     docs/developer/README.md
     docs/README.md
+    docs/user/discovery.md
+    docs/user/operations.md
     docs/user/README.md
+    docs/user/recovery.md
+    docs/developer/architecture/diagrams/red-containers.puml
+    docs/developer/architecture/diagrams/red-context.puml
+    docs/developer/architecture/diagrams/red-sequence.puml
+    docs/developer/architecture/diagrams/red-containers.svg
+    docs/developer/architecture/diagrams/red-context.svg
+    docs/developer/architecture/diagrams/red-sequence.svg
     .agents/agents/reviewer.md
     .agents/future.md
     .agents/HARNESS.md
@@ -66,6 +75,7 @@ extra-source-files:
     scripts/controls.sh
     scripts/metadata.sh
     scripts/package.sh
+    scripts/render-diagrams.sh
     scripts/api.py
     scripts/deadline.py
     scripts/doclinks.py

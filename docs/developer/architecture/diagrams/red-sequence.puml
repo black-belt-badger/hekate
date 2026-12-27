@@ -1,0 +1,35 @@
+@startuml
+title Red lookup • one stdio connection per protocol date
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+participant "Driver process\n(host and MCP client)" as C
+participant "red child\n(MCP server)" as S
+
+C -> S : Launch red with selected date
+alt 2025-11-25 • establish a pairing
+  C -> S : initialize [hello]
+  S --> C : [hello] protocolVersion, tools capability
+  C -> S : notifications/initialized (no ID or reply)
+else 2026-07-28 • discover the server
+  note over C,S : Each July request carries protocolVersion,\nclientCapabilities and clientInfo in params._meta.
+  C -> S : server/discover [discover]
+  S --> C : [discover] supportedVersions, tools capability
+end
+C -> S : tools/list [list]
+S --> C : [list] red • closed, empty input object
+group Invoke and inspect the reply
+  C -> S : tools/call [first] red({})
+  S --> C : [first] text "#ff0000"
+  C -> S : tools/call [second] red({})
+  S --> C : [second] text "#ff0000"
+  C -> S : tools/call [extra] red({"extra": true})
+  S --> C : [extra] tool result with isError = true
+  C -> S : tools/call [array] arguments = []
+  S --> C : [array] JSON-RPC error -32602
+  C -> S : tools/call [recovered] red({})
+  S --> C : [recovered] text "#ff0000"
+end
+C -> S : Close stdin • EOF
+S --> C : Child exits 0 • no trailing stdout
+@enduml

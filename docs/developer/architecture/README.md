@@ -5,14 +5,34 @@ It starts the server process, connects its pipes and makes the approval
 decision. The library module [Hekate.Host](../../../src/Hekate/Host.hs)
 provides both connection adapters and publisher constructors.
 
-1. Find the application’s request and authorization in [Hekate](../../../src/Hekate.hs).
-2. Follow catalogue selection and invocation in the [client](../../../src/Hekate/Client.hs).
-   The [attempt layer](../../../src/Hekate/Attempt.hs) tracks what might have
-   reached the peer and how the exchange was released.
-3. Cross the process boundary in [stdio](../../../src/Hekate/Stdio.hs).
-   The [server](../../../src/Hekate/Server.hs) checks the message and arguments
-   before handing control to the [published handler](../../../examples/Red.hs).
-4. Follow the answer back to the caller. Inspect [cleanup](../../../RUNTIME.md#drivers-and-cleanup)
-   separately from the tool result.
+1. In the [public API](../../../src/Hekate.hs), follow the README's
+   `readText`, `withInteraction`, `authorize` and `execute` calls. Creating
+   the request fixes the name, argument shape and text projection. The host
+   owns the decision to grant the work.
+2. In the [client](../../../src/Hekate/Client.hs), `prepareDisplay` builds
+   the step. When it runs, `conduct` packs the arguments and `startProfile`
+   selects November initialization or July discovery. Catalogue resolution
+   sends `tools/list`, checks compatibility and sends `tools/call` for red.
+   The [attempt layer](../../../src/Hekate/Attempt.hs) records progress and
+   release even when an interruption makes the outcome uncertain.
+3. Across the pipe, `serveProfile` in the [stdio adapter](../../../src/Hekate/Stdio.hs)
+   routes the incoming frame. The [server](../../../src/Hekate/Server.hs)
+   validates the envelope, tool name and argument record before invoking
+   the [red handler](../../../examples/Red.hs). The handler chooses the
+   colour. Hekate encodes the returned text blocks and echoes the request ID.
+4. Back in the client, the stdio reader matches the response ID to the
+   pending call. The caller reads the accepted blocks and checks cleanup.
+   Closing stdin delivers EOF. The server drains admitted jobs and returns,
+   and the host waits for the child's process status.
+   [Runtime cleanup rules](../../../RUNTIME.md#drivers-and-cleanup)
 
-Use the [diagram conventions](diagrams/README.md) to illustrate a boundary.
+## Where this stdio trace stops
+
+Triage's HTTP helper accepts JSON responses and reports server-sent events
+as a media failure. Use the [transport scope](../../../README.md#protocol-scope)
+when choosing an adapter. On July, a Hekate interactive publisher omits
+optional server identity from interim state-only `input_required` results.
+Red finishes immediately, so its successful July response cannot demonstrate
+interim identity. [July metadata policy](../../../RUNTIME.md#july-interim-response-metadata)
+
+See the [C4 and sequence diagrams](diagrams/README.md) for the process boundary and dated wire exchanges.
