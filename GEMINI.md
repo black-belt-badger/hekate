@@ -2,9 +2,9 @@
 
 Start with the [agent index](docs/agents.md) for shared rules and documentation placement.
 
-Read [the agreement](AGREEMENT.md), [decisions](DECISIONS.md),
-[contributing](CONTRIBUTING.md) and the [review brief](REVIEWER.md).
+Read [the agreement](.agents/HARNESS.md), [decisions](.agents/present.md),
+[contributing](CONTRIBUTING.md) and the [review brief](.agents/agents/reviewer.md).
 Keep changes on the numbered branch linked from the issue. Run
-`./scripts/hekate bootstrap`, `./scripts/hekate test`, `./scripts/hekate package`
-and `./scripts/hekate verify` at the repository root. The [check command](.gemini/commands/check.toml)
+`./tools/verify-release bootstrap`, `./tools/verify-release test`, `./tools/verify-release package`
+and `./tools/verify-release verify` at the repository root. The [check command](.gemini/commands/check.toml)
 uses the same verification entry points.

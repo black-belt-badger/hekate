@@ -1,0 +1,71 @@
+test/mutations/mutate.py	1	reply after write	mutate/01.log
+test/mutations/mutate.py	2	close	mutate/02.log
+test/mutations/mutate.py	3	flush	mutate/03.log
+test/mutations/mutate.py	4	running abandon	mutate/04.log
+test/mutations/mutate.py	5	write completion	mutate/05.log
+test/mutations/mutate.py	6	double write	mutate/06.log
+test/mutations/mutate.py	7	sent cancel	mutate/07.log
+test/mutations/mutate.py	8	held close	mutate/08.log
+test/mutations/mutate.py	9	premature reply	mutate/09.log
+test/mutations/mutate.py	10	uncommitted failure	mutate/10.log
+test/mutations/mutate.py	11	cancel after loss	mutate/11.log
+test/mutations/mutate.py	12	unprepared commit	mutate/12.log
+test/mutations/mutate.py	13	cancel after reply	mutate/13.log
+test/mutations/mutate-client.py	1	control rejects mismatched reply ID	mutate-client/01.log
+test/mutations/mutate-client.py	2	control rejects strictly late receipt	mutate-client/02.log
+test/mutations/mutate-client.py	3	control rejects missing content	mutate-client/03.log
+test/mutations/mutate-client.py	4	control rejects missing list scope	mutate-client/04.log
+test/mutations/mutate-client.py	5	live history reports pending issuance while the adapter holds a completed response	mutate-client/05.log
+test/mutations/mutate-client.py	6	a spent continuation cannot send twice after interruption	mutate-client/06.log
+test/mutations/mutate-client.py	7	decline revokes every alias	mutate-client/07.log
+test/mutations/mutate-client.py	8	context lookup crossing cutoff prevents dispatch	mutate-client/08.log
+test/mutations/mutate-wire.py	1	extra notification reply	mutate-wire/01.log
+test/mutations/mutate-wire.py	2	handler cancellation lost	mutate-wire/02.log
+test/mutations/mutate-wire.py	3	missing timeout cancellation	mutate-wire/03.log
+test/mutations/mutate-cache-lifetime.py	1	skip registered retirement user error (registered disposal runs)	mutate-cache-lifetime/01.log
+test/mutations/mutate-cache-lifetime.py	2	forget prior page expiry user error (control rejects a later page that outlives the original observation)	mutate-cache-lifetime/02.log
+test/mutations/mutate-cache-lifetime.py	3	skip refusal content validation user error (validate metadata on refusal)	mutate-cache-lifetime/03.log
+test/mutations/mutate-cache-lifetime.py	4	answer reverse ping under July too AssertionError: July must not answer reverse ping	mutate-cache-lifetime/04.log
+test/mutations/mutate-cache-lifetime.py	5	positive control discard all list cursors user error (opaque cursor finds a second-page match)	mutate-cache-lifetime/05.log
+test/mutations/mutate-cache-lifetime.py	6	ignore final close user error (close wins final issue and survives interrupted join)	mutate-cache-lifetime/06.log
+test/mutations/mutate-cache-lifetime.py	7	ignore job cancellation user error (cancelled worker unwinds before EOF)	mutate-cache-lifetime/07.log
+test/mutations/mutate-cache-lifetime.py	8	forget writer poison user error (poison blocks every queued producer)	mutate-cache-lifetime/08.log
+test/mutations/mutate-payload-limits.py	1	charge incoming headers	mutate-payload-limits/01.log
+test/mutations/mutate-payload-limits.py	2	omitted resultType defaults to complete at server/discover	mutate-payload-limits/02.log
+test/mutations/mutate-payload-limits.py	3	third follow-up closes interaction	mutate-payload-limits/03.log
+test/mutations/mutate-payload-limits.py	4	priority (False,-1.0e-2)	mutate-payload-limits/04.log
+test/mutations/mutate-payload-limits.py	5	opaque cursor finds a second-page match	mutate-payload-limits/05.log
+test/mutations/mutate-cleanup-catalogue.py	1	ignore stop failure user error (stop and disposal matrix)	mutate-cleanup-catalogue/01.log
+test/mutations/mutate-cleanup-catalogue.py	2	reject public listings user error (public cache at server/discover)	mutate-cleanup-catalogue/02.log
+test/mutations/mutate-cleanup-catalogue.py	3	skip notification body version AssertionError: notification body version	mutate-cleanup-catalogue/03.log
+test/mutations/mutate-cleanup-catalogue.py	4	control allow missing content user error (control rejects missing content)	mutate-cleanup-catalogue/04.log
+test/mutations/mutate-cleanup-catalogue.py	5	return clean from ticket on disposal failure user error (completion observers agree)	mutate-cleanup-catalogue/05.log
+test/mutations/mutate-terms-metadata.py	1	forget revision values user error (terms revision-value)	mutate-terms-metadata/01.log
+test/mutations/mutate-terms-metadata.py	2	ignore nonempty control acknowledgement AssertionError: reject nonempty reverse acknowledgement	mutate-terms-metadata/02.log
+test/mutations/mutate-terms-metadata.py	3	ignore configured first sample allowance user error (custom first sample allowance exceeds default)	mutate-terms-metadata/03.log
+test/mutations/mutate-terms-metadata.py	4	accept November null AssertionError: reject November explicit null	mutate-terms-metadata/04.log
+test/mutations/mutate-agreement-release.py	1	accept revision alone user error (agreement late-price)	mutate-agreement-release/01.log
+test/mutations/mutate-agreement-release.py	2	discard control identity user error (preserve ping identity)	mutate-agreement-release/02.log
+test/mutations/mutate-agreement-release.py	3	cap release grace user error (permit after release slow)	mutate-agreement-release/03.log
+test/mutations/mutate-agreement-release.py	4	allow HTTP 200 on child user error (require reverse 202)	mutate-agreement-release/04.log
+test/mutations/mutate-generation-progress.py	1	initial generation user error (observer generation zero)	mutate-generation-progress/01.log
+test/mutations/mutate-generation-progress.py	2	negative tariff user error (reject negative tariff)	mutate-generation-progress/02.log
+test/mutations/mutate-generation-progress.py	3	progress text user error (text and number progress tokens)	mutate-generation-progress/03.log
+test/mutations/mutate-nested-cleanup.py	1	missing nested cleanup user error (nested owner cleanup)	mutate-nested-cleanup/01.log
+test/mutations/mutate-work-retention.py	1	tryReadMVar cell user error (retained worker used)	mutate-work-retention/01.log
+test/mutations/mutate-work-retention.py	2	pure $ case answer of user error (retained worker lazy)	mutate-work-retention/02.log
+test/mutations/mutate-work-retention.py	3	attempt user error (saved grant spent after restoration)	mutate-work-retention/03.log
+test/mutations/mutate-work-retention.py	4	reusable cell plus frozen attempt (Contended,Updated,1)	mutate-work-retention/04.log
+test/mutations/mutate-handoff-release.py	1	exit exit waits for cursor	mutate-handoff-release/01.log
+test/mutations/mutate-handoff-release.py	2	return settle waits for cursor	mutate-handoff-release/02.log
+test/mutations/mutate-handoff-release.py	3	promotion after closure	mutate-handoff-release/03.log
+test/mutations/mutate-approval-binding.py	1	Stopped terminal -> Halted h terminal masked endpoint loss	mutate-approval-binding/01.log
+test/mutations/mutate-approval-binding.py	2	0 (Just version) summary missing initial offer	mutate-approval-binding/02.log
+test/mutations/mutate-approval-binding.py	3	approved /= def -> failure changed declaration issued	mutate-approval-binding/03.log
+test/mutations/mutate-approval-binding.py	4	generation /= sessionNo old pairing reached invocation	mutate-approval-binding/04.log
+test/mutations/mutate-approval-binding.py	5	poisonedAtExit /= Nothing invalid preparation reached approval	mutate-approval-binding/05.log
+test/mutations/mutate-approval-binding.py	6	currentEpoch /= version invalid preparation reached approval	mutate-approval-binding/06.log
+test/mutations/mutate-cleanup.py	1	CleanupBoundary Parent,Deferred,Success,Success) DriverFailure	mutate-cleanup/01.log
+test/mutations/mutate-cleanup.py	2	CleanupBoundary Stop,Success,Deferred,Success) Pending	mutate-cleanup/02.log
+test/mutations/mutate-cleanup.py	3	CleanupBoundary Dispose,Success,Success,Deferred) Pending	mutate-cleanup/03.log
+test/mutations/mutate-cleanup.py	4	ReplyScope JoinLate,Failed BodyLost	mutate-cleanup/04.log

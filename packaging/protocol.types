@@ -1,0 +1,46 @@
+pattern Product :: forall i o. Tool i o -> Definition i o
+pattern Display :: forall o i. () => ((o :: *) ~ ([Text] :: *)) => Text -> Text -> Record i -> Definition i o
+type role Tool nominal nominal
+type Tool :: * -> * -> *
+data Tool i o = Tool Text Text (Record i) (Record o)
+name :: forall i o. Tool i o -> Text
+description :: forall i o. Tool i o -> Text
+input :: forall i o. Tool i o -> Record i
+output :: forall i o. Tool i o -> Record o
+fields :: forall a. Record a -> [Text]
+unpack :: forall a. Width -> Record a -> Value -> Either Text a
+vendorText :: VendorKey -> Text
+type Eligibility :: *
+data Eligibility = Eligible | Invalid | Indeterminate
+eligibility :: Value -> Eligibility
+ignoreMirrors :: Value -> Value
+compilePlan :: Value -> Either Text Plan
+headers :: Plan -> Value -> Either Text [(Text, Text)]
+matches :: Plan -> Value -> Headers -> Bool
+encodeHeader :: Text -> Text
+decodeHeader :: Text -> Maybe Text
+type Headers :: *
+type Headers = [(Text, Text)]
+date :: Revision -> Text
+field :: Text -> Value -> Maybe Value
+get :: forall a. FromJSON a => Text -> Value -> Maybe a
+insert :: Text -> Value -> Value -> Value
+bytes :: Value -> ByteString
+header :: Text -> Headers -> Maybe Text
+identity :: Value
+meta :: Text -> Value -> Maybe Value
+addMeta :: Revision -> Value -> Value
+rpc :: Maybe Int -> Text -> Value -> Value
+applicationKey :: Text -> Bool
+validId :: Value -> Bool
+cleanRequest :: Value -> Bool
+validPing :: Value -> Bool
+pong :: Value -> Value
+validRequestMeta :: Value -> Bool
+validClientFields :: Value -> Bool
+cancellation :: Revision -> Value -> Maybe Value
+guardIO :: forall a. IO a -> IO (Either Text a)
+maxFrame :: Int
+readFrame :: Handle -> IO (IO (Maybe ByteString))
+writeFrame :: Handle -> ByteString -> IO ()
+serialized :: MVar Bool -> IO () -> IO ()

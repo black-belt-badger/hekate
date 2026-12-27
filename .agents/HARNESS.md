@@ -6,8 +6,8 @@ branch. Include the issue number in its name. Check the link on GitHub and
 report the working directory and linked branch when using multiple worktrees.
 A branch name or a closing keyword alone does not establish that link.
 
-Read the [decisions](../DECISIONS.md), [API](../API.md) and [runtime policy](../RUNTIME.md)
-for the affected boundary. Preserve the import tag, [provenance](../PROVENANCE.md)
+Read the [decisions](present.md), [API](../docs/user/api.md) and [runtime policy](../docs/developer/runtime.md)
+for the affected boundary. Preserve the import tag, [provenance](../README.md#acknowledgement)
 and both BSD notices. Use synthetic data. Keep credentials, private trackers,
 personal paths and unrelated repositories out of the change and its evidence.
 Explain any retired check, show its successor and report every gap. Propose

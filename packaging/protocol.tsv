@@ -1,0 +1,42 @@
+Product	Read the validated input and output tool without a builder
+Display	Refine the display result to a text list by matching only
+Tool	Name the abstract validated tool in engine signatures
+name	Resolve a validated tool name
+description	Publish the declaration text
+input	Validate handler input and caller arguments
+output	Validate output against the selected contract
+fields	Compare lists of required property names
+unpack	Decode a closed handler input with a diagnostic
+vendorText	Read a validated application key for metadata
+Eligibility{Eligible Indeterminate Invalid}	Classify supported mirror schemas
+eligibility	Check the incoming schema fragment
+ignoreMirrors	Compare schema projections outside modern HTTP
+compilePlan	Check mirror declarations before use
+headers	Construct request headers according to the checked plan
+matches	Match received headers to the arguments
+encodeHeader	Encode a name for HTTP
+decodeHeader	Validate a mirrored value
+Headers	Type transport header lists
+date	Encode the selected protocol revision
+field	Read a JSON member without coercion
+get	Decode an envelope member
+insert	Insert a validated value into a JSON object
+bytes	Serialize a JSON envelope
+header	Require a unique case-insensitive header
+identity	Identify the wire implementation
+meta	Read protocol metadata
+addMeta	Add the dated request metadata
+rpc	Build requests and notifications
+applicationKey	Validate metadata keys in configuration
+validId	Check correlation IDs
+cleanRequest	Reject mixed request and response fields
+validPing	Validate a reverse request before responding
+pong	Reply with the original correlation ID
+validRequestMeta	Check request metadata and tokens
+validClientFields	Check July capabilities before intake
+cancellation	Extract a validated cancellation target
+guardIO	Classify synchronous adapter exceptions
+maxFrame	Apply the common frame budget
+readFrame	Read a bounded line with chunk reuse
+writeFrame	Complete partial writes and flush
+serialized	Prevent interleaved writes and output after failure

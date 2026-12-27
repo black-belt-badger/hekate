@@ -1,0 +1,30 @@
+name: hekate-server
+version: 0.1.0.0
+github: black-belt-badger/hekate
+license: BSD-3-Clause
+license-file: LICENSE
+maintainer: https://github.com/black-belt-badger/hekate/issues
+category: Network
+synopsis: MCP publisher with bounded request intake and typed handlers
+description: |
+  MCP publisher with bounded request intake and typed handlers. Supports the November 2025 and July 2026 tool profiles.
+language: GHC2021
+extra-source-files:
+- README.md
+- package.yaml
+- examples/Red.hs
+- examples/Seller.hs
+- examples/SellerPolicy.hs
+- examples/red.py
+dependencies:
+- base >= 4.20 && < 5
+- text >= 2 && < 3
+- aeson >= 2 && < 3
+library:
+  source-dirs: src
+  exposed-modules:
+  - Hekate.Server
+  dependencies:
+  - bytestring >= 0.11 && < 0.13
+  - deepseq >= 1.4 && < 1.6
+  - hekate-shared == 0.1.0.0

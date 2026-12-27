@@ -1,0 +1,49 @@
+cabal-version: 2.2
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           hekate-server
+version:        0.1.0.0
+synopsis:       MCP publisher with bounded request intake and typed handlers
+description:    MCP publisher with bounded request intake and typed handlers. Supports the November 2025 and July 2026 tool profiles.
+category:       Network
+homepage:       https://github.com/black-belt-badger/hekate#readme
+bug-reports:    https://github.com/black-belt-badger/hekate/issues
+maintainer:     https://github.com/black-belt-badger/hekate/issues
+license:        BSD-3-Clause
+license-file:   LICENSE
+build-type:     Simple
+extra-source-files:
+    README.md
+    package.yaml
+    examples/Red.hs
+    examples/Seller.hs
+    examples/SellerPolicy.hs
+    examples/red.py
+
+source-repository head
+  type: git
+  location: https://github.com/black-belt-badger/hekate
+
+library
+  exposed-modules:
+      Hekate.Server
+  other-modules:
+      Hekate.Server.Engine
+      Hekate.Server.Runtime
+      Hekate.Server.Stdio
+      Paths_hekate_server
+  autogen-modules:
+      Paths_hekate_server
+  hs-source-dirs:
+      src
+  build-depends:
+      aeson ==2.*
+    , base >=4.20 && <5
+    , bytestring >=0.11 && <0.13
+    , deepseq >=1.4 && <1.6
+    , hekate-shared ==0.1.0.0
+    , text ==2.*
+  default-language: GHC2021
