@@ -4,7 +4,7 @@ import tempfile,shutil
 import trial
 src=Path(__file__).resolve().parents[1]
 def test(path):
-    return trial.run(["bash","check.sh","--eleven-only"],cwd=path,text=True,capture_output=True,timeout=100)
+    return trial.run(["bash","check.sh","--operation-lifecycle-only"],cwd=path,text=True,capture_output=True,timeout=100)
 base=test(src)
 if base.returncode: raise RuntimeError(base.stdout+base.stderr)
 with tempfile.TemporaryDirectory() as tmp:

@@ -2,7 +2,7 @@
 import copy,json,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
-from seventh import JUL,NOV,meta,log,send,read,body,packet,answer,post,stop,rpc,wire,process,hello,ready,code
+from wire_helpers import JUL,NOV,meta,log,send,read,body,packet,answer,post,stop,rpc,wire,process,hello,ready,code
 def client(rev,binding,kind):
     methods=[]
     with process(binding,rev) as p:

@@ -83,6 +83,7 @@ extra-source-files:
     scripts/test_doclinks.py
     scripts/models.tsv
     scripts/mutations.tsv
+    scripts/regressions.tsv
     formal/Admission.diff
     formal/Cleanup.diff
     formal/ImportDisabled.diff
@@ -128,32 +129,35 @@ extra-source-files:
     formal/receipt.sh
     formal/response.sh
     formal/reviewed.sh
+    checks/AgreementRelease.hs
+    checks/ApprovalBinding.hs
     checks/Booking.hs
     checks/Boundary.hs
+    checks/CacheLifetime.hs
     checks/Callbacks.hs
     checks/CancelHost.hs
     checks/ChildHeap.hs
     checks/CleanupBoundary.hs
+    checks/CleanupCatalogue.hs
     checks/Decisions.hs
     checks/Diagnostics.hs
-    checks/Eighth.hs
-    checks/Eleven.hs
     checks/Entity.hs
-    checks/Fifth.hs
-    checks/Fourteen.hs
     checks/Fragments.hs
+    checks/GenerationProgress.hs
     checks/Handoff.hs
     checks/Head.hs
     checks/Heap.hs
     checks/HistoryHeap.hs
     checks/Intake.hs
     checks/Integration.hs
-    checks/Ninth.hs
     checks/Observers.hs
     checks/Once.hs
+    checks/OperationLifecycle.hs
     checks/Output.hs
     checks/Overlap.hs
+    checks/OwnerHandoff.hs
     checks/OwnerScope.hs
+    checks/PayloadLimits.hs
     checks/Public.hs
     checks/ReadyHost.hs
     checks/Regression.hs
@@ -165,66 +169,63 @@ extra-source-files:
     checks/ReviewHeap.hs
     checks/Scope.hs
     checks/Scoped.hs
-    checks/Seventh.hs
-    checks/Sixth.hs
     checks/StreamScope.hs
     checks/Table.hs
-    checks/Tenth.hs
-    checks/Thirteen.hs
+    checks/TermsMetadata.hs
     checks/Tickets.hs
     checks/Transitions.hs
-    checks/Twelve.hs
     checks/WorkerHeap.hs
+    checks/WorkRetention.hs
     checks/Writer.hs
     checks/Escape.hs.fail
     checks/Update.hs.fail
+    checks/agreement_release.py
     checks/booking.py
     checks/boundaries.py
+    checks/cache_lifetime.py
     checks/callback_results.py
     checks/cancel_metadata.py
     checks/capacity.py
     checks/conversations.py
     checks/edges.py
-    checks/eleven.py
     checks/fields.py
-    checks/fifth.py
+    checks/generation_progress.py
     checks/heads.py
     checks/http_cases.py
     checks/http_fields.py
     checks/metadata.py
     checks/methods.py
+    checks/mutate-agreement-release.py
+    checks/mutate-approval-binding.py
+    checks/mutate-cache-lifetime.py
+    checks/mutate-cleanup-catalogue.py
     checks/mutate-cleanup.py
     checks/mutate-client.py
-    checks/mutate-eighth.py
-    checks/mutate-eleven.py
-    checks/mutate-fifth.py
-    checks/mutate-fourteen.py
-    checks/mutate-ninth.py
-    checks/mutate-seventh.py
-    checks/mutate-sixth.py
-    checks/mutate-tenth.py
-    checks/mutate-thirteen.py
-    checks/mutate-twelve.py
+    checks/mutate-generation-progress.py
+    checks/mutate-handoff-release.py
+    checks/mutate-nested-cleanup.py
+    checks/mutate-payload-limits.py
+    checks/mutate-terms-metadata.py
     checks/mutate-wire.py
+    checks/mutate-work-retention.py
     checks/mutate.py
-    checks/ninth.py
+    checks/operation_lifecycle.py
+    checks/owner_handoff.py
     checks/owner_scope.py
+    checks/payload_limits.py
     checks/peer.py
     checks/public.py
     checks/readiness.py
     checks/reverse.py
     checks/runner_controls.py
-    checks/seventh.py
-    checks/sixth.py
     checks/stdio_cases.py
     checks/stream.py
-    checks/tenth.py
-    checks/thirteen.py
     checks/trial.py
-    checks/twelve.py
     checks/versions.py
     checks/wire.py
     checks/wire_cases.py
+    checks/wire_helpers.py
+    checks/work_retention.py
     checks/installed.sh
     checks/fixtures/Author.hs
     checks/fixtures/Checkout.hs

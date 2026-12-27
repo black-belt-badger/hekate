@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys,json
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"checks"))
-from seventh import process,wire,send,read,body,log,hello,ready,NOV,JUL,meta,rpc
+from wire_helpers import process,wire,send,read,body,log,hello,ready,NOV,JUL,meta,rpc
 for rev in ["nov","jul"]:
     for variant in ["ordinary","list","tool","ping"]:
         with process("server",rev) as p:

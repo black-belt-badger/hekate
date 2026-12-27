@@ -2,31 +2,27 @@
 
 The ten bounded models produce 180 expected outcomes. In history.sh each new property runs on the original relation and against a separate changed transition. SuccessfulImport checks the recorded success. DatedImportEnabled checks availability through NextA. StableCallbacks freezes completed results, checks publication against the prior state and preserves the published ticket. CanFinish checks enabledness. Eventual completion requires cooperative callbacks and a scheduling fairness assumption.
 
-## Shutdown schedule coverage in v14.14
+## Shutdown schedule coverage
 
 For each completion order and each combination of release, stop and disposal results, [the history runner](formal/history.sh) asks TLC for a counterexample to [ScheduleAbsent](formal/ShutdownSchedule.tla). It checks the four actions in the trace and their arguments. Publication must contain the selected results. All 16 witnesses are required.
 
 The [negative control](formal/MissingSchedules.diff) suppresses a successful release after a failed stop. The same checker must report exactly the two missing schedules, one for each disposal result. The ordinary safety checks and the all-failed witness continue to run.
 
-## v14.12 verification
+## Observable history
 
 Run bash formal/history.sh with a fresh output directory. The five History configurations assert declaration identity at inspection, dated import, sticky overlap, stable response status and ticket publication from observed callback results. Each recorded transition change must fail its assigned action property. Shutdown.tla separately models stop concurrent with release, the disposal barrier and the final ticket. The failing NoOverlapDone witness must reach publication after overlapping failures. These bounded models assume cooperative callbacks.
 
-## V14.11 reviewed interactions
+## Reviewed interactions
 
-[Reviewed.tla](formal/Reviewed.tla) extends [Interaction.tla](formal/Interaction.tla). Both were checked before the prototype was changed. The new specification composes the original grant, reservation, rotation, seal, handoff, claim and join actions with a catalogue and a supervisory decision. The low-level local-terms path keeps its original model.
+[Reviewed.tla](formal/Reviewed.tla) extends [Interaction.tla](formal/Interaction.tla). The reviewed specification composes the grant, reservation, rotation, seal, handoff, claim and join actions with a catalogue and a supervisory decision. The low-level local-terms path keeps its original model.
 
-## V14.11 obligations
-
-We checked 160 configurations before changing the executable. The nine runners cover Interaction 17, Reviewed 31, Admission 27, Intake 14, Delivery 14, Owner 15, Receipt 13, Response 18 and Cleanup 11. Counts include deliberate failures and reachability witnesses. Every negative run checks its expected diagnostic.
-
-### Cleanup and completion
+## Cleanup and completion
 
 [Cleanup](formal/Cleanup.tla) follows one acquired parent on either date, or a November parent or reverse 404. The reverse route retires the child first. The model chooses a direct or deferred success or a raised or deferred failure for every release, stop and disposal. It retains the raw results separately from the classification under test. `Recorded` and `Quarantine` constrain the journal and connection. `NoTraffic` blocks both repair and later use after a failed release. `CanUse` preserves the successful paths in this cooperative fixture.
 
 `InOrder` constrains retirement, stop and disposal. `Delivered` requires a ticket exactly at completion. `Exact` derives the disposition and quarantine from the raw inputs. `AllModes` checks every input through the actual transition relation and `Advances` requires an enabled next phase before completion. The [runner](formal/cleanup.sh) checks 1,072 states, seven faulty variants and three witnesses. The 448 terminal combinations comprise three routes with three callback results each and one with four, giving `3 × 4³ + 4⁴`. The model assumes cooperating callbacks and a successful repair when permitted. It abstracts the grace timer, scheduling, external interrupts and evaluation itself. [CleanupBoundary](checks/CleanupBoundary.hs) checks actual Haskell exceptions, including a reader interruption and an exceptional client exit.
 
-### Response admission and settlement
+## Response admission and settlement
 
 [Response](formal/Response.tla) starts after a single possible business issue. An eager or deferred missing head ends with transport loss and no parent release. A usable head admits a body. November permits up to two serial admissions in this projection, with admission order serving as local identity. July permits none. A separate adapter completion trace is compared with the ordered journal. The implementation uses a single active slot, so a second call cannot displace the admitted child. The eight-child limit, raw ping IDs and concrete release order are checked separately in [ReplyScope](checks/ReplyScope.hs).
 
@@ -36,7 +32,7 @@ We checked 160 configurations before changing the executable. The nine runners c
 
 The [runner](formal/response.sh) checks 170 generated and 92 distinct states, twelve named faults and five positive traces. Witnesses include two serial successes, a rejected overlap, expiry winning over overlap, close while the second child is active and a deferred July acquisition failure. [Head](checks/Head.hs) checks the buffered, direct and reverse acquisition paths using the installed package.
 
-### Retained models and stronger assertions
+## Ownership, receipts and admission
 
 `EnterScope` requires both teardown causes through `NextO` with the worker unchanged, including the original caller trigger after delivery. Removing either trigger fails at state 3. `KeepRead` freezes delivery and diagnosis outside a read. Swapping the second successful read with wrong media and recomputing the matching diagnosis during retirement fails at state 6, even though the pair is internally consistent. `FirstRecord` checks the first receipt against delivery and `KeepFirst` protects it on all later transitions. Rewriting the first field failure on a second short read is detected at state 5. An independent input domain catches a missing media outcome in the initial state. The Owner and Receipt runners check exact generated and distinct counts and the contents of the witness traces.
 
@@ -67,7 +63,7 @@ This model checks one job and one notification at a time. It abstracts the queue
 
 [Admission.tla](formal/Admission.tla) extends `Reviewed`. The [additional runner](formal/admission.sh) checks a service projection of one matching intent, including direct writes, a pre-existing ticket and a July offer left by a previous version. The model fixes the scheduling variables at their initial values and reuses `Check` for an uncertain commit. `SpecR` still explores client scheduling separately. This separation avoids treating the Haskell caller's approval checks as assumptions about another writer.
 
-Before editing the executable, we checked all nine models. The service projection separates November `init`, `starting` and `claim`. A malformed readiness notification leaves the service in `starting`. July starts at `claim` and never uses readiness.
+The service projection separates November `init`, `starting` and `claim`. A malformed readiness notification leaves the service in `starting`. July starts at `claim` and never uses readiness.
 
 Each field has 16 representative encodings. Each pair gives compact JSON bytes including quotes and the count of short escapes that grow by four bytes on lookup. A 4,096-byte envelope allowance leaves 61,440 bytes in a 65,536-byte frame. Independent row limits cover the compact initial row and the compact successor. With a 16-byte ASCII title, single-digit revision and eventual worker Ada, the initial row adds 79 bytes to the quoted ticket. The successor adds 80 to the sum of both quoted keys. The executable measures each actual encoded row.
 
@@ -101,11 +97,11 @@ The conditional read guarantee is an enabled transition. It does not force a net
 
 `MissingIsUnresolved` requires `receipt = "absent" => settled = "unresolved"` across every round. The negative control `missingFirst` changes only the initial absent lookup to `stopped`. The runner must see exit 12 for this exact invariant. The false invariant `NoMissingFirst` separately witnesses that the original machine can reach an absent, unresolved observation before any handoff. The older `NoLostBeforeFollow` still covers later rounds. A lost reply remains uncertain before lookup. Neither an empty read nor a transport failure grants authority to repeat the write.
 
-This adds one fault and one witness, bringing the earlier total to thirteen of each. The model still abstracts a single lookup. Reachability of a usable physical receipt depends on concrete byte accounting, input representation and storage. [The queue checks](triage/roundtrip.py) cover those boundaries separately.
+The model still abstracts a single lookup. Reachability of a usable physical receipt depends on concrete byte accounting, input representation and storage. [The queue checks](triage/roundtrip.py) cover those boundaries separately.
 
-## Model-first results
+## Reviewed interaction bounds
 
-The [reviewed runner](formal/reviewed.sh) checks 25 state invariants, four action properties and five progress branches. TLC exhausted every queue before the implementation changed. Bounds are listed as slots, follow-ups and restorations per round.
+The [reviewed runner](formal/reviewed.sh) checks 25 state invariants, four action properties and five progress branches. Bounds are listed as slots, follow-ups and restorations per round.
 
 | Bounds | Distinct states |
 | --- | ---: |
@@ -114,23 +110,23 @@ The [reviewed runner](formal/reviewed.sh) checks 25 state invariants, four actio
 | 1, 3, 2 | 25,728 |
 | 2, 2, 2 | 105,240 |
 
-The six older faults `blind`, `schema`, `drift`, `early`, `assume` and `wrongReceipt` still violate their named invariants. `keepRetry` omits clearing during restoration and fails `Cleared` at state 7. `keepHandoff` independently omits clearing during promotion and fails the same invariant at state 8. Merely comparing values at reservation could miss both omissions. Those controls require exit 12 and the intended invariant.
+The six faults `blind`, `schema`, `drift`, `early`, `assume` and `wrongReceipt` violate their named invariants. `keepRetry` omits clearing during restoration and fails `Cleared` at state 7. `keepHandoff` independently omits clearing during promotion and fails the same invariant at state 8. Merely comparing values at reservation could miss both omissions. Those controls require exit 12 and the intended invariant.
 
-The three mutations that survived v14.1 now require exit 13 and the named action violation. `cached` takes the old binding only when both round and retry are positive. `NewSample` rejects it. `guess` reports verification directly on loss after commit and `silent` stops after a lost follow-up. `ReturnKnowledge` rejects both. A fourth fault, `weak`, treats identity alone as verification and must violate `ReceiptResult`. A timeout, compilation failure or unrelated violation fails the runner.
+The following action checks require exit 13 and the named action violation. `cached` takes the old binding only when both round and retry are positive. `NewSample` rejects it. `guess` reports verification directly on loss after commit and `silent` stops after a lost follow-up. `ReturnKnowledge` rejects both. A fourth fault, `weak`, treats identity alone as verification and must violate `ReceiptResult`. A timeout, compilation failure or unrelated violation fails the runner.
 
 Six false invariants and one false action property witness a changed sample after retry, a changed sample after handoff, a remote change after reservation, verified and unresolved losses, rejection of a changed sample and success after restoration. Five additional witnesses cover divergence on a restored follow-up, both losses after a handoff, conflicting evidence and identity alone. These establish reachability. They do not guarantee that any peer will respond.
 
 Neither remote stability between scan and invocation nor an atomic check-and-execute protocol is assumed. The finite state space uses two compatible declarations and one incompatible class. It abstracts data values, deadlines, memory, transport, session recovery, simultaneous clients and the shared supervisor queue. The check of `FinishR` starts after scope exit. There is no fairness assumption on users approving, servers replying or applications performing a later receipt lookup. Preflight abstracts away the failure reason and allows more restorations than the runtime. No proof connects the abstract observation to a physical read or establishes honesty of a remote receipt. The connection and SQLite behavior are exercised separately in the executable tests.
 
-## Original model and retained obligations
+## Interaction model
 
-The [specification](formal/Interaction.tla), [bounds](formal/Interaction.cfg) and [verifier](formal/check.sh) were run before implementation. The model describes a single interaction. Its observable transitions include exit initiation, sealing, abandonment, worker return, claim release, logical join, retry, business reservation, handoff and result preservation. V12 combined some of these events in ways that excluded real cancellation failures.
+The [specification](formal/Interaction.tla), [bounds](formal/Interaction.cfg) and [verifier](formal/check.sh) describe the grant lifecycle. The model describes a single interaction. Its observable transitions include exit initiation, sealing, abandonment, worker return, claim release, logical join, retry, business reservation, handoff and result preservation.
 
-## V13.2 observation boundary
+## Observation boundary
 
-The original interaction model and bounds are unchanged. `HandoffOpen` and `HandoffPinned` exclude promotion after sealing or rotation. Denial collapses to `Stopped`. The model has no ordered failure causes, clock or endpoint state. The [public consumer](checks/Handoff.hs) checks the [runtime precedence](RUNTIME.md#handoff-failure-precedence) and evidence retention separately.
+`HandoffOpen` and `HandoffPinned` exclude promotion after sealing or rotation. Denial collapses to `Stopped`. The model has no ordered failure causes, clock or endpoint state. The [public consumer](checks/Handoff.hs) checks the [runtime precedence](RUNTIME.md#handoff-failure-precedence) and evidence retention separately.
 
-## V13.1 grant invalidation
+## Grant invalidation
 
 NoStale can detect a worker spending a grant already labeled old. By itself it cannot catch a missed label change. Two state predicates now inspect all slots before Join allows another grant.
 
@@ -139,7 +135,7 @@ NoStale can detect a worker spending a grant already labeled old. By itself it c
 
 These predicates inspect the post-transition state without using the stale-consumption event. The normal transition relation is unchanged. The two faults select separate test configurations. Both negative controls require TLC exit 12 and the named invariant.
 
-## Retained v13 model
+## Owner and worker transitions
 
 - Leave starts unwinding. Seal and InterruptExit close admission before Exit can report the owner gone. Reservation and promotion inspect the sealed bit independently. Already reserved work may finish after closure. Exit discards an unused review.
 - A claim remains active while a worker is returning. Failed preflight can restore the operation journal before ReleaseClaim renews permission. InterruptReturn must also release the claim. Join means the worker is done changing this interaction. A joined worker cannot own the claim. It need not have returned control to the caller yet.
@@ -163,7 +159,7 @@ The verifier expects a particular invariant violation and exit code 12 for each 
 
 ## Manual implementation correspondence
 
-| Model | Prototype |
+| Model | Implementation |
 | --- | --- |
 | Grant and Start | [Hekate](src/Hekate.hs) compares opaque choices, consumes one Work cell and claims a matching attempt under the operation gate. |
 | Leave, Seal, Exit | The bracket captures the first step. [Admission](src/Hekate/Attempt.hs) seals before sweeping. No cursor lock is acquired by retirement. |
@@ -171,14 +167,14 @@ The verifier expects a particular invariant violation and exit code 12 for each 
 | Issue, Ask, Promote | [Attempt](src/Hekate/Attempt.hs) and [Client](src/Hekate/Client.hs) reserve or commit under context, endpoint and interaction gates. The public watch records a handoff only after acceptance. |
 | Publish and Release | Outcome publication precedes release. Checked results and cleanup evidence remain separately observable. |
 
-This mapping is manual. TLC checks a finite transition system with fingerprinting. There is no mechanized proof that the Haskell implementation refines it. In particular the runtime must justify that no stalled reader holds the admission gate. [Lock contention tests](checks/Boundary.hs) and the [public stress tests](checks/Thirteen.hs) exercise that assumption.
+This mapping is manual. TLC checks a finite transition system with fingerprinting. There is no mechanized proof that the Haskell implementation refines it. In particular the runtime must justify that no stalled reader holds the admission gate. [Lock contention tests](checks/Boundary.hs) and the [public stress tests](checks/OwnerHandoff.hs) exercise that assumption.
 
 ## Reproduce
 
-Use Java 21 and the [official TLA+ v1.8.0 release](https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0). The script checks the jar SHA-256, saves every configuration and log and runs in a temporary directory.
+Use Java 21 and the [bundled TLC build](scripts/tools/README.md) from the repository root. The script checks the jar SHA-256, saves every configuration and log and runs in a temporary directory.
 
 ```bash
-export TLA2TOOLS=/absolute/path/to/tla2tools.jar
+export TLA2TOOLS="$PWD/scripts/tools/tla2tools.jar"
 out=$(mktemp -d)
 bash formal/check.sh "$out/model"
 bash formal/reviewed.sh "$out/extended"

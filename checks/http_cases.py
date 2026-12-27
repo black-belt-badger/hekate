@@ -3,7 +3,7 @@ import sys,threading,http.server,json
 from pathlib import Path
 src=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(src/"checks"),str(src/"examples")]
-from seventh import process,wire,send,read,body,answer,data,log,NOV
+from wire_helpers import process,wire,send,read,body,answer,data,log,NOV
 from relay import exchange
 
 def check(kind):

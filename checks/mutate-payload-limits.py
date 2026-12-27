@@ -1,4 +1,4 @@
-"""Fifth-review survivors and a positive control. Require named assertion failures."""
+"""Check wire limits, result shapes, priorities and cursor handling."""
 from pathlib import Path
 import shutil
 import trial

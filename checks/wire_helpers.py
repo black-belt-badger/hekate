@@ -1,4 +1,4 @@
-"""Run against the seventh host. Basic peer scaffolding from checks/sixth.py."""
+"""Wire helpers and stdio and HTTP regression cases."""
 import contextlib,subprocess,json,base64,http.client,sys,time,select
 from pathlib import Path
 peer=Path(sys.argv[1] if len(sys.argv)>1 else 'build/peer').resolve()

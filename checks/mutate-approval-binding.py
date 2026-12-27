@@ -16,12 +16,12 @@ cases = [
 
 
 def run(path):
-    return trial.run(["bash", "check.sh", "--fourteen-only"], cwd=path, text=True,
+    return trial.run(["bash", "check.sh", "--approval-binding-only"], cwd=path, text=True,
                           capture_output=True, timeout=160)
 
 
 base = run(source)
-if base.returncode or base.stdout.count("PASS v14 ") != 7 or base.stdout.count("PASS v14.1 ") != 16:
+if base.returncode or base.stdout.count("PASS supervisor-review ") != 7 or base.stdout.count("PASS supervisor-stop ") != 16:
     raise RuntimeError(base.stdout + base.stderr)
 for module, before, after, witness in cases:
     with tempfile.TemporaryDirectory() as tmp:

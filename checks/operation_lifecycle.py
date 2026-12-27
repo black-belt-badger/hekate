@@ -2,7 +2,7 @@
 import sys,json,copy
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent/'checks'))
-from seventh import JUL,NOV,meta,hello,ready,read,body,packet,answer,post,stop,rpc,wire,process,code,send,log,run
+from wire_helpers import JUL,NOV,meta,hello,ready,read,body,packet,answer,post,stop,rpc,wire,process,code,send,log,run
 def client(rev,binding,case):
     frames=[]
     with process(binding,rev) as p:

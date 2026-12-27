@@ -3,7 +3,7 @@ from contextlib import closing
 from http.client import HTTPConnection
 from itertools import count
 import json
-from seventh import JUL, NOV, hello, log, meta, process, read, rpc, stop, wire
+from wire_helpers import JUL, NOV, hello, log, meta, process, read, rpc, stop, wire
 
 if not __debug__:
     raise SystemExit("Enable assertions")

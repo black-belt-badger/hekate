@@ -59,7 +59,7 @@ The expected count is 31 November stdio, 32 November HTTP, 36 July stdio and 38 
 
 ## Mixed writers and metadata
 
-[Mixed writers](lookup.py) use compact JSON against an unmodified peer and the installed client for recovery. Compare both keys just below or at the allowance with rejected keys above it. Preserve the review’s 12,000-character backspace and form-feed cases, tabs with identical compact lengths, short escaped keys, long ASCII, quotes, four-byte characters and U+2028. Inspect SQLite after each refusal, including offers created under the previous policy.
+[Mixed writers](lookup.py) use compact JSON against an unmodified peer and the installed client for recovery. Compare both keys just below or at the allowance with rejected keys above it. Exercise 12,000-character backspace and form-feed cases, tabs with identical compact lengths, short escaped keys, long ASCII, quotes, four-byte characters and U+2028. Inspect SQLite after each refusal, including offers created under the previous policy.
 
 [Metadata tests](../checks/metadata.py) run against both services. Exercise missing and malformed objects, progress token variants, opaque extensions and July logging levels. The [July request schema](https://modelcontextprotocol.io/specification/2026-07-28/schema#requestmetaobject) and [November token schema](https://modelcontextprotocol.io/specification/2025-11-25/schema#progresstoken) define the sender types. The rejection policy and exact errors are implementation choices.
 

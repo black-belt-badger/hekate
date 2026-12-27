@@ -94,7 +94,7 @@ replay a write to find out what happened.
 4. If July requests another round, ask again. Revalidate the original binding on every attempted continuation. A restored lookup also requires a fresh decision.
 5. The SQLite service conditionally assigns one version. Retain the approved title and revision before issue. After loss, a fresh process can verify a receipt against that approval. A lookup by identity alone returns `assignment-found` and leaves settlement open. An unresolved query gives no permission to repeat a write.
 
-The [independent Python peer](triage/peer.py) and [Haskell caller](triage/app/Main.hs) share no implementation modules. The queue is a second executable consumer alongside the purchase workflow. The original Triage experiment, v14, demo and v13.2 stay separate. No migration or release is implied.
+The [independent Python peer](triage/peer.py) and [Haskell caller](triage/app/Main.hs) share no implementation modules. The queue is a second executable consumer alongside the purchase workflow.
 
 ## What happens during a purchase
 
@@ -107,7 +107,7 @@ workerResult <- runPurchase action reviewOrder
 latest <- pollPurchase view
 ```
 
-[Checkout](examples/Checkout.hs) provides that application policy. [Buyer](examples/Buyer.hs) and [Seller](examples/Seller.hs) compile separately against the installed package. The [relay](checks/conversations.py) inspects JSON lines, approval transcripts, identifiers, private declarations and seller effects. The [settlement test](checks/Twelve.hs) exercises the same buyer policy under controlled scheduling.
+[Checkout](examples/Checkout.hs) provides that application policy. [Buyer](examples/Buyer.hs) and [Seller](examples/Seller.hs) compile separately against the installed package. The [relay](checks/conversations.py) inspects JSON lines, approval transcripts, identifiers, private declarations and seller effects. The [settlement test](checks/WorkRetention.hs) exercises the same buyer policy under controlled scheduling.
 
 ## Architecture
 
@@ -124,13 +124,13 @@ The cursor serializes review and the initial claim. A separate bounded operation
 
 ## When the owner leaves
 
-The gate decides what may still happen. If closure wins, new business reservations and new follow-up handoffs are forbidden. An earlier business reservation remains potentially effective. A result already published survives release failure. If a handoff won first, the earlier watch keeps that handoff and the shared journal records any subsequent abandonment. The [original controls](checks/Thirteen.hs) cover both orderings. [Handoff](checks/Handoff.hs) also checks competing failures, cancellation, clock exceptions and cleanup. [Reader contention tests](checks/Boundary.hs) hold the cursor while each finalizer completes.
+The gate decides what may still happen. If closure wins, new business reservations and new follow-up handoffs are forbidden. An earlier business reservation remains potentially effective. A result already published survives release failure. If a handoff won first, the earlier watch keeps that handoff and the shared journal records any subsequent abandonment. The [original controls](checks/OwnerHandoff.hs) cover both orderings. [Handoff](checks/Handoff.hs) also checks competing failures, cancellation, clock exceptions and cleanup. [Reader contention tests](checks/Boundary.hs) hold the cursor while each finalizer completes.
 
 ## Protocol scope
 
 Only the [2026-07-28 revision](https://modelcontextprotocol.io/specification/2026-07-28) and [2025-11-25 revision](https://modelcontextprotocol.io/specification/2025-11-25) are in scope. The [July changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog) records the transition. Both dates cover tools client and server, stdio and a limited HTTP adapter. November uses initialization and pairing. July uses discovery, per-request metadata and optional state-only follow-ups. The quote agreement is private July metadata. The opening-hours example works on both dates.
 
-The suite uses child processes, controlled adapters, a loopback Warp server and an HTTP relay. The HTTP client corpus includes simulated framed exchanges. The prototype supports selected schema and text shapes, no general task engine, no full JSON Schema validator, no durable order store and no general remote deployment. See [policy and limits](RUNTIME.md).
+The suite uses child processes, controlled adapters, a loopback Warp server and an HTTP relay. The HTTP client corpus includes simulated framed exchanges. Hekate supports selected schema and text shapes, no general task engine, no full JSON Schema validator, no durable order store and no general remote deployment. See [policy and limits](RUNTIME.md).
 
 Triage's [HTTP helper](triage/post.py) accepts JSON only and reports SSE as a
 media failure. The [July publisher](RUNTIME.md#july-interim-response-metadata)

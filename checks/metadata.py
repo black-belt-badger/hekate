@@ -6,7 +6,7 @@ import sqlite3
 import subprocess as sp
 import sys
 import tempfile
-from seventh import NOV, JUL, hello, meta, rpc, read, send, post, stop, log
+from wire_helpers import NOV, JUL, hello, meta, rpc, read, send, post, stop, log
 
 if not __debug__:
     raise SystemExit("Enable assertions")

@@ -26,7 +26,7 @@ run("control",None,None,None)
 run("exit","`finally` retire first","`finally` (holdCursor owner (pure ()) >> retire first)","exit waits for cursor")
 run("return","active <- C.releaseStep step","holdCursor owner (pure ()) >> pure ()\n          active <- C.releaseStep step","settle waits for cursor")
 def check(path):
-    return trial.run(["bash","check.sh","--thirteen-only"],cwd=path,capture_output=True,text=True,timeout=100)
+    return trial.run(["bash","check.sh","--owner-handoff-only"],cwd=path,capture_output=True,text=True,timeout=100)
 p=check(src)
 if p.returncode:raise RuntimeError(p.stdout+p.stderr)
 with tempfile.TemporaryDirectory() as tmp:

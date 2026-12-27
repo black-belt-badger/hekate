@@ -1,4 +1,4 @@
-"""Each ninth-review survivor must now fail at the intended assertion."""
+"""Check observation generation, tariffs and progress token types."""
 import shutil, tempfile
 import trial
 from pathlib import Path
@@ -8,7 +8,7 @@ changes=[
     ("QuoteTerms","negative tariff","integer n <= 0 || integer (unitPrice t) < 0","integer n <= 0"),
     ("Wire","progress text","validToken (String _) = True","validToken (String _) = False"),
 ]
-expect=[("--tenth-only","user error ("+case+")") for case in
+expect=[("--generation-progress-only","user error ("+case+")") for case in
         ["observer generation zero","reject negative tariff","text and number progress tokens"]]
 def run(path,mode):
     return trial.run(["bash","check.sh",mode],cwd=path,text=True,capture_output=True,timeout=100)

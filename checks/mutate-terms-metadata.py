@@ -1,4 +1,4 @@
-"""Four independent seventh-review survivors. Every trial needs the intended failure."""
+"""Check revision values, acknowledgements, clock sampling and explicit nulls."""
 import shutil, tempfile
 import trial
 from pathlib import Path
@@ -14,10 +14,10 @@ changes=[
      "Just Null | not modern -> True\n        Nothing -> True -- older senders"),
 ]
 expect=[
-    ("--eighth-only","user error (terms revision-value)"),
-    ("--eighth-wire","AssertionError: reject nonempty reverse acknowledgement"),
-    ("--eighth-only","user error (custom first sample allowance exceeds default)"),
-    ("--eighth-wire","AssertionError: reject November explicit null"),
+    ("--terms-metadata-only","user error (terms revision-value)"),
+    ("--terms-metadata-wire","AssertionError: reject nonempty reverse acknowledgement"),
+    ("--terms-metadata-only","user error (custom first sample allowance exceeds default)"),
+    ("--terms-metadata-wire","AssertionError: reject November explicit null"),
 ]
 def run(path,mode):
     return trial.run(["bash","check.sh",mode],cwd=path,text=True,capture_output=True,timeout=100)

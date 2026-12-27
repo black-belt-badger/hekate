@@ -1,5 +1,5 @@
 """Small concurrent batch at the declared application capacity, then one extra."""
-from seventh import process,send,read,hello,ready,meta,rpc,wire,log,code,NOV
+from wire_helpers import process,send,read,hello,ready,meta,rpc,wire,log,code,NOV
 import json
 for rev in ["nov","jul"]:
     for n in [8,9]:

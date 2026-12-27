@@ -1,8 +1,8 @@
-"""Dated peer cases, including the v13.1 declaration and response checks."""
+"""Exercise dated declarations and responses."""
 from pathlib import Path
 import copy,json,sys,subprocess
 root=Path(sys.argv[1]).resolve().parent
-from seventh import JUL,NOV,process,stop,send,read,body,packet,answer,wire,rpc,hello,ready,meta,log,post
+from wire_helpers import JUL,NOV,process,stop,send,read,body,packet,answer,wire,rpc,hello,ready,meta,log,post
 if not __debug__:
     raise RuntimeError("response tests require Python assertions")
 

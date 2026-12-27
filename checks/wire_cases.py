@@ -2,7 +2,7 @@
 import sys,copy
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"checks"))
-from seventh import process,read,body,packet,answer,log,code,post,stop,hello,ready,NOV,JUL,meta,rpc,status,run
+from wire_helpers import process,read,body,packet,answer,log,code,post,stop,hello,ready,NOV,JUL,meta,rpc,status,run
 
 def client(variant,rev="jul"):
     methods=[]

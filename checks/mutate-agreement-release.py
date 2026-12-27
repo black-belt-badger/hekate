@@ -1,4 +1,4 @@
-"""Reproduce the four eighth-review survivors in disposable copies."""
+"""Check agreement, control identity, release grace and child acknowledgement."""
 import shutil, tempfile
 import trial
 from pathlib import Path
@@ -14,7 +14,7 @@ changes=[
     ("Attempt","cap release grace","timeout (releaseGraceUs cfg) (guardIO (action >>= evaluate))","timeout (min 50000 (releaseGraceUs cfg)) (guardIO (action >>= evaluate))"),
     ("Attempt","allow HTTP 200 on child","evaluate . force . ack code hs","evaluate . force . ack (if code==200 then 202 else code) hs"),
 ]
-expect=[("--ninth-only","user error ("+case+")") for case in
+expect=[("--agreement-release-only","user error ("+case+")") for case in
         ["agreement late-price","preserve ping identity","permit after release slow","require reverse 202"]]
 def run(path,mode):
     return trial.run(["bash","check.sh",mode],cwd=path,text=True,capture_output=True,timeout=100)

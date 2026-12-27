@@ -25,7 +25,7 @@ db="$tmp/build/packagedb/ghc-$(ghc --numeric-version)"
 mkdir "$tmp"/{buyer-src,seller-src,probes}
 cp examples/{Buyer,Checkout}.hs "$tmp/buyer-src"
 cp examples/{Seller,SellerPolicy}.hs "$tmp/seller-src"
-cp examples/{Checkout,SellerPolicy}.hs checks/{Eleven,Retain,WorkerHeap,Twelve,Once,Thirteen,Handoff,Fourteen,Callbacks,HistoryHeap,Diagnostics,ReviewHeap,ChildHeap}.hs "$tmp/probes"
+cp examples/{Checkout,SellerPolicy}.hs checks/{OperationLifecycle,Retain,WorkerHeap,WorkRetention,Once,OwnerHandoff,Handoff,ApprovalBinding,Callbacks,HistoryHeap,Diagnostics,ReviewHeap,ChildHeap}.hs "$tmp/probes"
 cp checks/{Overlap.hs,Decisions.hs,Head.hs,CleanupBoundary.hs,ReplyScope.hs,ResponseBoundary.hs,Entity.hs,Repair.hs,OwnerScope.hs,owner_scope.py,conversations.py,readiness.py,cancel_metadata.py,booking.py,Booking.hs,ReadyHost.hs,CancelHost.hs} "$tmp"
 cd "$tmp"
 args=(-v0 -XGHC2021 -Wall -Werror -hide-all-packages -package-db "$store" -package-db "$db"
@@ -44,13 +44,13 @@ for pair in ReadyHost:readiness CancelHost:cancel_metadata Booking:booking; do
     sed "s/^/$probe-$n /" "$trace"
   done
   if [[ $host != ReadyHost ]]; then cmp "$out/$probe-1.jsonl" "$out/$probe-4.jsonl"; fi
-  if [[ $host == Booking ]]; then echo "PASS v14.7 $probe"; else echo "PASS v14.6 $probe"; fi
+  echo "PASS regression $probe"
 done
 ghc "${args[@]}" -rtsopts -outputdir owner-obj OwnerScope.hs -o owner
 timeout 90 python3 -Bu owner_scope.py ./owner >"$out/owner.jsonl"
 test "$(wc -l <"$out/owner.jsonl")" = 32
 sed 's/^/owner-scope /' "$out/owner.jsonl"
-echo "PASS v14.8 owner scope 32"
+echo "PASS regression owner scope 32"
 for probe in Decisions Overlap; do
   for opt in 0 1; do
     ghc -v0 -XGHC2021 -package-db "$store" -package-db "$db" -package hekate -threaded -rtsopts -O"$opt" -outputdir "$probe-$opt-obj" "$probe.hs" -o "$probe-$opt"
@@ -65,7 +65,7 @@ for probe in Decisions Overlap; do
     test "$(wc -l < "$out/$probe-0-1.log")" = 16
   fi
   sed "s/^/$probe /" "$out/$probe-0-1.log"
-  echo "PASS v14.12 $probe"
+  echo "PASS regression $probe"
 done
 for probe in Entity Repair ResponseBoundary Head ReplyScope CleanupBoundary; do
   for opt in 0 1; do
@@ -86,15 +86,12 @@ for probe in Entity Repair ResponseBoundary Head ReplyScope CleanupBoundary; do
   if [[ $probe == CleanupBoundary ]]; then count=70; fi
   test "$(wc -l < "$out/$probe-0-1.log")" = "$count"
   sed "s/^/$probe /" "$out/$probe-0-1.log"
-  if [[ $probe == CleanupBoundary ]]; then echo "PASS v14.11 $probe $count"
-  elif [[ $probe == Head || $probe == ReplyScope ]]; then echo "PASS v14.10 $probe $count"
-  elif [[ $probe == ResponseBoundary ]]; then echo "PASS v14.9 $probe $count"
-  else echo "PASS v14.8 $probe $count"; fi
+  echo "PASS regression $probe $count"
 done
 cd probes
-ghc "${args[@]}" -outputdir tests Eleven.hs -o tests-bin
+ghc "${args[@]}" -outputdir tests OperationLifecycle.hs -o tests-bin
 timeout 35 ./tests-bin +RTS -N2
-for a in Fourteen Handoff Thirteen Twelve Once; do
+for a in ApprovalBinding Handoff OwnerHandoff WorkRetention Once; do
   ghc "${args[@]}" -outputdir "$a-obj" "$a.hs" -o "$a-bin"
   timeout 35 "./$a-bin" +RTS -N2
 done
@@ -105,7 +102,7 @@ for test in Callbacks Diagnostics; do
   done
   cmp "$out/$test-1.log" "$out/$test-4.log"
   sed "s/^/$test /" "$out/$test-1.log"
-  echo "PASS v14.2 $test"
+  echo "PASS regression $test"
 done
 for opt in 0 1; do
   ghc "${args[@]}" -O"$opt" -outputdir "history$opt" -rtsopts HistoryHeap.hs -o histories
@@ -118,7 +115,7 @@ for opt in 0 1; do
       done
     done
   done
-  echo "PASS v14.2 detached schema histories -O$opt"
+  echo "PASS regression detached schema histories -O$opt"
   ghc "${args[@]}" -O"$opt" -outputdir "summary$opt" -rtsopts ReviewHeap.hs -o summaries
   ghc "${args[@]}" -O"$opt" -outputdir "child$opt" -rtsopts -main-is ChildHeap ChildHeap.hs ReviewHeap.hs -o children
   for via in stdio HTTP; do
@@ -135,7 +132,7 @@ for opt in 0 1; do
       done
     done
   done
-  echo "PASS v14.3 detached successful reviews -O$opt"
+  echo "PASS regression detached successful reviews -O$opt"
   ghc "${args[@]}" -O"$opt" -outputdir "worker$opt" -rtsopts WorkerHeap.hs -o workers
   for kind in lazy strict terminal choice watch snapshot history used; do
     timeout 25 ./workers "$kind" +RTS -T -N1 | sed "s/^/worker-heap-$opt /"

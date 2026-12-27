@@ -1,4 +1,4 @@
-"""Four sixth-review survivors and a positive control. Each needs its own diagnostic."""
+"""Check cleanup evidence, public catalogues and notification validation."""
 import shutil, tempfile
 import trial
 from pathlib import Path
@@ -11,11 +11,11 @@ changes=[
 ("Attempt","return clean from ticket on disposal failure","awaitCompletion (Ticket cell) = readMVar cell","awaitCompletion (Ticket cell) = readMVar cell >> pure Clean"),
 ]
 expect = [
-    ("--seventh-only","user error (stop and disposal matrix)"),
+    ("--cleanup-catalogue-only","user error (stop and disposal matrix)"),
     ("--regression-only","user error (public cache at server/discover)"),
-    ("--seventh-wire","AssertionError: notification body version"),
+    ("--cleanup-catalogue-wire","AssertionError: notification body version"),
     ("--regression-only","user error (control rejects missing content)"),
-    ("--seventh-only","user error (completion observers agree)"),
+    ("--cleanup-catalogue-only","user error (completion observers agree)"),
 ]
 def run(path,mode):
     return trial.run(["bash","check.sh",mode],cwd=path,text=True,capture_output=True,timeout=100)

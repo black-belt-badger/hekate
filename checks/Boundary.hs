@@ -1,5 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
--- Only built by mutate-thirteen.py. A disposable build exposes a lock holder
+-- Only built by mutate-handoff-release.py. A disposable build exposes a lock holder
 -- so the exact contention point does not depend on scheduler timing.
 module Main where
 import Control.Concurrent

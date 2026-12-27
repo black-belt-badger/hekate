@@ -1,4 +1,4 @@
-"""Fourth-review mutations plus lifetime checks. Work only in disposable copies."""
+"""Check cache, refusal, cancellation and writer lifetime."""
 import shutil, tempfile
 import trial
 from pathlib import Path
@@ -21,14 +21,14 @@ changes=[
     ("Output","forget writer poison","either (const False) (const True) r","either (const True) (const True) r"),
 ]
 expect = [
-    ("--fifth-hs","user error (registered disposal runs)"),
-    ("--fifth-hs","user error (control rejects a later page that outlives the original observation)"),
-    ("--fifth-hs","user error (validate metadata on refusal)"),
-    ("--fifth-only","AssertionError: July must not answer reverse ping"),
+    ("--cache-lifetime-hs","user error (registered disposal runs)"),
+    ("--cache-lifetime-hs","user error (control rejects a later page that outlives the original observation)"),
+    ("--cache-lifetime-hs","user error (validate metadata on refusal)"),
+    ("--cache-lifetime-only","AssertionError: July must not answer reverse ping"),
     ("--regression-only","user error (opaque cursor finds a second-page match)"),
-    ("--fifth-hs","user error (close wins final issue and survives interrupted join)"),
-    ("--fifth-hs","user error (cancelled worker unwinds before EOF)"),
-    ("--fifth-hs","user error (poison blocks every queued producer)"),
+    ("--cache-lifetime-hs","user error (close wins final issue and survives interrupted join)"),
+    ("--cache-lifetime-hs","user error (cancelled worker unwinds before EOF)"),
+    ("--cache-lifetime-hs","user error (poison blocks every queued producer)"),
 ]
 def run(path,mode):
     return trial.run(["bash","check.sh",mode],cwd=path,text=True,capture_output=True,timeout=100)

@@ -31,14 +31,8 @@ and reaps the process following the log without waiting for the reader.
 Use the evidence files for complete output. When running the supervisor
 separately, redirect stderr to a file to retain diagnostics on timeout.
 
-The local rehearsal used Debian 13 on x86-64 with 16 logical CPUs and
-46 GiB RAM. With four concurrent families, running the original model suite
-took 7 min 16 s. With two build workers and warm dependency stores, the
-initial fast run took 85 s including the negative controls and the archive
-run took 143 s. These are measurements of individual stages. Budget extra
-time for a cold dependency build and the full executable corpus. Each
-`summary.txt` records the tested revision, worker counts, wall time and CPU
-time per stage. Keep it alongside `versions.txt` and the manifest.
+Each run records the tested revision, worker counts and elapsed time in
+`summary.txt`. Consult `versions.txt` and the source manifest alongside it.
 
 ## Model correspondence
 
@@ -74,9 +68,9 @@ See [model limitations and manual correspondence](FORMAL.md).
 
 ## Executable correspondence
 
-Each tag runner keeps its name and assertions. [The pool](scripts/runners.py)
-checks the imported totals and source hashes per copy. Inspect `results.json`
-and `RUNNER.log`. For each of the 71 mutants [the witness index](scripts/mutations.tsv) joins tag script
+The [runner pool](scripts/runners.py) checks source hashes, case counts and
+the [expected regression results](scripts/regressions.tsv) for each suite. Inspect `results.json`
+and `RUNNER.log`. For each of the 71 mutants [the witness index](scripts/mutations.tsv) joins the runner name
 and one-based trial number to the actual assertion and `RUNNER/NN.log`.
 The generated `mutations.tsv` must match that index. Compilation must succeed before the specific runtime failure. Each baseline
 must pass. [Trial recording](checks/trial.py) preserves compiler commands and
@@ -94,7 +88,7 @@ and unread until the checks confirm exit 124 on timeout or 143 on driver-only
 SIGTERM, retained stage evidence and removal of child processes and temporary
 files.
 
-| Tag family | Candidate check | Required evidence |
+| Family | Entry point | Required evidence |
 | --- | --- | --- |
 | suite | [check.sh](check.sh) | Independent [Python peer](checks/peer.py) in peer.jsonl, controlled.jsonl, regression.jsonl, edges.jsonl, metadata.jsonl and version probes |
 | installed | [installed.sh](checks/installed.sh) | Eleven conversations, negative imports, heap checks, handoff, reply and cleanup rows in installed.log and raw traces under installed/ |
@@ -102,16 +96,16 @@ files.
 | mutate | [table](checks/mutate.py) | 13 runtime transitions |
 | mutate-client | [client](checks/mutate-client.py) | 8 correlations, deadlines, content and grant checks |
 | mutate-wire | [wire](checks/mutate-wire.py) | 3 notification and cancellation checks |
-| mutate-fifth | [fifth](checks/mutate-fifth.py) | 8 cache, refusal, cancellation and writer checks |
-| mutate-sixth | [sixth](checks/mutate-sixth.py) | 5 sizing, result, depth, priority and cursor checks |
-| mutate-seventh | [seventh](checks/mutate-seventh.py) | 5 cleanup, listing, metadata and content checks |
-| mutate-eighth | [eighth](checks/mutate-eighth.py) | 4 terms, acknowledgement, clock and null checks |
-| mutate-ninth | [ninth](checks/mutate-ninth.py) | 4 agreement, identity, release and acknowledgement checks |
-| mutate-tenth | [tenth](checks/mutate-tenth.py) | 3 generation, tariff and progress checks |
-| mutate-eleven | [eleven](checks/mutate-eleven.py) | 1 nested cleanup check |
-| mutate-twelve | [twelve](checks/mutate-twelve.py) | 4 retention and one-use checks |
-| mutate-thirteen | [thirteen](checks/mutate-thirteen.py) | 3 release and promotion checks |
-| mutate-fourteen | [fourteen](checks/mutate-fourteen.py) | 6 approval and preparation checks |
+| mutate-cache-lifetime | [cache-lifetime](checks/mutate-cache-lifetime.py) | 8 cache, refusal, cancellation and writer checks |
+| mutate-payload-limits | [payload-limits](checks/mutate-payload-limits.py) | 5 sizing, result, depth, priority and cursor checks |
+| mutate-cleanup-catalogue | [cleanup-catalogue](checks/mutate-cleanup-catalogue.py) | 5 cleanup, listing, metadata and content checks |
+| mutate-terms-metadata | [terms-metadata](checks/mutate-terms-metadata.py) | 4 terms, acknowledgement, clock and null checks |
+| mutate-agreement-release | [agreement-release](checks/mutate-agreement-release.py) | 4 agreement, identity, release and acknowledgement checks |
+| mutate-generation-progress | [generation-progress](checks/mutate-generation-progress.py) | 3 generation, tariff and progress checks |
+| mutate-nested-cleanup | [nested-cleanup](checks/mutate-nested-cleanup.py) | 1 nested cleanup check |
+| mutate-work-retention | [work-retention](checks/mutate-work-retention.py) | 4 retention and one-use checks |
+| mutate-handoff-release | [handoff-release](checks/mutate-handoff-release.py) | 3 release and promotion checks |
+| mutate-approval-binding | [approval-binding](checks/mutate-approval-binding.py) | 6 approval and preparation checks |
 | mutate-cleanup | [cleanup](checks/mutate-cleanup.py) | 4 release, stop, disposal and reply checks |
 
 Use Triage's `after-review` for stale approval, `loss` for possible issue
@@ -139,15 +133,3 @@ identical print flags. See `api-settings.txt`, `normalization.txt`, both
 browsing, instance details and recompilation of the tagged seller, buyer
 and cleanup observer. [Fast controls](scripts/controls.sh) retain discovery,
 the off-by-one diff, neighbour input, seed, replay and restored logs.
-
-## Replacement and scope
-
-The former mcp-fourteen Cabal file becomes [Hpack metadata](package.yaml)
-and [generated hekate.cabal](hekate.cabal). The three MCP modules and their
-internal namespace move to Hekate. Triage keeps its own package and gains a
-license file. [verify.sh](verify.sh) delegates scheduling and evidence to
-[the common command](scripts/hekate), [model gate](scripts/models.py) and
-[runner pool](scripts/runners.py). No model, executable family or explanatory
-history was retired. Strict warnings move out of distributed Cabal flags into
-Stack and Cabal project settings. No protocol or runtime semantic change is
-intended. Hosted checks, live client use and human review remain separate.
