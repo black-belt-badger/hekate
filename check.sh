@@ -28,10 +28,10 @@ if [[ ${1:-} == --intake-only || ${1:-} != --* ]]; then
   timeout 15 "$tmp/intake-test" +RTS -N2
   if [[ ${1:-} == --intake-only ]]; then exit; fi
 fi
-if [[ ${1:-} == --fourteen-only || ${1:-} != --* ]]; then
-  compile "${args[@]}" -threaded -outputdir "$tmp/fourteen" checks/Fourteen.hs -o "$tmp/Fourteen"
-  timeout 35 "$tmp/Fourteen" +RTS -N2
-  if [[ ${1:-} == --fourteen-only ]]; then exit; fi
+if [[ ${1:-} == --approval-binding-only || ${1:-} != --* ]]; then
+  compile "${args[@]}" -threaded -outputdir "$tmp/approval-binding" checks/ApprovalBinding.hs -o "$tmp/ApprovalBinding"
+  timeout 35 "$tmp/ApprovalBinding" +RTS -N2
+  if [[ ${1:-} == --approval-binding-only ]]; then exit; fi
 fi
 if [[ ${1:-} == --handoff-only || ${1:-} == --patch-only || ${1:-} != --* ]]; then
   compile "${args[@]}" -threaded -outputdir "$tmp/handoff" checks/Handoff.hs -o "$tmp/Handoff"
@@ -43,10 +43,10 @@ if [[ ${1:-} == --boundary-only ]]; then
   timeout 15 "$tmp/Boundary" +RTS -N2
   exit
 fi
-if [[ ${1:-} == --thirteen-only || ${1:-} != --* ]]; then
-  compile "${args[@]}" -threaded -outputdir "$tmp/thirteen" checks/Thirteen.hs -o "$tmp/Thirteen"
-  timeout 45 "$tmp/Thirteen" +RTS -N2
-  if [[ ${1:-} == --thirteen-only ]]; then exit; fi
+if [[ ${1:-} == --owner-handoff-only || ${1:-} != --* ]]; then
+  compile "${args[@]}" -threaded -outputdir "$tmp/owner-handoff" checks/OwnerHandoff.hs -o "$tmp/OwnerHandoff"
+  timeout 45 "$tmp/OwnerHandoff" +RTS -N2
+  if [[ ${1:-} == --owner-handoff-only ]]; then exit; fi
 fi
 if [[ ${1:-} == --worker-only || ${1:-} != --* ]]; then
   compile "${args[@]}" -rtsopts -threaded -outputdir "$tmp/worker" checks/WorkerHeap.hs -o "$tmp/worker-bin"
@@ -58,51 +58,51 @@ if [[ ${1:-} == --once-only ]]; then
   timeout 35 "$tmp/once" +RTS -N2
   exit
 fi
-if [[ ${1:-} == --twelve-only || ${1:-} != --* ]]; then
-  for a in Twelve Once; do
+if [[ ${1:-} == --work-retention-only || ${1:-} != --* ]]; then
+  for a in WorkRetention Once; do
     compile "${args[@]}" -threaded -outputdir "$tmp/$a-obj" "checks/$a.hs" -o "$tmp/$a"
     timeout 35 "$tmp/$a" +RTS -N2
   done
-  if [[ ${1:-} == --twelve-only ]]; then exit; fi
+  if [[ ${1:-} == --work-retention-only ]]; then exit; fi
 fi
-if [[ ${1:-} == --eleven-only || ${1:-} != --* ]]; then
-  compile "${args[@]}" -threaded -outputdir "$tmp/eleven" checks/Eleven.hs -o "$tmp/eleven-bin"
-  timeout 35 "$tmp/eleven-bin" +RTS -N2
-  if [[ ${1:-} == --eleven-only ]]; then exit; fi
+if [[ ${1:-} == --operation-lifecycle-only || ${1:-} != --* ]]; then
+  compile "${args[@]}" -threaded -outputdir "$tmp/operation-lifecycle" checks/OperationLifecycle.hs -o "$tmp/operation-lifecycle-bin"
+  timeout 35 "$tmp/operation-lifecycle-bin" +RTS -N2
+  if [[ ${1:-} == --operation-lifecycle-only ]]; then exit; fi
 fi
-if [[ ${1:-} == --tenth-only || ${1:-} != --* ]]; then
-  compile "${args[@]}" -threaded -outputdir "$tmp/tenth" checks/Tenth.hs -o "$tmp/ten"
+if [[ ${1:-} == --generation-progress-only || ${1:-} != --* ]]; then
+  compile "${args[@]}" -threaded -outputdir "$tmp/generation-progress" checks/GenerationProgress.hs -o "$tmp/ten"
   timeout 35 "$tmp/ten" +RTS -N2
-  if [[ ${1:-} == --tenth-only ]]; then exit; fi
+  if [[ ${1:-} == --generation-progress-only ]]; then exit; fi
 fi
-if [[ ${1:-} == --ninth-only || ${1:-} != --* ]]; then
-  compile "${args[@]}" -threaded -outputdir "$tmp/ninth" checks/Ninth.hs -o "$tmp/nine"
+if [[ ${1:-} == --agreement-release-only || ${1:-} != --* ]]; then
+  compile "${args[@]}" -threaded -outputdir "$tmp/agreement-release" checks/AgreementRelease.hs -o "$tmp/nine"
   timeout 30 "$tmp/nine" +RTS -N2
-  if [[ ${1:-} == --ninth-only ]]; then exit; fi
+  if [[ ${1:-} == --agreement-release-only ]]; then exit; fi
 fi
-if [[ ${1:-} == --eighth-only || ${1:-} != --* ]]; then
-  compile "${args[@]}" -threaded -outputdir "$tmp/eighth" checks/Eighth.hs -o "$tmp/eight"
+if [[ ${1:-} == --terms-metadata-only || ${1:-} != --* ]]; then
+  compile "${args[@]}" -threaded -outputdir "$tmp/terms-metadata" checks/TermsMetadata.hs -o "$tmp/eight"
   timeout 25 "$tmp/eight" +RTS -N2
-  if [[ ${1:-} == --eighth-only ]]; then exit; fi
+  if [[ ${1:-} == --terms-metadata-only ]]; then exit; fi
 fi
-if [[ ${1:-} == --seventh-only || ${1:-} != --* ]]; then
-  compile "${args[@]}" -package unix -threaded -outputdir "$tmp/seventh" checks/Seventh.hs -o "$tmp/seven"
+if [[ ${1:-} == --cleanup-catalogue-only || ${1:-} != --* ]]; then
+  compile "${args[@]}" -package unix -threaded -outputdir "$tmp/cleanup-catalogue" checks/CleanupCatalogue.hs -o "$tmp/seven"
   timeout 20 "$tmp/seven" +RTS -N2
-  if [[ ${1:-} == --seventh-only ]]; then exit; fi
+  if [[ ${1:-} == --cleanup-catalogue-only ]]; then exit; fi
 fi
-if [[ ${1:-} == --sixth-only || ${1:-} != --* ]]; then
-  compile "${args[@]}" -package unix -threaded -outputdir "$tmp/sixth" checks/Sixth.hs -o "$tmp/six"
+if [[ ${1:-} == --payload-limits-only || ${1:-} != --* ]]; then
+  compile "${args[@]}" -package unix -threaded -outputdir "$tmp/payload-limits" checks/PayloadLimits.hs -o "$tmp/six"
   timeout 20 "$tmp/six" +RTS -N2
-  if [[ ${1:-} == --sixth-only ]]; then exit; fi
+  if [[ ${1:-} == --payload-limits-only ]]; then exit; fi
 fi
 
-if [[ ${1:-} != --patch-only && ${1:-} != --eighth-wire && ${1:-} != --seventh-wire && ${1:-} != --wire-only && ${1:-} != --fifth-only && ${1:-} != --fifth-hs ]]; then
+if [[ ${1:-} != --patch-only && ${1:-} != --terms-metadata-wire && ${1:-} != --cleanup-catalogue-wire && ${1:-} != --wire-only && ${1:-} != --cache-lifetime-only && ${1:-} != --cache-lifetime-hs ]]; then
 compile "${args[@]}" -threaded -outputdir "$tmp/reg-objects" checks/Regression.hs -o "$tmp/regression"
 timeout 20 "$tmp/regression" +RTS -N2
 if [[ ${1:-} == --regression-only ]]; then exit; fi
 fi
 web=(-package unix -package wai -package warp -package http-types -package case-insensitive)
-if [[ ${1:-} != --fifth-hs ]]; then
+if [[ ${1:-} != --cache-lifetime-hs ]]; then
 compile "${args[@]}" "${web[@]}" -threaded examples/Peer.hs -o "$tmp/peer"
 fi
 patch_checks() {
@@ -110,24 +110,24 @@ patch_checks() {
   timeout 45 python3 -u checks/edges.py "$tmp/peer" > "$out/edges.jsonl"
   timeout 70 python3 -u checks/reverse.py "$tmp/peer" > "$out/reverse.jsonl"
   timeout 45 python3 -u checks/metadata.py "$tmp/peer" > "$out/metadata.jsonl"
-  timeout 45 python3 -u checks/thirteen.py "$tmp/peer" --roots > "$out/roots.jsonl"
-  timeout 135 python3 -u checks/thirteen.py "$tmp/peer" > "$out/thirteen.jsonl"
+  timeout 45 python3 -u checks/owner_handoff.py "$tmp/peer" --roots > "$out/roots.jsonl"
+  timeout 135 python3 -u checks/owner_handoff.py "$tmp/peer" > "$out/owner_handoff.jsonl"
 }
 if [[ ${1:-} == --patch-only ]]; then
   out=${2:-"$tmp/records"}
   mkdir -p "$out"
   patch_checks
-  wc -l "$out"/{roots,thirteen}.jsonl
+  wc -l "$out"/{roots,owner_handoff}.jsonl
   exit
 fi
-if [[ ${1:-} == --eighth-wire ]]; then
+if [[ ${1:-} == --terms-metadata-wire ]]; then
   timeout 20 python3 -u checks/stdio_cases.py "$tmp/peer"
   timeout 40 python3 -u checks/wire_cases.py "$tmp/peer"
   timeout 45 python3 -u checks/http_cases.py "$tmp/peer"
   exit
 fi
-if [[ ${1:-} == --seventh-wire ]]; then
-  timeout 40 python3 -u checks/seventh.py "$tmp/peer"
+if [[ ${1:-} == --cleanup-catalogue-wire ]]; then
+  timeout 40 python3 -u checks/wire_helpers.py "$tmp/peer"
   exit
 fi
 if [[ ${1:-} == --wire-only ]]; then
@@ -137,17 +137,17 @@ if [[ ${1:-} == --wire-only ]]; then
 fi
 compile "${args[@]}" -package unix -threaded -outputdir "$tmp/gate" checks/Output.hs -o "$tmp/output-test"
 timeout 5 "$tmp/output-test" +RTS -N2
-compile "${args[@]}" -package unix -threaded -outputdir "$tmp/fifth" checks/Fifth.hs -o "$tmp/fifth-test"
-timeout 20 "$tmp/fifth-test" +RTS -N2
-if [[ ${1:-} == --fifth-hs ]]; then exit; fi
+compile "${args[@]}" -package unix -threaded -outputdir "$tmp/cache-lifetime" checks/CacheLifetime.hs -o "$tmp/cache-lifetime-test"
+timeout 20 "$tmp/cache-lifetime-test" +RTS -N2
+if [[ ${1:-} == --cache-lifetime-hs ]]; then exit; fi
 compile "${args[@]}" -package unix -threaded -outputdir "$tmp/dr" examples/Driver.hs -o "$tmp/driver"
-if [[ ${1:-} == --fifth-only ]]; then
-  timeout 30 python3 -u checks/fifth.py "$tmp/peer" --stdio-only
+if [[ ${1:-} == --cache-lifetime-only ]]; then
+  timeout 30 python3 -u checks/cache_lifetime.py "$tmp/peer" --stdio-only
   exit
 fi
 out=${1:-"$tmp/records"}
 mkdir -p "$out"
-# Keep the historical consumers as white-box fixtures. The package boundary
+# Keep the source-level consumers as white-box fixtures. The package boundary
 # is tested separately by installed.sh against the source distribution.
 compile "${args[@]}" -threaded -outputdir "$tmp/public" checks/Public.hs -o "$tmp/retest"
 timeout 40 "$tmp/retest" +RTS -N2
@@ -163,10 +163,10 @@ if [[ ${2:-} != --stdio-only ]]; then
   patch_checks
   timeout 45 python3 -Bu checks/fields.py "$tmp/peer" > "$out/fields.jsonl"
   test "$(wc -l < "$out/fields.jsonl")" = 37
-  echo "PASS v14.7 HTTP fields 37"
+  echo "PASS regression HTTP fields 37"
   timeout 45 python3 -Bu checks/http_fields.py "$tmp/peer" > "$out/http-fields.jsonl"
   test "$(wc -l < "$out/http-fields.jsonl")" = 62
-  echo "PASS v14.8 July headers and November relay 62"
+  echo "PASS regression July headers and November relay 62"
   compile "${args[@]}" "${web[@]}" -threaded -rtsopts -main-is StreamScope \
     checks/StreamScope.hs examples/Peer.hs -o "$tmp/stream-scope"
   for n in 1 4; do
@@ -174,21 +174,21 @@ if [[ ${2:-} != --stdio-only ]]; then
   done
   cmp "$out/stream-scope-1.log" "$out/stream-scope-4.log"
   test "$(wc -l < "$out/stream-scope-1.log")" = 6
-  echo "PASS v14.10 July stream shutdown 6"
+  echo "PASS regression July stream shutdown 6"
   timeout 90 python3 -Bu checks/versions.py "$tmp/peer" > "$out/versions.jsonl"
   test "$(wc -l < "$out/versions.jsonl")" = 20
-  echo "PASS v14.12 HTTP versions"
+  echo "PASS regression HTTP versions"
   timeout 45 python3 -Bu checks/methods.py "$tmp/peer" > "$out/methods.jsonl"
   test "$(wc -l < "$out/methods.jsonl")" = 8
-  echo "PASS v14.10 Warp methods 8"
-  timeout 100 python3 -u checks/twelve.py "$tmp/peer" > "$out/twelve.jsonl"
-  timeout 90 python3 -u checks/eleven.py "$tmp/peer" > "$out/eleven.jsonl"
-  timeout 80 python3 -u checks/tenth.py "$tmp/peer" > "$out/tenth.jsonl"
-  timeout 65 python3 -u checks/ninth.py "$tmp/peer" > "$out/ninth.jsonl"
+  echo "PASS regression Warp methods 8"
+  timeout 100 python3 -u checks/work_retention.py "$tmp/peer" > "$out/work_retention.jsonl"
+  timeout 90 python3 -u checks/operation_lifecycle.py "$tmp/peer" > "$out/operation_lifecycle.jsonl"
+  timeout 80 python3 -u checks/generation_progress.py "$tmp/peer" > "$out/generation_progress.jsonl"
+  timeout 65 python3 -u checks/agreement_release.py "$tmp/peer" > "$out/agreement_release.jsonl"
   timeout 40 python3 -u checks/wire_cases.py "$tmp/peer" > "$out/wire_cases.jsonl"
   timeout 45 python3 -u checks/http_cases.py "$tmp/peer" > "$out/http_cases.jsonl"
 fi
-timeout 45 python3 -u checks/seventh.py "$tmp/peer" "${2:-}" > "$out/seventh.jsonl"
+timeout 45 python3 -u checks/wire_helpers.py "$tmp/peer" "${2:-}" > "$out/wire_helpers.jsonl"
 timeout 20 python3 -u checks/capacity.py "$tmp/peer" > "$out/capacity.jsonl"
 if [[ ${2:-} != --stdio-only ]]; then
   timeout 45 python3 -u checks/heads.py "$tmp/peer" > "$out/heads.jsonl"
@@ -213,14 +213,14 @@ for opt in 0 1; do
 done
 compile "${args[@]}" -O1 -rtsopts -threaded -outputdir "$tmp/frag" checks/Fragments.hs -o "$tmp/fragments"
 timeout 20 "$tmp/fragments" +RTS -T -N1 | tee "$out/fragments.log"
-timeout 40 python3 -u checks/sixth.py "$tmp/peer" "${2:-}" > "$out/sixth.jsonl"
-cat "$out/sixth.jsonl"
+timeout 40 python3 -u checks/payload_limits.py "$tmp/peer" "${2:-}" > "$out/payload_limits.jsonl"
+cat "$out/payload_limits.jsonl"
 if [[ ${2:-} != --stdio-only ]]; then
   timeout 32 python3 -u checks/boundaries.py "$tmp/peer" > "$out/boundaries.jsonl"
   cat "$out/boundaries.jsonl"
 fi
-timeout 40 python3 -u checks/fifth.py "$tmp/peer" "${2:-}" > "$out/fifth.jsonl"
-cat "$out/fifth.jsonl"
+timeout 40 python3 -u checks/cache_lifetime.py "$tmp/peer" "${2:-}" > "$out/cache_lifetime.jsonl"
+cat "$out/cache_lifetime.jsonl"
 if [[ ${2:-} != --stdio-only ]]; then
   timeout 32 python3 -u checks/stream.py "$tmp/peer" > "$out/stream.jsonl"
   cat "$out/stream.jsonl"

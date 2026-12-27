@@ -88,7 +88,7 @@ def exercise(date, via, label, db):
                 assert result["isError"] and state() == initial
                 assert "cannot be recovered" in result["content"][0]["text"]
                 if date == JUL:
-                    # An unexpired v14.3 offer must also survive the refusal unchanged.
+                    # An unexpired stored offer must also survive the refusal unchanged.
                     sql.execute("insert into offers values ('old', ?, 4102444800)", (json.dumps(args, sort_keys=True),))
                     pending = state()
                     result = request("tools/call", dict(call, requestState="old"), {})

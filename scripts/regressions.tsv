@@ -1,0 +1,95 @@
+suite	PASS supervisor-review external cancellation, escaped watch and reusable serial lane
+suite	PASS supervisor-review preparation release False
+suite	PASS supervisor-review preparation release True
+suite	PASS supervisor-review review (July2026,Http)
+suite	PASS supervisor-review review (July2026,Stdio)
+suite	PASS supervisor-review review (November2025,Http)
+suite	PASS supervisor-review review (November2025,Stdio)
+suite	PASS supervisor-stop closed (July2026,Http,ApproveOnce)
+suite	PASS supervisor-stop closed (July2026,Http,DeclineHere)
+suite	PASS supervisor-stop closed (July2026,Stdio,ApproveOnce)
+suite	PASS supervisor-stop closed (July2026,Stdio,DeclineHere)
+suite	PASS supervisor-stop closed (November2025,Http,ApproveOnce)
+suite	PASS supervisor-stop closed (November2025,Http,DeclineHere)
+suite	PASS supervisor-stop closed (November2025,Stdio,ApproveOnce)
+suite	PASS supervisor-stop closed (November2025,Stdio,DeclineHere)
+suite	PASS supervisor-stop local (July2026,Http)
+suite	PASS supervisor-stop local (July2026,Stdio)
+suite	PASS supervisor-stop local (November2025,Http)
+suite	PASS supervisor-stop local (November2025,Stdio)
+suite	PASS supervisor-stop quarantined (July2026,ApproveOnce)
+suite	PASS supervisor-stop quarantined (July2026,DeclineHere)
+suite	PASS supervisor-stop quarantined (November2025,ApproveOnce)
+suite	PASS supervisor-stop quarantined (November2025,DeclineHere)
+suite	PASS regression July stream shutdown 6
+suite	PASS regression Warp methods 8
+suite	PASS regression HTTP versions
+suite	PASS regression intake reader first
+suite	PASS regression intake reply first
+suite	PASS regression HTTP fields 37
+suite	PASS regression July headers and November relay 62
+installed	PASS supervisor-review external cancellation, escaped watch and reusable serial lane
+installed	PASS supervisor-review preparation release False
+installed	PASS supervisor-review preparation release True
+installed	PASS supervisor-review review (July2026,Http)
+installed	PASS supervisor-review review (July2026,Stdio)
+installed	PASS supervisor-review review (November2025,Http)
+installed	PASS supervisor-review review (November2025,Stdio)
+installed	PASS supervisor-stop closed (July2026,Http,ApproveOnce)
+installed	PASS supervisor-stop closed (July2026,Http,DeclineHere)
+installed	PASS supervisor-stop closed (July2026,Stdio,ApproveOnce)
+installed	PASS supervisor-stop closed (July2026,Stdio,DeclineHere)
+installed	PASS supervisor-stop closed (November2025,Http,ApproveOnce)
+installed	PASS supervisor-stop closed (November2025,Http,DeclineHere)
+installed	PASS supervisor-stop closed (November2025,Stdio,ApproveOnce)
+installed	PASS supervisor-stop closed (November2025,Stdio,DeclineHere)
+installed	PASS supervisor-stop local (July2026,Http)
+installed	PASS supervisor-stop local (July2026,Stdio)
+installed	PASS supervisor-stop local (November2025,Http)
+installed	PASS supervisor-stop local (November2025,Stdio)
+installed	PASS supervisor-stop quarantined (July2026,ApproveOnce)
+installed	PASS supervisor-stop quarantined (July2026,DeclineHere)
+installed	PASS supervisor-stop quarantined (November2025,ApproveOnce)
+installed	PASS supervisor-stop quarantined (November2025,DeclineHere)
+installed	PASS regression Head 22
+installed	PASS regression ReplyScope 23
+installed	PASS regression CleanupBoundary 70
+installed	PASS regression Decisions
+installed	PASS regression Overlap
+installed	PASS regression Callbacks
+installed	PASS regression Diagnostics
+installed	PASS regression detached schema histories -O0
+installed	PASS regression detached schema histories -O1
+installed	PASS regression detached successful reviews -O0
+installed	PASS regression detached successful reviews -O1
+installed	PASS regression cancel_metadata
+installed	PASS regression readiness
+installed	PASS regression booking
+installed	PASS regression Entity 18
+installed	PASS regression Repair 5
+installed	PASS regression owner scope 32
+installed	PASS regression ResponseBoundary 26
+triage	PASS regression retirement and readiness 16
+triage	PASS regression paired reads and refusal diagnostics 20
+triage	PASS regression Triage HTTP versions
+triage	PASS regression argument and expiry checks
+triage	PASS regression controls 42
+triage	PASS regression receipts 24
+triage	PASS regression restart 2
+triage	PASS regression wire 38
+triage	PASS regression admission 154
+triage	PASS regression roundtrip 36
+triage	PASS regression lookup 56
+triage	PASS regression metadata 56
+triage	PASS regression edges 46
+triage	PASS regression joint 12
+triage	PASS regression limits 43
+triage	PASS regression repeated headers 50
+triage	PASS regression terminal refusals 20
+triage	PASS regression HTTP fields 32
+triage	PASS regression approved writes 6
+triage	PASS regression July claim and November receipt reads 7
+triage	PASS regression July mirrored header values 23
+triage	PASS regression HTTP methods and lifetime 27
+triage	PASS regression paired HTTP reads 13
+triage	PASS regression paired join 12

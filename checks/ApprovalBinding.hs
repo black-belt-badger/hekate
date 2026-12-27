@@ -92,7 +92,7 @@ trial rev via = do
       pure view
     Observation _ _ (Settled (Accepted ["ticket"] _)) <- observe view
     assertCount 3
-  putStrLn ("PASS v14 review " ++ show (rev,via))
+  putStrLn ("PASS supervisor-review review " ++ show (rev,via))
 
 cancel :: IO ()
 cancel = do
@@ -121,7 +121,7 @@ cancel = do
     check "lost uncertain evidence" (effectEvidence journal == PossiblyIssued)
     Completed _ (Accepted ["ticket"] _) <- run approved ignore
     readIORef count >>= check "automatic replay" . (==1)
-  putStrLn "PASS v14 external cancellation, escaped watch and reusable serial lane"
+  putStrLn "PASS supervisor-review external cancellation, escaped watch and reusable serial lane"
 
 retirement :: IO ()
 retirement = forM_ [False,True] $ \poison -> do
@@ -147,7 +147,7 @@ retirement = forM_ [False,True] $ \poison -> do
     Clean | not poison -> pure ()
     _ -> fail "preparation cleanup"
   readIORef count >>= check "preparation side effect" . (==0)
-  putStrLn ("PASS v14 preparation release " ++ show poison)
+  putStrLn ("PASS supervisor-review preparation release " ++ show poison)
 
 -- End the client scope while a decision is suspended. The saved watch
 -- and the top-level result must agree, including for a local refusal.
@@ -169,7 +169,7 @@ endpointLoss rev via decision = do
   Observation _ h@(History _ (Terminated ClosedScope) []) (Stopped ClosedScope) <- observe view
   check "masked endpoint loss" (result == Halted h ClosedScope && effectEvidence h==NotIssued)
   readIORef calls >>= check "closed endpoint issued" . (==0)
-  putStrLn ("PASS v14.1 closed " ++ show (rev,via,decision))
+  putStrLn ("PASS supervisor-stop closed " ++ show (rev,via,decision))
 
 -- A second operation may complete while the first prompt is open. Its
 -- failed release quarantines the endpoint before the outer decision.
@@ -194,7 +194,7 @@ nestedLoss rev decision = do
   Observation _ h@(History _ (Terminated ReconnectRequired) []) (Stopped ReconnectRequired) <- observe view
   check "masked quarantine" (result == Halted h ReconnectRequired && effectEvidence h==NotIssued)
   readIORef calls >>= check "expected only inner call" . (==1)
-  putStrLn ("PASS v14.1 quarantined " ++ show (rev,decision))
+  putStrLn ("PASS supervisor-stop quarantined " ++ show (rev,decision))
 
 -- Stopping a still-live interaction must retain the local reason.
 localStops :: Revision -> Binding -> IO ()
@@ -226,7 +226,7 @@ localStops rev via = do
       pure ()
     pure ()
   readIORef calls >>= check "local stop replayed" . (==1)
-  putStrLn ("PASS v14.1 local " ++ show (rev,via))
+  putStrLn ("PASS supervisor-stop local " ++ show (rev,via))
 
 main :: IO ()
 main = do

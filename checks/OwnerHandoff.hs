@@ -186,4 +186,4 @@ main=do
   mapM_ closeTest [False,True]
   mapM_ settleTest [False,True]
   forM_ [November2025,July2026] $ \rev->forM_ [Stdio,Http] $ \via->mapM_ (both rev via) [False,True]
-  putStrLn "PASS v13 owner exit, claim settlement, grant races and handoff"
+  putStrLn "PASS owner exit, claim settlement, grant races and handoff"

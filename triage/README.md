@@ -4,19 +4,19 @@ Claim and receipt commands reject all-blank arguments before opening a peer or p
 
 ## Local queue consumer
 
-[BBB #1](https://github.com/black-belt-badger/hekate/issues/1) · [Library under test](../API.md) · [Regression scenarios](FINDINGS.md)
+[Hekate API](https://github.com/black-belt-badger/hekate/blob/fd7efce79a3c3db0b29279ac88f238bd322808af/API.md) · [Regression scenarios](TESTING.md)
 
 Triage is a local work queue for assigning a reviewed ticket once. The Haskell CLI reads two pages of tools, inspects the item, asks the operator to approve a specific revision and checks the resulting receipt. An independent Python service stores the assignment in SQLite. Stop both processes and reopen the same database to find out what happened. All examples use local synthetic data.
 
-The [HTTP relay regression](relay.py) forwards six approved assignments. Each run checks the exact stored row and then verifies it over stdio on the other protocol date. See [field parsing](../RUNTIME.md#http-field-lines) for the adapter contract.
+The [HTTP relay regression](relay.py) forwards six approved assignments. Each run checks the exact stored row and then verifies it over stdio on the other protocol date. See [field parsing](https://github.com/black-belt-badger/hekate/blob/fd7efce79a3c3db0b29279ac88f238bd322808af/RUNTIME.md#http-field-lines) for the adapter contract.
 
-The [response padding test](padding.py) commits one large operation over July stdio, then verifies it over November HTTP after a fresh start. The [shared field checks](../checks/http_fields.py) also cover malformed literal and valid encoded headers.
+The [response padding test](padding.py) commits one large operation over July stdio, then verifies it over November HTTP after a fresh start. The [shared field checks](https://github.com/black-belt-badger/hekate/blob/fd7efce79a3c3db0b29279ac88f238bd322808af/checks/http_fields.py) also cover malformed literal and valid encoded headers.
 
 For a known queue tool, missing or extra fields, blank text, and invalid revision values yield a correlated tool result with `isError: true` and a field diagnostic. The HTTP status is 200. The advertised integer type matches the typed Haskell client. The assignment domain requires a positive revision. The peer validates arguments before reading or writing any offers or assignments. Unknown tools, malformed call envelopes and invalid continuation metadata use protocol errors. See the [November tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#error-handling) and [July tools specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#error-handling).
 
 ## Try it
 
-Run `./scripts/hekate bootstrap` at the repository root following the [Linux setup](../CONTRIBUTING.md). Run `source .hekate/env` there and change to the `triage` directory. The consumer uses only the public Hekate modules. It uses the GHC `process` package to run the peer and HTTP adapter.
+Run `./scripts/hekate bootstrap` at the repository root following the [Linux setup](https://github.com/black-belt-badger/hekate/blob/fd7efce79a3c3db0b29279ac88f238bd322808af/CONTRIBUTING.md). Run `source .hekate/env` there and change to the `triage` directory. The consumer uses only the public Hekate modules. It uses the GHC `process` package to run the peer and HTTP adapter.
 
 ```bash
 db="$(mktemp -d)/work.db"
@@ -67,7 +67,7 @@ Before opening SQLite, `peer.py add` checks the entire compact unassigned row, i
 
 Before prompting, the CLI encodes the proposed successor including the assigned worker, operation and incremented revision. The peer independently checks it before creating or consuming an offer and before assignment. The maximum row is 61,440 bytes of compact UTF-8 JSON. This leaves 4 KiB in the client’s 65,536-byte frame for the surrounding result, request ID, dated metadata and local headers. The peer reserves up to 2,048 encoded bytes for an assignment request ID. The ordinary client uses small integers. The separate request limit still applies, especially when pinned metadata repeats the operation ID.
 
-The service preserves the complete structured row. When duplicating it inside a text block would take the result above the row budget, the text block instead directs the reader to `structuredContent`. This also makes the previously oversized v14.2 examples readable through the normal `check` command, without rewriting the store. A historical row whose structured data alone exceeds a frame still needs local inspection. Preserve the database and compare the five stored fields to the saved approval, including the exact next revision. Never infer historical pinning or repeat the claim.
+The service preserves the complete structured row. When duplicating it inside a text block would take the result above the row budget, the text block instead directs the reader to `structuredContent`. A historical row whose structured data alone exceeds a frame still needs local inspection. Preserve the database and compare the five stored fields to the saved approval, including the exact next revision. Never infer historical pinning or repeat the claim.
 
 The CLI reports `not-issued` before a prompt if the proposed receipt is too large, the next version is outside the portable range or the title contains a zero byte. Imported U+0000 cannot round-trip in process arguments. The peer also refuses embedded zero bytes in the assignment fields. A literal backslash followed by `u0000` is ordinary text.
 
@@ -106,7 +106,7 @@ bash verify.sh "$out"
 cat "$out/results.jsonl"
 ```
 
-[verify.sh](verify.sh) builds both Cabal source archives, checks the extracted files, builds the executable against the public package and runs [the exercise](exercise.py) with isolated stores. Allow loopback access. The output includes `pkg/`, `negotiation.jsonl`, `results.jsonl` and a JSON trace per case in `traces/`. Test assertions include expected failures and the counterexamples in [the findings](FINDINGS.md). The frozen demo is never a dependency.
+[verify.sh](verify.sh) builds both Cabal source archives, checks the extracted files, builds the executable against the public package and runs [the exercise](exercise.py) with isolated stores. Allow loopback access. The output includes `pkg/`, `negotiation.jsonl`, `results.jsonl` and a JSON trace per case in `traces/`. Test assertions include expected failures and the [regression scenarios](TESTING.md).
 
 - [Queue](app/Queue.hs) owns typed wire products, domain checks and the optional July terms.
 - [Supervisor](app/Supervisor.hs) uses the library supervisor, limits restored lookup retries to one prompt, and classifies final evidence.

@@ -45,8 +45,8 @@ extra-source-files:
     wire.py
     run.sh
     verify.sh
-    FINDINGS.md
     README.md
+    TESTING.md
     cabal.project
     package.yaml
 

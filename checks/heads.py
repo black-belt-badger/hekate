@@ -1,7 +1,7 @@
 """Independent loopback HTTP responder, actual host relay and actual Haskell client."""
 import http.server,threading,sys,json,time,subprocess
 from pathlib import Path
-from seventh import wire,answer,rpc,NOV,JUL,process,read,body,send,log,data
+from wire_helpers import wire,answer,rpc,NOV,JUL,process,read,body,send,log,data
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"examples"))
 from relay import exchange
 

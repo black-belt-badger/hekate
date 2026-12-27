@@ -1,4 +1,4 @@
-"""Each surviving v3 mutation must now compile and fail the named public regression."""
+"""Check client correlation, deadlines, content and grants."""
 from pathlib import Path
 import shutil
 import trial

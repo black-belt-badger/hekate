@@ -1,12 +1,17 @@
-"""Imported executable gates, each on a private copy of the snapshot."""
+"""Executable regression checks, each on a private copy of the snapshot."""
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import os, subprocess, sys, json, shutil, tempfile
 base, out = map(Path, sys.argv[1:])
-trials={"mutate":13, "mutate-client":8, "mutate-wire":3, "mutate-fifth":8, "mutate-sixth":5, "mutate-seventh":5, "mutate-eighth":4, "mutate-ninth":4, "mutate-tenth":3, "mutate-eleven":1, "mutate-twelve":4, "mutate-thirteen":3, "mutate-fourteen":6, "mutate-cleanup":4}
+trials={"mutate":13, "mutate-client":8, "mutate-wire":3, "mutate-cache-lifetime":8, "mutate-payload-limits":5, "mutate-cleanup-catalogue":5, "mutate-terms-metadata":4, "mutate-agreement-release":4, "mutate-generation-progress":3, "mutate-nested-cleanup":1, "mutate-work-retention":4, "mutate-handoff-release":3, "mutate-approval-binding":6, "mutate-cleanup":4}
 commands={"suite":["bash","-x","check.sh",str(out)], "installed":["bash","-x","checks/installed.sh",str(out/"installed")], "triage":["bash","-x","triage/verify.sh",str(out/"triage")]}
 commands.update({k:["python3","checks/"+k+".py"] for k in trials})
+expected_results = {name: Counter() for name in ("suite", "installed", "triage")}
+for row in (base / "scripts/regressions.tsv").read_text().splitlines():
+    suite, marker = row.split("\t")
+    expected_results[suite][marker] += 1
+
 def run(name):
     with open(out/(name+".log"),"w") as log:
         with tempfile.TemporaryDirectory() as work:
@@ -25,41 +30,22 @@ def run(name):
     lines=(out/(name+".log")).read_text().splitlines()
     result=dict(runner=name,exit=rc,hashCheck=hashes,passed=sum(s.startswith("PASS ") for s in lines),
                 detected=sum(s.startswith("DETECTED ") for s in lines),expected=trials.get(name,0))
-    if name in ("suite","installed","triage"):
-        result["patch1411"]=len({s for s in lines if s.startswith("PASS v14.11 ")})
-        if result["patch1411"]!={"suite":0,"installed":1,"triage":1}[name]: result["exit"]=1
-        if name=="installed":
-            if "PASS v14.11 CleanupBoundary 70" not in lines or "PASS v14.10 ReplyScope 23" not in lines:
-                result["exit"]=1
-            if len({s for s in lines if s.startswith("CleanupBoundary ")})!=70: result["exit"]=1
-            if "ReplyScope (JoinLate,Complete,[1],[1,0],[77],Clean)" not in lines: result["exit"]=1
-        result["patch1410"]=len({s for s in lines if s.startswith("PASS v14.10 ")})
-        if result["patch1410"]!={"suite":2,"installed":2,"triage":1}[name]: result["exit"]=1
-        result["patch149"]=len({s for s in lines if s.startswith("PASS v14.9 ")})
-        if result["patch149"]!={"suite":0,"installed":1,"triage":3}[name]: result["exit"]=1
-        result["patch148"]=len({s for s in lines if s.startswith("PASS v14.8 ")})
-        if result["patch148"]!={"suite":1,"installed":3,"triage":2}[name]: result["exit"]=1
-        result["patch147"]=len({s for s in lines if s.startswith("PASS v14.7 ")})
-        if result["patch147"]!=(2 if name=="triage" else 1): result["exit"]=1
-        result["patch146"]=len({s for s in lines if s.startswith("PASS v14.6 ")})
-        if result["patch146"]!=2: result["exit"]=1
+    if name in expected_results:
+        observed = Counter(line for line in lines if line.startswith(
+            ("PASS regression ", "PASS supervisor-stop ", "PASS supervisor-review ")))
+        if observed != expected_results[name]:
+            result["exit"] = 1
+            result["missingMarkers"] = list((expected_results[name] - observed).elements())
+            result["unexpectedMarkers"] = list((observed - expected_results[name]).elements())
+    if name == "installed":
+        if len({s for s in lines if s.startswith("CleanupBoundary ")}) != 70:
+            result["exit"] = 1
+        if "ReplyScope (JoinLate,Complete,[1],[1,0],[77],Clean)" not in lines:
+            result["exit"] = 1
     if name in ("suite","installed"):
-        if sum(s.startswith("PASS v14 ") for s in lines)!=7: result["exit"]=1
-        patch=[s for s in lines if s.startswith("PASS v14.1 ")]
-        result["patch"]=len(patch)
-        if len(patch)!=16 or len(set(patch))!=16: result["exit"]=1
         handoffs=[s for s in lines if s.startswith("PASS handoff ")]
         result["handoffs"]=len(handoffs)
         if len(handoffs)!=28 or len(set(handoffs))!=28: result["exit"]=1
-    if name in ("installed","triage"):
-        result["corrections"]=len({s for s in lines if s.startswith("PASS v14.2 ")})
-        result["patch143"]=len({s for s in lines if s.startswith("PASS v14.3 ")})
-        if result["corrections"]!=4 or result["patch143"]!=2: result["exit"]=1
-    if name=="triage":
-        result["patch144"]=len({s for s in lines if s.startswith("PASS v14.4 ")})
-        if result["patch144"]!=2: result["exit"]=1
-        result["patch145"]=len({s for s in lines if s.startswith("PASS v14.5 ")})
-        if result["patch145"]!=3: result["exit"]=1
     if name=="installed":
         for tag,n in (("offer",32),("child",16)):
             for opt in (0,1):
@@ -82,25 +68,17 @@ def run(name):
             result["exit"]=1
         if sum(r["rejected"] for r in records)!=30 or any(r["committed"]!=(name=="triage") for r in records):
             result["exit"]=1
-    if name in ("suite","installed","triage"):
-        expected_markers = {
-            "suite": {"PASS v14.12 HTTP versions"},
-            "installed": {"PASS v14.12 Decisions","PASS v14.12 Overlap"},
-            "triage": {"PASS v14.12 argument and expiry checks","PASS v14.12 Triage HTTP versions"}
-        }
-        if {s for s in lines if s.startswith("PASS v14.12 ")} != expected_markers[name]:
-            result["exit"] = 1
     if name in trials:
         result["assertions"]=[line[9:] for line in lines if line.startswith("DETECTED ")]
         if len(list((out/name).glob("*.log"))) != trials[name]:
             result["exit"] = 1
     if name=="suite":
         result["scenarios"]={p.name:len([json.loads(line) for line in p.open()]) for p in sorted(out.glob("*.jsonl"))}
-        required={"methods.jsonl":8,"http-fields.jsonl":62,"fields.jsonl":37,"twelve.jsonl":107,"thirteen.jsonl":126,"roots.jsonl":44,"metadata.jsonl":56,"reverse.jsonl":48,"edges.jsonl":46}
+        required={"methods.jsonl":8,"http-fields.jsonl":62,"fields.jsonl":37,"work_retention.jsonl":107,"owner_handoff.jsonl":126,"roots.jsonl":44,"metadata.jsonl":56,"reverse.jsonl":48,"edges.jsonl":46}
         if any(result["scenarios"].get(k)!=n for k,n in required.items()):
             result["exit"]=1
         else:
-            with (out/"thirteen.jsonl").open() as records:
+            with (out/"owner_handoff.jsonl").open() as records:
                 rejected=Counter(reason for row in map(json.loads,records) for reason in row.get("detected",[]))
             result["rejectedObservations"]=dict(rejected)
             if rejected!={"missing result or error":4,"mixed result and error":4,"wrong amount":4,

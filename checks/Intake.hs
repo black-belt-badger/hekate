@@ -57,4 +57,4 @@ main = forM_ [False,True] $ \readerFirst -> do
   S.Pending current <- S.receiveCall svc (call 7)
   check 7 200 Nothing (current (fail "unexpected handler failure"))
   1 <- readIORef effects
-  putStrLn $ "PASS v14.6 intake " ++ if readerFirst then "reader first" else "reply first"
+  putStrLn $ "PASS regression intake " ++ if readerFirst then "reader first" else "reply first"

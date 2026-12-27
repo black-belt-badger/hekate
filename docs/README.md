@@ -6,4 +6,4 @@
 | Trace a call through the implementation | [Architecture](developer/architecture/README.md) |
 | Build, test or review a change | [Developer guide](developer/README.md) |
 | Configure a coding assistant or place a new guide | [Agent setup](agents.md) |
-| Understand the original experiment | [Provenance](../PROVENANCE.md) and [historical review](../REVIEW.md) |
+| Find the original source and attribution | [Provenance](../PROVENANCE.md) |

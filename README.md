@@ -4,15 +4,15 @@
 
 Use `hekate-0.1.0.0` to call or publish MCP tools over stdio or a bounded HTTP adapter.
 The library exposes [Hekate](src/Hekate.hs), [Hekate.Host](src/Hekate/Host.hs)
-and [Hekate.Shape](src/Hekate/Shape.hs). The [import](PROVENANCE.md) records the
-previous package and license. No release to Hackage is assumed.
+and [Hekate.Shape](src/Hekate/Shape.hs). Hekate builds on Dr Shade’s original Haskell MCP library.
+See the [acknowledgement and license](PROVENANCE.md). No release to Hackage is assumed.
 
 ## Try a read-only tool
 
 From a clone, run `./scripts/hekate bootstrap` with the [Linux prerequisites](CONTRIBUTING.md).
 For a Stack application add the absolute path to the Hekate package to
 `packages` alongside your own package, use LTS 24.67 and depend on
-`hekate == 0.1.0.0`. [Triage](triage/package.yaml) does that in this project.
+`hekate == 0.1.0.0`. [Triage](https://github.com/black-belt-badger/hekate/blob/fd7efce79a3c3db0b29279ac88f238bd322808af/triage/package.yaml) does that in this project.
 
 To try the same public boundary from an empty directory, export `HEKATE` as
 the absolute path to the library checkout or unpacked library. Use GHC 9.10.3,
@@ -94,7 +94,7 @@ replay a write to find out what happened.
 4. If July requests another round, ask again. Revalidate the original binding on every attempted continuation. A restored lookup also requires a fresh decision.
 5. The SQLite service conditionally assigns one version. Retain the approved title and revision before issue. After loss, a fresh process can verify a receipt against that approval. A lookup by identity alone returns `assignment-found` and leaves settlement open. An unresolved query gives no permission to repeat a write.
 
-The [independent Python peer](triage/peer.py) and [Haskell caller](triage/app/Main.hs) share no implementation modules. The queue is a second executable consumer alongside the purchase workflow. The original Triage experiment, v14, demo and v13.2 stay separate. No migration or release is implied.
+The [independent Python peer](https://github.com/black-belt-badger/hekate/blob/fd7efce79a3c3db0b29279ac88f238bd322808af/triage/peer.py) and [Haskell caller](https://github.com/black-belt-badger/hekate/blob/fd7efce79a3c3db0b29279ac88f238bd322808af/triage/app/Main.hs) share no implementation modules. The queue is a second executable consumer alongside the purchase workflow.
 
 ## What happens during a purchase
 
@@ -107,7 +107,7 @@ workerResult <- runPurchase action reviewOrder
 latest <- pollPurchase view
 ```
 
-[Checkout](examples/Checkout.hs) provides that application policy. [Buyer](examples/Buyer.hs) and [Seller](examples/Seller.hs) compile separately against the installed package. The [relay](checks/conversations.py) inspects JSON lines, approval transcripts, identifiers, private declarations and seller effects. The [settlement test](checks/Twelve.hs) exercises the same buyer policy under controlled scheduling.
+[Checkout](examples/Checkout.hs) provides that application policy. [Buyer](examples/Buyer.hs) and [Seller](examples/Seller.hs) compile separately against the installed package. The [relay](checks/conversations.py) inspects JSON lines, approval transcripts, identifiers, private declarations and seller effects. The [settlement test](checks/WorkRetention.hs) exercises the same buyer policy under controlled scheduling.
 
 ## Architecture
 
@@ -124,20 +124,20 @@ The cursor serializes review and the initial claim. A separate bounded operation
 
 ## When the owner leaves
 
-The gate decides what may still happen. If closure wins, new business reservations and new follow-up handoffs are forbidden. An earlier business reservation remains potentially effective. A result already published survives release failure. If a handoff won first, the earlier watch keeps that handoff and the shared journal records any subsequent abandonment. The [original controls](checks/Thirteen.hs) cover both orderings. [Handoff](checks/Handoff.hs) also checks competing failures, cancellation, clock exceptions and cleanup. [Reader contention tests](checks/Boundary.hs) hold the cursor while each finalizer completes.
+The gate decides what may still happen. If closure wins, new business reservations and new follow-up handoffs are forbidden. An earlier business reservation remains potentially effective. A result already published survives release failure. If a handoff won first, the earlier watch keeps that handoff and the shared journal records any subsequent abandonment. The [original controls](checks/OwnerHandoff.hs) cover both orderings. [Handoff](checks/Handoff.hs) also checks competing failures, cancellation, clock exceptions and cleanup. [Reader contention tests](checks/Boundary.hs) hold the cursor while each finalizer completes.
 
 ## Protocol scope
 
 Only the [2026-07-28 revision](https://modelcontextprotocol.io/specification/2026-07-28) and [2025-11-25 revision](https://modelcontextprotocol.io/specification/2025-11-25) are in scope. The [July changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog) records the transition. Both dates cover tools client and server, stdio and a limited HTTP adapter. November uses initialization and pairing. July uses discovery, per-request metadata and optional state-only follow-ups. The quote agreement is private July metadata. The opening-hours example works on both dates.
 
-The suite uses child processes, controlled adapters, a loopback Warp server and an HTTP relay. The HTTP client corpus includes simulated framed exchanges. The prototype supports selected schema and text shapes, no general task engine, no full JSON Schema validator, no durable order store and no general remote deployment. See [policy and limits](RUNTIME.md).
+The suite uses child processes, controlled adapters, a loopback Warp server and an HTTP relay. The HTTP client corpus includes simulated framed exchanges. Hekate supports selected schema and text shapes, no general task engine, no full JSON Schema validator, no durable order store and no general remote deployment. See [policy and limits](RUNTIME.md).
 
-Triage's [HTTP helper](triage/post.py) accepts JSON only and reports SSE as a
+Triage's [HTTP helper](https://github.com/black-belt-badger/hekate/blob/fd7efce79a3c3db0b29279ac88f238bd322808af/triage/post.py) accepts JSON only and reports SSE as a
 media failure. The [July publisher](RUNTIME.md#july-interim-response-metadata)
 omits optional server identity on interim state-only input requests.
 
 ## Further reading
 
-- [Public API](API.md), [dated runtime policy](RUNTIME.md) and [Triage guide](triage/README.md)
+- [Public API](API.md), [dated runtime policy](RUNTIME.md) and [Triage guide](https://github.com/black-belt-badger/hekate/blob/fd7efce79a3c3db0b29279ac88f238bd322808af/triage/README.md)
 - [Formal models](FORMAL.md), [verification map](VERIFICATION.md) and [contributing](CONTRIBUTING.md)
-- Historical [patch review](REVIEW.md), [acceptance](ACCEPTANCE.md) and [Triage findings](triage/FINDINGS.md)
+- [Triage regression scenarios](https://github.com/black-belt-badger/hekate/blob/fd7efce79a3c3db0b29279ac88f238bd322808af/triage/TESTING.md)

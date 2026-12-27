@@ -2,7 +2,7 @@
 import json,sys,copy
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from seventh import process,wire,read,body,packet,answer,log,code,post,stop,hello,ready,NOV,JUL,meta,rpc,send
+from wire_helpers import process,wire,read,body,packet,answer,log,code,post,stop,hello,ready,NOV,JUL,meta,rpc,send
 def call(i,name="shop.quote",area="north",extra=None):
     return rpc(i,"tools/call",dict(name=name,arguments=dict(region=area,units=3),**(extra or {})))
 def ask(rev,kind,stdio=False):

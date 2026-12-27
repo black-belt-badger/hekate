@@ -2,7 +2,7 @@
 from pathlib import Path
 import copy,json,sys,subprocess,http.client
 sys.path.insert(0,str(Path(__file__).parent))
-from seventh import NOV,JUL,process,stop,send,read,body,packet,answer,wire,rpc,hello,ready,meta,log as emit,post
+from wire_helpers import NOV,JUL,process,stop,send,read,body,packet,answer,wire,rpc,hello,ready,meta,log as emit,post
 def log(case,**r):
     emit(case,**r)
     k=r["variant"]

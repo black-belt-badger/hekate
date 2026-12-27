@@ -5,16 +5,16 @@ import trial
 src=Path(__file__).resolve().parents[1]
 def test(path,mode):
     return trial.run(["bash","check.sh","--"+mode+"-only"],cwd=path,text=True,capture_output=True,timeout=140)
-for mode in ("worker","twelve"):
+for mode in ("worker","work-retention"):
     base=test(src,mode)
     if base.returncode: raise RuntimeError(base.stdout+base.stderr)
 for mode,old,new,why in [
     ("worker","tryTakeMVar cell","tryReadMVar cell","retained worker used"),
     ("worker","evaluate $ case answer of","pure $ case answer of","retained worker lazy"),
-    ("twelve","(attempt+1)","attempt","saved grant spent after restoration")]:
+    ("work-retention","(attempt+1)","attempt","saved grant spent after restoration")]:
     with tempfile.TemporaryDirectory() as tmp:
         path=shutil.copytree(src,Path(tmp)/"trial",ignore=shutil.ignore_patterns("dist-newstyle",".git"))
-        target=path/"src"/("Hekate/Attempt.hs" if mode=="twelve" else "Hekate.hs")
+        target=path/"src"/("Hekate/Attempt.hs" if mode=="work-retention" else "Hekate.hs")
         text=target.read_text()
         assert text.count(old)==1
         target.write_text(text.replace(old,new))
@@ -24,7 +24,7 @@ for mode,old,new,why in [
             raise RuntimeError(result.stdout+result.stderr)
         print("DETECTED",new,expected,flush=True)
 
-# Isolate the older contention witness by disabling both independent guards.
+# Isolate the contention witness by disabling both independent guards.
 with tempfile.TemporaryDirectory() as tmp:
     path=shutil.copytree(src,Path(tmp)/"trial",ignore=shutil.ignore_patterns("dist-newstyle",".git"))
     target=path/"src"/"Hekate.hs"

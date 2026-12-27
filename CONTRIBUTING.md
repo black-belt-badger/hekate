@@ -3,8 +3,7 @@
 [Documentation and agent workflow](docs/agents.md)
 
 Start with the [working agreement](AGREEMENT.md), [decisions](DECISIONS.md)
-and [independent review procedure](REVIEWER.md). For issue #1 use the native
-GitHub Development link to `issue-1-stack-foundation` and target `main`.
+and [independent review procedure](REVIEWER.md). Link the numbered working branch through the issue’s Development panel and target `main`.
 
 ## Linux setup
 
