@@ -38,6 +38,7 @@ extra-source-files:
     docs/developer/README.md
     docs/README.md
     docs/user/discovery.md
+    docs/user/operations.md
     docs/user/README.md
     .agents/agents/reviewer.md
     .agents/future.md

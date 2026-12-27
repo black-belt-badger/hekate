@@ -1,6 +1,7 @@
 # Use Hekate
 
 For a first reading, follow [how a host discovers and calls a tool](discovery.md).
+Then use the [three operation maps](operations.md) to look up who can call what.
 
 Start with [the read-only example](../../README.md#try-a-read-only-tool).
 The caller launches the [red publisher](../../examples/Red.hs). Look for

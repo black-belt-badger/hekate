@@ -16,9 +16,10 @@ available, inspect an operation's declared inputs, and invoke it by name.
 Follow the [README quick start](../../README.md#try-a-read-only-tool) to build and
 run both programs from an empty consumer directory. In the caller,
 `readText "red" noArguments ()` describes what the application wants.
-`withInteraction` looks for a compatible offer in the bounded catalogue.
-The host accepts that offer with `authorize` and starts execution with
-`execute`. This example trusts a local read. A host that needs human approval
+`withInteraction` opens a local interaction. The host claims its first choice
+with `authorize`. Calling `execute` then drives discovery, bounded catalogue
+selection and invocation. Use `withReviewed` when approval depends on seeing
+the remote declaration first. This example trusts a local read. A host that needs human approval
 can ask before authorizing. No language model is required.
 
 In [Red.hs](../../examples/Red.hs), `display` describes the tool, `Host.publish`
@@ -71,3 +72,6 @@ as the arguments produces JSON-RPC error `-32602`. A final valid call returns
 the colour on the same connection. Closing the child's stdin supplies EOF,
 and the driver checks that the publisher exits successfully with no trailing
 output.
+
+See the [three operation maps](operations.md) for the application API, server
+methods and messages handled by the client.
