@@ -12,11 +12,20 @@ description: |
 language: GHC2021
 extra-source-files:
 - "*.md"
+- "docs/**/*.md"
+- ".agents/**/*.md"
+- ".agents/commands/*.sh"
+- ".codex/agents/*.toml"
+- ".claude/agents/*.md"
+- ".gemini/commands/*.toml"
+- ".github/copilot-instructions.md"
+- ".github/agents/*.md"
 - "*.sh"
 - cabal.project
 - package.yaml
 - stack.yaml
 - stack.yaml.lock
+- "scripts/tools/*"
 - scripts/hekate
 - scripts/*.sh
 - scripts/*.py

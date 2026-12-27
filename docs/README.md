@@ -1,0 +1,9 @@
+# Hekate documentation
+
+| I want to… | Start here |
+| --- | --- |
+| Run a tool, write a caller or publish a service | [User guide](user/README.md) |
+| Trace a call through the implementation | [Architecture](developer/architecture/README.md) |
+| Build, test or review a change | [Developer guide](developer/README.md) |
+| Configure a coding assistant or place a new guide | [Agent setup](agents.md) |
+| Understand the original experiment | [Provenance](../PROVENANCE.md) and [historical review](../REVIEW.md) |

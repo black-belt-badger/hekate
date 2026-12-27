@@ -121,6 +121,8 @@ if [[ $mode == verify || $mode == package ]]; then
   git archive import-v14.14 | tar -xf - -C "$tmp/tag"
 fi
 if [[ $mode == verify ]]; then
+  # Normalize only the reviewed TLC digest in the temporary import copy.
+  sed -i 's/9b36e67cd0e1200c7c9cb7cb33ee3b23ace9df55d15e90a9a939f04a5a771ea1/cb415ca1d408c5201e7c039921969700e7829451ebc53605b3e500b866e7b04d/' "$tmp/tag/formal/"*.sh
   diff -qr "$tmp/tag/formal" "$tmp/source/formal"
   cd "$tmp/source"
   stage models 7200 python3 -u scripts/models.py "$out"
@@ -128,6 +130,7 @@ if [[ $mode == verify ]]; then
 fi
 if [[ $mode == test || $mode == verify ]]; then
   stage guidance 60 python3 scripts/guidance.py
+  stage navigation 60 python3 scripts/test_doclinks.py
   stage fast 1200 stack --system-ghc --no-install-ghc -j"$BUILD_JOBS" test
   stage controls 1800 bash -x scripts/controls.sh "$tmp/source" "$tmp/controls" "$out"
 fi

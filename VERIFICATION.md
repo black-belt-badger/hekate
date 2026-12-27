@@ -42,7 +42,9 @@ time per stage. Keep it alongside `versions.txt` and the manifest.
 
 ## Model correspondence
 
-All [tagged model scripts and inputs](formal) are retained byte for byte.
+The [model inputs](formal) match `import-v14.14` byte for byte. The ten
+runner scripts differ from their imported versions only in the SHA-256
+checksum they require for the TLC JAR.
 [The outcome index](scripts/models.tsv) records all 180 tag outcomes with
 their exact required message and relative trace under the family directory.
 The verifier requires the same outcomes in order, preserving each named

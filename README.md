@@ -1,5 +1,7 @@
 # Hekate
 
+[Documentation](docs/README.md)
+
 Use `hekate-0.1.0.0` to call or publish MCP tools over stdio or a bounded HTTP adapter.
 The library exposes [Hekate](src/Hekate.hs), [Hekate.Host](src/Hekate/Host.hs)
 and [Hekate.Shape](src/Hekate/Shape.hs). The [import](PROVENANCE.md) records the

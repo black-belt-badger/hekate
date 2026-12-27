@@ -3,7 +3,7 @@ set -euo pipefail
 out=$(realpath -m "${1:?output directory required}")
 mkdir -p "$out"
 jar=$(realpath "${TLA2TOOLS:?set TLA2TOOLS to v1.8.0}")
-echo "9b36e67cd0e1200c7c9cb7cb33ee3b23ace9df55d15e90a9a939f04a5a771ea1  $jar" | sha256sum --quiet -c -
+echo "cb415ca1d408c5201e7c039921969700e7829451ebc53605b3e500b866e7b04d  $jar" | sha256sum --quiet -c -
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 cp "$(dirname "$0")"/{Interaction.tla,Reviewed.tla,Admission.tla,Admission.cfg} "$tmp/"

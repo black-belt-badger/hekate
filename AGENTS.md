@@ -1,5 +1,7 @@
 # Codex and repository instructions
 
+Start with the [agent index](docs/agents.md) for shared rules and documentation placement.
+
 Follow [the working agreement](AGREEMENT.md), [decisions](DECISIONS.md)
 and [contributor setup](CONTRIBUTING.md). Use the native issue Development
 link before editing and verify the numbered branch. Keep Triage external.

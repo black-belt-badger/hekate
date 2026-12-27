@@ -1,5 +1,7 @@
 # Contributing to Hekate
 
+[Documentation and agent workflow](docs/agents.md)
+
 Start with the [working agreement](AGREEMENT.md), [decisions](DECISIONS.md)
 and [independent review procedure](REVIEWER.md). For issue #1 use the native
 GitHub Development link to `issue-1-stack-foundation` and target `main`.
@@ -14,7 +16,7 @@ findutils, diffutils, sed, grep, tar and gzip from the base system.
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y build-essential ca-certificates curl git libffi-dev libgmp-dev libncurses-dev patch procps python3 python3-yaml xz-utils zlib1g-dev
+sudo apt-get install -y build-essential ca-certificates curl git libffi-dev libgmp-dev libncurses-dev patch procps python3 python3-yaml python3-markdown xz-utils zlib1g-dev
 ```
 
 From the repository root, the single clean verification command is
@@ -30,10 +32,10 @@ location or use the printed temporary directory.
 | `./scripts/hekate package` | Check archives, plans, installed API and both external consumers |
 | `./scripts/hekate verify` | Require all model outcomes, then run fast checks, packaging and every imported runner |
 
-Use Python 3.11+ with SQLite, TOML and PyYAML. [Bootstrap](scripts/bootstrap.sh)
+Use Python 3.11+ with SQLite, TOML and PyYAML and Python-Markdown. [Bootstrap](scripts/bootstrap.sh)
 checks or installs Stack 3.11.1 (Hpack 0.39.6), GHC 9.10.3, Cabal 3.16.1.0
 and Java 21.0.13.1. Fallback downloads use GHCup 0.2.6.2 and Temurin.
-TLC v1.8.0 is verified against the [original checksum](formal/check.sh).
+TLC v1.8.0 is verified against the [verified upstream artifact digest](scripts/tools/README.md).
 The Stack [lock](stack.yaml.lock) pins LTS 24.67. Both Cabal projects use the
 same public index state. The opt-in `wire-tests` flag prepares Warp and the
 other peer dependencies for direct GHC runs. It adds nothing to the shipped
