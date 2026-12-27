@@ -8,9 +8,9 @@ import Control.Exception
 import Control.Monad (forM_,replicateM_,unless)
 import Data.IORef
 import qualified Main as Peer
-import MCP.Client (Binding(Http))
-import MCP.Contract (Revision(July2026), noArguments)
-import qualified MCP.Server as S
+import Hekate.Client (Binding(Http))
+import Hekate.Contract (Revision(July2026), noArguments)
+import qualified Hekate.Server as S
 import qualified Network.HTTP.Types as H
 import qualified Network.Wai as W
 import System.IO.Error (ioeGetErrorString)

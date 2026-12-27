@@ -9,9 +9,9 @@ import Data.Aeson (Value(..),object,(.=))
 import qualified Data.ByteString.Char8 as B
 import Data.IORef
 import GHC.Conc (threadStatus,ThreadStatus(..),BlockReason(..))
-import MCP
-import MCP.Shape (noArguments)
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape (noArguments)
+import qualified Hekate.Host as H
 
 data Mode = Serial | InvalidFirst | InvalidLast | Lost | Expired | FailedRelease
           | DuringRelease | AfterReturn | NextOperation | AfterClose

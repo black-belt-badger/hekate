@@ -10,9 +10,9 @@ import GHC.Clock (getMonotonicTimeNSec)
 import System.Environment (getArgs)
 import System.IO
 import System.Posix.IO (setFdOption,stdOutput,FdOption(NonBlockingRead))
-import MCP.Client
-import MCP.Contract (Revision(..))
-import qualified MCP.Stdio as D
+import Hekate.Client
+import Hekate.Contract (Revision(..))
+import qualified Hekate.Stdio as D
 
 main :: IO ()
 main = do

@@ -8,7 +8,7 @@ The supervisor evaluates each notification result before its next decision, incl
 
 V14.11 preserves the v14 public surface. The summary in a successful `Choice` or `Declaration` detaches local tool and field names, including July follow-ups. Keeping the request or the caller’s own inputs can still retain their backing data. A supervised stop reports the [terminal cause observed after closure](RUNTIME.md#supervisor-stop-precedence). Code matching `Halted _ AlreadyUsed` should also handle endpoint loss.
 
-V14 adds reviewed preparation and serial supervision to [MCP](src/MCP.hs). The [shape](src/MCP/Shape.hs) and [host](src/MCP/Host.hs) boundaries remain intact. Existing local-term operations and the synchronous purchase example retain their semantics. Exhaustive matches on `Cause` should handle `SchemaConflict`.
+V14 adds reviewed preparation and serial supervision to [Hekate](src/Hekate.hs). The [shape](src/Hekate/Shape.hs) and [host](src/Hekate/Host.hs) boundaries remain intact. Existing local-term operations and the synchronous purchase example retain their semantics. Exhaustive matches on `Cause` should handle `SchemaConflict`.
 
 ## Initial declaration review
 
@@ -124,7 +124,7 @@ requiring :: VendorKey -> Value -> Value -> Request a -> Either Text (Request a)
 
 ## Host lifetime and HTTP observations
 
-The signature of `MCP.Host.serve` is unchanged. An enclosing resource bracket may release its pool after this call unwinds. The owner waits for cooperative workers, preserving the first caller exception through shutdown. A caller timeout can therefore take longer than its nominal interval. Handlers remain responsible for their own interruptible cleanup.
+The signature of `Hekate.Host.serve` is unchanged. An enclosing resource bracket may release its pool after this call unwinds. The owner waits for cooperative workers, preserving the first caller exception through shutdown. A caller timeout can therefore take longer than its nominal interval. Handlers remain responsible for their own interruptible cleanup.
 
 An HTTP `Incoming` entity returns strict bytes or a read failure. Once a head is supplied, the runtime owns its release action. It evaluates the full field list and the entity choice and payload within the adapter exception boundary. For a reverse response it finishes the acknowledgement diagnosis before updating the journal. An expired reverse response needs only its status. A failure before an adapter returns a head can still yield `TransportLost`. The buffered adapter is suitable only when the entire exchange can be obtained together. An ordinary decoder exception becomes `BodyLost` even if the IO action returned the value lazily. Preserve the observed status, inspect `bodyIssue` independently and count a November repair on the original expired receipt once. [Runtime ordering](RUNTIME.md#november-readiness-and-recovery) covers interruption and retirement.
 

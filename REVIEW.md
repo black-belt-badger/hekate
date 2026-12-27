@@ -12,7 +12,7 @@ The six functional corrections have regression coverage in checks/Decisions.hs, 
 
 ## V14.11 response to the v14.10 acceptance review
 
-The application architecture and [three public modules](API.md) remain unchanged. The only library implementation changes are in [Attempt](src/MCP/Attempt.hs). The two dated tools profiles remain 2026-07-28 and 2025-11-25. The demo remains frozen.
+The application architecture and [three public modules](API.md) remain unchanged. The only library implementation changes are in [Attempt](src/Hekate/Attempt.hs). The two dated tools profiles remain 2026-07-28 and 2025-11-25. The demo remains frozen.
 
 | Finding | Correction and regression |
 | --- | --- |
@@ -32,11 +32,11 @@ The three exposed modules and the application architecture are unchanged. [Accep
 
 | Finding | Correction and regression |
 | --- | --- |
-| 1. Deferred head | [Attempt](src/MCP/Attempt.hs) evaluates each head under its acquisition guard. [Head](checks/Head.hs) pairs eager and deferred failure after one effect. |
+| 1. Deferred head | [Attempt](src/Hekate/Attempt.hs) evaluates each head under its acquisition guard. [Head](checks/Head.hs) pairs eager and deferred failure after one effect. |
 | 2. Lost retirement status | [Triage](triage/peer.py) keeps HTTP 404 on stale readiness without a JSON-RPC reply. [Retirement](triage/retirement.py) compares both sides of capacity, DELETE and the old status. |
 | 3. Overlapping replies | [ReplyScope](checks/ReplyScope.hs) checks both ID orders. One active callback owns the control. A concurrent entrant fails before issue. |
 | 4. Earlier fault masked | A rejected callback closes admission. The admitted child's diagnosis survives a catching reader and outranks a concurrent rejection. A 404 triggers at most one repair. |
-| 5. Saved responder | The [response gate](src/MCP/Attempt.hs) closes when the read ends. Join admitted work before settlement. Late callers cannot modify the journal, including after client disposal. |
+| 5. Saved responder | The [response gate](src/Hekate/Attempt.hs) closes when the read ends. Join admitted work before settlement. Late callers cannot modify the journal, including after client disposal. |
 | 6. Streaming cleanup | [Warp](examples/Peer.hs) separates routing from completion. [StreamScope](checks/StreamScope.hs) checks the first caller or writer failure through further interruptions. |
 | 7. DELETE padding | [Retirement](triage/retirement.py) checks transport padding and duplicates on session and version fields. POST and DELETE share parsing under [RFC 9112](https://www.rfc-editor.org/rfc/rfc9112.html#section-5.1). |
 | 8. Empty 204 | The queue omits Content-Length as required by [RFC 9110 section 8.6](https://www.rfc-editor.org/rfc/rfc9110.html#section-8.6). |
@@ -52,7 +52,7 @@ The three public modules, supervisor, review and grant API, single lane and reta
 
 | Finding | Correction | Evidence required |
 | --- | --- | --- |
-| 1. Unreadable watch | [Attempt](src/MCP/Attempt.hs) forces response fields under the entity guard and finishes the reverse diagnosis before modifying the journal. | [ResponseBoundary](checks/ResponseBoundary.hs) reads the same watch before and after the next review, including a deferred field on a known 404. |
+| 1. Unreadable watch | [Attempt](src/Hekate/Attempt.hs) forces response fields under the entity guard and finishes the reverse diagnosis before modifying the journal. | [ResponseBoundary](checks/ResponseBoundary.hs) reads the same watch before and after the next review, including a deferred field on a known 404. |
 | 2. Lost 404 | [Transport](triage/app/Transport.hs) receives the head from [the helper](triage/post.py) before requesting the entity. | [Paired reads](triage/expiry.py) count calls, repairs and later success under six delivery conditions and a November JSON-RPC error. |
 | 3. Interrupted join | [Supervisor](triage/app/Supervisor.hs) assigns one stop to one helper. The caller waits for completion through additional interruptions, preserving the initial exception. | [PairScope](triage/PairScope.hs) checks the exact release and exit order for both dates and bindings. |
 | 4. Lost clock exception | The reverse callback records failed admission and preserves the original exception across the enclosing adapter guard. | [ResponseBoundary](checks/ResponseBoundary.hs) covers normal, failed, cancelled and caught callback paths and checks zero unstarted child releases. |
@@ -69,10 +69,10 @@ The three public modules, architecture, approved bindings and two profiles are u
 
 | Finding | Change and regression |
 | --- | --- |
-| Caller escapes the shutdown barrier | [Stdio](src/MCP/Stdio.hs) joins the same helper through further interruptions, preserving the first caller exception. [OwnerScope](checks/OwnerScope.hs) brackets the server inside a borrowed pool. |
+| Caller escapes the shutdown barrier | [Stdio](src/Hekate/Stdio.hs) joins the same helper through further interruptions, preserving the first caller exception. [OwnerScope](checks/OwnerScope.hs) brackets the server inside a borrowed pool. |
 | Receipt lookup charges padding | [Triage](triage/post.py) and the [relay](examples/relay.py) parse response fields individually. [Padding](triage/padding.py) compares the actual request charges. |
-| Invalid July fields reach routing | [Warp](examples/Peer.hs) preserves raw octets. [Server](src/MCP/Server.hs) and [Triage](triage/peer.py) validate recognized fields. [The HTTP matrix](checks/http_fields.py) includes valid encoded Unicode and invalid literal bytes. |
-| Deferred entity failure blames the clock | [Attempt](src/MCP/Attempt.hs) evaluates the entity under the adapter guard. [Entity](checks/Entity.hs) tests both evaluation orders and genuine November expiry. |
+| Invalid July fields reach routing | [Warp](examples/Peer.hs) preserves raw octets. [Server](src/Hekate/Server.hs) and [Triage](triage/peer.py) validate recognized fields. [The HTTP matrix](checks/http_fields.py) includes valid encoded Unicode and invalid literal bytes. |
+| Deferred entity failure blames the clock | [Attempt](src/Hekate/Attempt.hs) evaluates the entity under the adapter guard. [Entity](checks/Entity.hs) tests both evaluation orders and genuine November expiry. |
 | Two recovery owners | [Repair](checks/Repair.hs) compares explicit and externally delivered interruption with clock, normal and short controls. Both settlement paths use one ownership rule. |
 | Readiness checked only in isolation | [Admission](formal/Admission.tla) checks the real successor. The runner must detect loss of the dispatch edge. |
 | Late change witness allows early drift | [Reviewed](formal/Reviewed.tla) checks availability while issued and witnesses the actual change edge. |
@@ -83,7 +83,7 @@ The architecture, three public modules, approval rules and two dated profiles st
 
 | V14.6 finding | Correction and regression |
 | --- | --- |
-| Repeated cancellation or teardown interrupted release | [One sender per job](src/MCP/Stdio.hs) owns interrupt delivery. [Booking](checks/booking.py) checks resource lifetime on both dates, including reader death before delivery and an explicit cleanup failure. |
+| Repeated cancellation or teardown interrupted release | [One sender per job](src/Hekate/Stdio.hs) owns interrupt delivery. [Booking](checks/booking.py) checks resource lifetime on both dates, including reader death before delivery and an explicit cleanup failure. |
 | Legal HTTP padding rejected work | Both adapters strip outer SP and HTAB once per line. [Field probes](checks/fields.py) preserve decoded whitespace. The [CLI relay](triage/relay.py) verifies every approved assignment across dates. |
 | A witness allowed commitment before a wrong-ID notice | [Intake](formal/Intake.tla) records event order and checks both worker steps. [Admission](formal/Admission.tla) checks both returns. [Delivery](formal/Delivery.tla) separates stop ownership from cleanup. |
 | Full replay relied on a missing file | The distribution wrapper passes the newly generated `reverse.jsonl` by explicit path. A clean extraction must run through installed checks. |
@@ -94,8 +94,8 @@ The architecture and public Haskell signatures stay unchanged. These are private
 
 | V14.5 counterexample | V14.6 decision and regression |
 | --- | --- |
-| Valid readiness overtook a previously received call. | The [reader](src/MCP/Stdio.hs) obtains a denial or a pending action from the [service](src/MCP/Server.hs). Only active November calls enter the worker pool. Check the same pairing before running. [Drive delayed actions](checks/Intake.hs) and [pipeline actual messages](checks/readiness.py). |
-| Cancellation interpreted a request-only token and missed July subscription IDs. | [Decode the dated notification](src/MCP/Wire.hs). [Wait for a live handler](checks/CancelHost.hs), send the notification, then require a listing barrier before releasing the handler. [Check both effects and replies](checks/cancel_metadata.py). |
+| Valid readiness overtook a previously received call. | The [reader](src/Hekate/Stdio.hs) obtains a denial or a pending action from the [service](src/Hekate/Server.hs). Only active November calls enter the worker pool. Check the same pairing before running. [Drive delayed actions](checks/Intake.hs) and [pipeline actual messages](checks/readiness.py). |
+| Cancellation interpreted a request-only token and missed July subscription IDs. | [Decode the dated notification](src/Hekate/Wire.hs). [Wait for a live handler](checks/CancelHost.hs), send the notification, then require a listing barrier before releasing the handler. [Check both effects and replies](checks/cancel_metadata.py). |
 | Triage routed on the first repeated field. | [Require one occurrence](triage/peer.py) of each applicable July header. [Exercise both orders and identical repeats](triage/repeated.py) before creating and spending an offer. |
 | A correct classifier hid rejection of a valid request. | [Check the actual successor relation](formal/Admission.tla) against independently allowed transitions. A separate [intake model](formal/Intake.tla) covers the worker race. |
 | A terminal refusal omitted the inspected title. | [Print the quoted subject](triage/app/Main.hs) with the other four fields and differing pointer. [Compare paired terminals](triage/refusals.py) and preserve the JSON output. |
@@ -110,8 +110,8 @@ The library architecture, exposed modules and public signatures stay unchanged. 
 | --- | --- |
 | A second ticket named `+RTS` vanished from a successful read. Titles and operation IDs could also be consumed by GHC. | The [executable](triage/triage.cabal) passes arguments literally. [Test](triage/limits.py) both entry points, the three delimiters, a lookalike, approval fields, ordered rows, identity and changed-title controls. |
 | A newly imported row could exceed the response frame. | [Budget](triage/peer.py) the compact revision-1 response row before opening SQLite. [Check](triage/limits.py) the exact edge, one byte over and the four original title sizes. Oversized imports leave the store untouched. |
-| Invalid metadata could advance November readiness. | In [Haskell](src/MCP/Server.hs) and [Triage](triage/peer.py), require an object only when metadata is present. [Exercise](checks/edges.py) silence, blocked calls, unchanged state and subsequent valid readiness over both bindings. |
-| Reverse ping accepted malformed progress tokens. | [Share the request check](src/MCP/Wire.hs). [Drive](checks/reverse.py) both clients between call and reply, including all July negative controls. |
+| Invalid metadata could advance November readiness. | In [Haskell](src/Hekate/Server.hs) and [Triage](triage/peer.py), require an object only when metadata is present. [Exercise](checks/edges.py) silence, blocked calls, unchanged state and subsequent valid readiness over both bindings. |
+| Reverse ping accepted malformed progress tokens. | [Share the request check](src/Hekate/Wire.hs). [Drive](checks/reverse.py) both clients between call and reply, including all July negative controls. |
 | The July queue could route before validating a required mirrored name. | [Check](triage/peer.py) both the decoded name and the textual body source before routing. [Compare](checks/edges.py) tools, resources and prompts on both services. |
 | Removing the aggregate limit or widening July logging policy escaped the formal checks. | [Separate oracles](formal/Admission.tla) catch both. Retain the joint-boundary witness and [exercise](triage/lookup.py) exact fits and adjacent refusals through real transports. |
 
@@ -122,7 +122,7 @@ The library architecture, exposed modules and public signatures stay unchanged. 
 | Reproduction | Decision and regression |
 | --- | --- |
 | A compact writer could persist a valid row but the Haskell reader needed 72,003 bytes for a single quoted key. | [Triage](triage/peer.py) charges the reader’s encoding on import and before opening or consuming an offer. The Haskell CLI already measures its complete proposed successor. [Separate writer and reader](triage/lookup.py) cover exact limits, existing tickets, unexpired offers, large and small escapes and equal-sized tabs. |
-| A malformed progress token, null metadata or unknown July logging level could accompany an assignment. | Validate supplied request metadata in [both services](src/MCP/Server.hs) before effects. The [stdio reader](src/MCP/Stdio.hs) performs the same admission check. [Run both peers](checks/metadata.py) through failed initial and final calls, then commit with the same valid offer. Preserve unrelated extension fields and November’s treatment of the July level. |
+| A malformed progress token, null metadata or unknown July logging level could accompany an assignment. | Validate supplied request metadata in [both services](src/Hekate/Server.hs) before effects. The [stdio reader](src/Hekate/Stdio.hs) performs the same admission check. [Run both peers](checks/metadata.py) through failed initial and final calls, then commit with the same valid offer. Preserve unrelated extension fields and November’s treatment of the July level. |
 
 The [admission model](FORMAL.md#admission-and-recovery-across-writers) was checked first. These are local admission rules for the two dated tools profiles. No public Haskell type, export, caller-owned policy or schema changed. See [legacy recovery](triage/README.md#existing-stores) and the [acceptance criteria](ACCEPTANCE.md).
 
@@ -134,7 +134,7 @@ The architecture and public library surface remain those of v14. Only offer cons
 | --- | --- |
 | A readable ticket could become an unreadable receipt. | [Budget the successor](triage/app/Queue.hs) and enforce it again at the [service](triage/peer.py). [Read it back](triage/roundtrip.py) across dates and bindings, including after loss. |
 | An invalid ID or a mixed envelope could reach a write. | [Reject before dispatch](triage/peer.py). [Check pairing, offers and durable state](triage/admission.py), then use the valid offer once. |
-| A successful summary could retain caller buffers. | [Detach both names](src/MCP/Client.hs) and test [initial](checks/ReviewHeap.hs) and [child](checks/ChildHeap.hs) choices against the installed package. |
+| A successful summary could retain caller buffers. | [Detach both names](src/Hekate/Client.hs) and test [initial](checks/ReviewHeap.hs) and [child](checks/ChildHeap.hs) choices against the installed package. |
 | A missing first receipt could be classified as stopped without detection. | [Check initial absence](FORMAL.md#missing-receipts) independently of a later handoff, including a named negative control. |
 | The peer ignored unsupported modes and rejected integral JSON decimals. | Exercise November task rejection, July capability objects and state-only retries. Normalize exact integral values before comparing offers. Keep fractional and Boolean inputs invalid. |
 | A saved title could be impossible to pass back as an argument. | Reject imported U+0000 before prompting and before offering or committing. Keep literal backslashes and other representable titles usable. |
@@ -148,7 +148,7 @@ The public library exports, constructors and signatures remain unchanged. The Tr
 | Finding | Correction and required evidence |
 | --- | --- |
 | A rejected receipt could later verify by identity alone. | [Queue](triage/app/Queue.hs) shares one approval predicate between write and full read. [Recovery](triage/receipt.py) checks matching, conflicting and identity-only observations. Pinning applies to new writes. |
-| Small histories retained large backing buffers. | [Client](src/MCP/Client.hs) detaches diagnostic paths and nested keys and values. [Heap tests](checks/HistoryHeap.hs) compare slices with copies. Exact local values have a caller-controlled size. |
+| Small histories retained large backing buffers. | [Client](src/Hekate/Client.hs) detaches diagnostic paths and nested keys and values. [Heap tests](checks/HistoryHeap.hs) compare slices with copies. Exact local values have a caller-controlled size. |
 | Three altered models passed. | [Formal checks](FORMAL.md) distinguish sampling from clearing and observed evidence from business truth. All three mutants and a weaker identity predicate must fail. |
 | Peer interoperability differed. | [Wire controls](triage/wire.py) check notification silence, decoded names, stale cursor recovery, extension objects and dated ping handling. |
 | Clean preceded the child join. | [Transport](triage/app/Transport.hs) returns the child status. [Main](triage/app/Main.hs) publishes final cleanup after the join. [Process controls](triage/probe.py) keep the earlier claimed or verified outcome when the child exits 7. |
@@ -156,7 +156,7 @@ The public library exports, constructors and signatures remain unchanged. The Tr
 
 ## V14.1 response to the five acceptance findings
 
-The v14.1 library change was in [supervise](src/MCP.hs). The other corrections belong to the consumer, its peer and the formal checks. V14 public types, exports, client transport and grant state machine are unchanged.
+The v14.1 library change was in [supervise](src/Hekate.hs). The other corrections belong to the consumer, its peer and the formal checks. V14 public types, exports, client transport and grant state machine are unchanged.
 
 | Finding | Correction and regression |
 | --- | --- |
@@ -198,7 +198,7 @@ The tests compare the parent watch with the current round identity, final journa
 
 | V13 review finding | Patch | Evidence required |
 | --- | --- | --- |
-| November invoked tools with invalid output roots | [Client](src/MCP/Client.hs) checks the selected output root before dispatch for text projections. | [44 schema cases](checks/thirteen.py) use both revisions, the Buyer on stdio and the public readText path on the HTTP fixture. The three invalid November roots stopped before invocation on both bindings. July accepted all three. Keep absent, object, nested and malformed controls. |
+| November invoked tools with invalid output roots | [Client](src/Hekate/Client.hs) checks the selected output root before dispatch for text projections. | [44 schema cases](checks/thirteen.py) use both revisions, the Buyer on stdio and the public readText path on the HTTP fixture. The three invalid November roots stopped before invocation on both bindings. July accepted all three. Keep absent, object, nested and malformed controls. |
 | NoStale could miss an omitted update | [Two postconditions](formal/Interaction.tla) check survivors on renewal and promotion before another grant can be issued. | [TLC](formal/check.sh) must reject omitAge as Renewed and omitPast as Advanced. Check the original two bounds and the review's four-slot configuration. |
 | The 126-case runner tolerated missing results and unrelated diagnostics | [The runner](checks/thirteen.py) checks exactly one result or error, the quoted amount and text, explicit tool refusal, status and correlation. [The peer](examples/Peer.hs) prints the terminal cause when journal and outcome agree. | Across both dates an unmatched reply produces Deadline with a matching cancellation on stdio, and Uncorrelated without cancellation on HTTP. Recheck each normal response without its result, with both members, with 749 cents and, on HTTP, with a wrong status. Substitute a wrong terminal marker and an unrelated diagnostic for each mismatched-ID case. |
 

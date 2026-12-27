@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 -- Internal projection for a supported properties-only schema fragment.
-module MCP.Mirrors (Plan, Eligibility(..), eligibility, ignoreMirrors, compilePlan, headers, matches, encodeHeader, decodeHeader) where
+module Hekate.Mirrors (Plan, Eligibility(..), eligibility, ignoreMirrors, compilePlan, headers, matches, encodeHeader, decodeHeader) where
 
 import Control.Monad (unless)
 import Data.Aeson (Value(..),decodeStrict')
@@ -15,8 +15,8 @@ import Data.Scientific (toBoundedInteger)
 import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Text.Encoding (encodeUtf8, decodeUtf8, decodeUtf8')
-import MCP.Wire (Headers)
-import MCP.Contract (portable,integer)
+import Hekate.Wire (Headers)
+import Hekate.Contract (portable,integer)
 
 data Mirror = Mirror [Text] Text Text
 newtype Plan = Plan [Mirror]

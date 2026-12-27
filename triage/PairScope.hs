@@ -5,9 +5,9 @@ import Control.Exception
 import Control.Monad
 import qualified Data.ByteString.Char8 as B
 import Data.IORef
-import MCP
-import MCP.Shape
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape
+import qualified Hekate.Host as H
 import qualified Queue as Q
 import qualified Supervisor as S
 

@@ -1,7 +1,7 @@
 {-# LANGUAGE GADTs, RoleAnnotations #-}
-module MCP.Definition where
+module Hekate.Definition where
 import Data.Text (Text)
-import MCP.Contract
+import Hekate.Contract
 
 type role Definition nominal nominal
 data Definition i o where

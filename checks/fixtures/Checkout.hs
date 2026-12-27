@@ -4,9 +4,9 @@ module Main where
 import Data.IORef
 import System.Environment (getArgs)
 import System.IO
-import MCP.Client
-import MCP.Contract
-import qualified MCP.Stdio as D
+import Hekate.Client
+import Hekate.Contract
+import qualified Hekate.Stdio as D
 import qualified Consumer as C
 import qualified QuoteTerms as Q
 

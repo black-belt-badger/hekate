@@ -4,9 +4,9 @@ import SellerPolicy
 import Data.IORef
 import System.Environment (getArgs)
 import System.IO
-import MCP
-import MCP.Shape
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape
+import qualified Hekate.Host as H
 
 main :: IO ()
 main = do

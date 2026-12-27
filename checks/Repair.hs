@@ -7,9 +7,9 @@ import Control.Exception (SomeException, AsyncException(ThreadKilled), fromExcep
 import Control.Monad (unless, forM_, when)
 import qualified Data.ByteString as B
 import Data.IORef
-import MCP
-import MCP.Shape (textField)
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape (textField)
+import qualified Hekate.Host as H
 
 data Mode = Normal | Short | Clock | Raised | Cancel deriving (Eq,Show,Enum,Bounded)
 

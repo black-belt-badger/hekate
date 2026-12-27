@@ -12,9 +12,9 @@ import Data.IORef
 import Data.Text (Text)
 import qualified Data.Text as T
 import GHC.Generics (Generic)
-import MCP.Contract
-import MCP.Client
-import qualified MCP.Server as S
+import Hekate.Contract
+import Hekate.Client
+import qualified Hekate.Server as S
 import qualified Consumer as C
 
 data Terms = Terms { termsRevision :: Text, unitName :: Text, unitPrice :: Portable, currencyCode :: Text }

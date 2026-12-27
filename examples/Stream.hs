@@ -10,8 +10,8 @@ import qualified Data.ByteString.Base64 as Base64
 import qualified Data.Text as T
 import Data.Text.Encoding (encodeUtf8)
 import System.IO (hPutStrLn,stderr)
-import MCP.Contract (Revision(..))
-import MCP.Wire (field,get,maxFrame,validPing,pong)
+import Hekate.Contract (Revision(..))
+import Hekate.Wire (field,get,maxFrame,validPing,pong)
 
 problem :: String -> IO a
 problem kind = hPutStrLn stderr kind >> fail kind

@@ -11,7 +11,7 @@ import Data.Text.Encoding (decodeUtf8)
 import GHC.Stats
 import System.Mem
 import qualified Stream
-import MCP.Contract (Revision(..))
+import Hekate.Contract (Revision(..))
 main :: IO ()
 main = do
   let payload = "{\"jsonrpc\":\"2.0\",\n\"id\":1,\"result\":{}}"

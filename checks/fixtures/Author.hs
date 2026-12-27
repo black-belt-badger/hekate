@@ -9,9 +9,9 @@ import Data.Text (Text)
 import qualified Data.Text as T
 import GHC.Clock (getMonotonicTimeNSec)
 import GHC.Generics (Generic)
-import MCP.Contract
-import MCP.Server
-import MCP.Wire (Binding(..))
+import Hekate.Contract
+import Hekate.Server
+import Hekate.Wire (Binding(..))
 
 data Order = Order { units :: Portable, region :: Text } deriving (Generic,NFData)
 data Price = Price { cents :: Portable, currency :: Text } deriving (Generic)

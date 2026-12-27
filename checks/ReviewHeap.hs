@@ -12,9 +12,9 @@ import Data.Word (Word64)
 import GHC.Stats
 import System.Environment (getArgs)
 import System.Mem (performMajorGC)
-import MCP
-import MCP.Shape (textField)
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape (textField)
+import qualified Hekate.Host as H
 
 data Kept = Pick !Choice | Description !Declaration | Raw !Value | Log !History | View !(Watch [T.Text])
 

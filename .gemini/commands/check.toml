@@ -1,0 +1,7 @@
+description = "Check Hekate and summarize evidence for the frozen revision"
+prompt = """
+Follow AGREEMENT.md, CONTRIBUTING.md and REVIEWER.md from the repository root.
+Run ./scripts/hekate bootstrap, ./scripts/hekate test, ./scripts/hekate package
+and ./scripts/hekate verify from there. Report the first failing command,
+any checks left unrun, evidence locations and independent findings. Do not edit.
+"""

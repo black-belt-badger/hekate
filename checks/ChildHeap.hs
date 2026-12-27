@@ -7,9 +7,9 @@ import qualified Data.ByteString as B
 import Data.IORef
 import qualified Data.Text as T
 import Main (Kept(Pick),live,inspect)
-import MCP
-import MCP.Shape (textField)
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape (textField)
+import qualified Hekate.Host as H
 import System.Environment (getArgs)
 
 {-# NOINLINE retainChild #-}

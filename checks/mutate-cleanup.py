@@ -1,7 +1,7 @@
 """Reintroduce each loss of evidence in an isolated copy of the runtime."""
 from pathlib import Path
 import shutil
-import subprocess
+import trial
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
@@ -20,7 +20,7 @@ cases = [
 ]
 
 def run(path, probe):
-    return subprocess.run(["bash", "check.sh", "--" + probe], cwd=path, text=True,
+    return trial.run(["bash", "check.sh", "--" + probe], cwd=path, text=True,
                           capture_output=True, timeout=160)
 
 for name, count in (("CleanupBoundary", 70), ("ReplyScope", 23)):
@@ -31,7 +31,7 @@ for name, count in (("CleanupBoundary", 70), ("ReplyScope", 23)):
 for name, old, new, witness in cases:
     with tempfile.TemporaryDirectory() as tmp:
         path = shutil.copytree(root, Path(tmp)/"trial", ignore=shutil.ignore_patterns("dist-newstyle"))
-        target = path / "src/MCP/Attempt.hs"
+        target = path / "src/Hekate/Attempt.hs"
         original = target.read_text()
         if original.count(old) != 1:
             raise RuntimeError(old)

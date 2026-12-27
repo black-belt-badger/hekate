@@ -8,9 +8,9 @@ import qualified Data.ByteString as B
 import qualified Data.Text as T
 import Data.Text.Encoding(encodeUtf8)
 import Data.IORef
-import MCP
-import MCP.Shape (noArguments,textField)
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape (noArguments,textField)
+import qualified Hekate.Host as H
 
 trial :: Revision -> Binding -> Bool -> Int -> IO ()
 trial rev via missing count = do

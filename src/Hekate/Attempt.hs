@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings, RoleAnnotations, RankNTypes #-}
 -- Operation owner. A single lease covers negotiation, resolution and dispatch.
-module MCP.Attempt where
+module Hekate.Attempt where
 
 import Data.Maybe (listToMaybe)
 import Control.Applicative ((<|>))
@@ -20,9 +20,9 @@ import Data.Aeson (Value(..), eitherDecodeStrict')
 import qualified Data.ByteString as B
 import Data.IORef
 import Data.Text (Text)
-import MCP.Contract (Revision(..))
-import MCP.Runtime
-import MCP.Wire
+import Hekate.Contract (Revision(..))
+import Hekate.Runtime
+import Hekate.Wire
 
 data Purpose = Handshake | Ready | Discover | List | Invoke | FollowUp | Recover
   deriving (Show,Eq,Generic)

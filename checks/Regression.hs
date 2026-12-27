@@ -12,10 +12,10 @@ import qualified Data.Aeson.KeyMap as K
 import qualified Data.ByteString.Lazy as L
 import Data.IORef
 import qualified Data.Text as T
-import MCP.Client
+import Hekate.Client
 import Scope (cleanScope)
-import MCP.Contract
-import qualified MCP.Server as S
+import Hekate.Contract
+import qualified Hekate.Server as S
 
 observe :: String -> Bool -> IO ()
 observe label ok = unless ok (fail label) >> putStrLn ("PASS " ++ label)

@@ -5,9 +5,9 @@ import Control.Monad (forM,unless,forM_,when)
 import qualified Data.ByteString as B
 import GHC.Stats
 import System.Mem (performMajorGC)
-import MCP.Client
+import Hekate.Client
 import qualified Consumer
-import MCP.Contract
+import Hekate.Contract
 import System.Environment (getArgs)
 import Data.Word (Word64)
 

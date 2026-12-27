@@ -1,11 +1,12 @@
 """Hold a real cursor in isolated copies, including the passing control."""
 from pathlib import Path
-import tempfile,shutil,subprocess
+import tempfile,shutil
+import trial
 src=Path(__file__).resolve().parents[1]
 def run(kind,old,new,expected):
     with tempfile.TemporaryDirectory() as tmp:
         path=shutil.copytree(src,Path(tmp)/"trial",ignore=shutil.ignore_patterns("dist-newstyle",".git"))
-        target=path/"src"/"MCP.hs"
+        target=path/"src"/"Hekate.hs"
         s=target.read_text().replace("( Revision(..)","( holdCursor, Revision(..)") + """
 holdCursor :: Interaction s a -> IO () -> IO ()
 holdCursor (Interaction gate) f = withMVar gate (const f)
@@ -14,7 +15,7 @@ holdCursor (Interaction gate) f = withMVar gate (const f)
             assert s.count(old)==1
             s=s.replace(old,new)
         target.write_text(s)
-        p=subprocess.run(["bash","check.sh","--boundary-only"],cwd=path,capture_output=True,text=True,timeout=100)
+        p=trial.run(["bash","check.sh","--boundary-only"],cwd=path,capture_output=True,text=True,timeout=100)
         if expected is None:
             if p.returncode or "PASS independent claim release" not in p.stdout: raise RuntimeError(p.stdout+p.stderr)
             print(p.stdout.strip())
@@ -25,12 +26,12 @@ run("control",None,None,None)
 run("exit","`finally` retire first","`finally` (holdCursor owner (pure ()) >> retire first)","exit waits for cursor")
 run("return","active <- C.releaseStep step","holdCursor owner (pure ()) >> pure ()\n          active <- C.releaseStep step","settle waits for cursor")
 def check(path):
-    return subprocess.run(["bash","check.sh","--thirteen-only"],cwd=path,capture_output=True,text=True,timeout=100)
+    return trial.run(["bash","check.sh","--thirteen-only"],cwd=path,capture_output=True,text=True,timeout=100)
 p=check(src)
 if p.returncode:raise RuntimeError(p.stdout+p.stderr)
 with tempfile.TemporaryDirectory() as tmp:
     path=shutil.copytree(src,Path(tmp)/"trial",ignore=shutil.ignore_patterns("dist-newstyle",".git"))
-    target=path/"src"/"MCP"/"Attempt.hs"
+    target=path/"src"/"Hekate"/"Attempt.hs"
     text=target.read_text()
     old="if alive then commit (Awaiting n)"
     assert text.count(old)==1

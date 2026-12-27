@@ -7,9 +7,9 @@ import Control.Monad (unless)
 import Data.IORef
 import Data.Text (Text)
 import GHC.Generics (Generic)
-import MCP.Client
-import MCP.Contract
-import qualified MCP.Server as Server
+import Hekate.Client
+import Hekate.Contract
+import qualified Hekate.Server as Server
 
 data Reservation = Reservation {sku :: Text, quantity :: Portable} deriving (Generic,NFData)
 data Stock = Stock {remaining :: Portable} deriving Generic

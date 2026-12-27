@@ -4,9 +4,9 @@ import Control.Exception
 import Control.Monad
 import Data.IORef
 import qualified Data.ByteString.Char8 as B
-import MCP
-import MCP.Shape (noArguments)
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape (noArguments)
+import qualified Hekate.Host as H
 
 data Site = BeforeSend | AcceptedInput | AfterTurn | AfterDecline | Release deriving (Show,Eq,Enum,Bounded)
 data Style = Success | Eager | Deferred deriving (Show,Eq,Enum,Bounded)

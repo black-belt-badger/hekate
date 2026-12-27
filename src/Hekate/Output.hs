@@ -1,4 +1,4 @@
-module MCP.Output (serialized) where
+module Hekate.Output (serialized) where
 
 import Control.Concurrent.MVar
 import Control.Exception (mask,try,SomeException,throwIO)

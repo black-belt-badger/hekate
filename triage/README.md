@@ -1,10 +1,10 @@
-# Triage v14.14
+# Triage with Hekate
 
 Claim and receipt commands reject all-blank arguments before opening a peer or prompting. Embedded whitespace remains literal. July offers expire 120 seconds after creation using fractional Unix seconds. Existing integer expiry timestamps keep their original interpretation. On November HTTP initialization the version header can be omitted. An explicit header must occur once and match the supported November revision.
 
 ## Local queue consumer
 
-[BBB #1](https://github.com/black-belt-badger/haskell-mcp/issues/1) · [Library under test](../API.md) · [Regression scenarios](FINDINGS.md)
+[BBB #1](https://github.com/black-belt-badger/hekate/issues/1) · [Library under test](../API.md) · [Regression scenarios](FINDINGS.md)
 
 Triage is a local work queue for assigning a reviewed ticket once. The Haskell CLI reads two pages of tools, inspects the item, asks the operator to approve a specific revision and checks the resulting receipt. An independent Python service stores the assignment in SQLite. Stop both processes and reopen the same database to find out what happened. All examples use local synthetic data.
 
@@ -16,7 +16,7 @@ For a known queue tool, missing or extra fields, blank text, and invalid revisio
 
 ## Try it
 
-Run from `experiments/replacement-v14.14/triage`. Use Linux, a UTF-8 locale, GHC 9.10.3, Cabal 3.16, Python 3.11+ with SQLite and the populated offline Cabal store used by v14. Set `CABAL_DIR` and `MCP_DEMO_STORE` if using a custom store. The client adds only the GHC `process` package to run the peer and HTTP adapter. A Java or TLA+ installation is unnecessary for this consumer.
+Run `./scripts/hekate bootstrap` at the repository root following the [Linux setup](../CONTRIBUTING.md). Run `source .hekate/env` there and change to the `triage` directory. The consumer uses only the public Hekate modules. It uses the GHC `process` package to run the peer and HTTP adapter.
 
 ```bash
 db="$(mktemp -d)/work.db"
@@ -116,4 +116,4 @@ cat "$out/results.jsonl"
 
 The [November transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management) uses a session. The CLI makes one best-effort DELETE for its last live pairing on disposal. A peer can decline it. `Clean` describes local cleanup. The single-threaded queue holds at most 16 November HTTP entries, including unfinished handshakes. Valid session use refreshes recency. Initializing at capacity retires the least recently used entry, which can include a live idle client. Its next request gets 404. Recovery never replays that request. GET returns 405. A successful DELETE returns 204 without Content-Length and subsequent use returns 404, including a pending initialized notification. The readiness 404 has no JSON-RPC body. Recovery starts a new session without replaying the interrupted read. POST and DELETE strip outer spaces and tabs from each field separately, preserving duplicates for rejection. [July](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http#earlier-streamable-http-revisions) keeps no HTTP pairings and declines both legacy methods with 405.
 
-This is an opt-in experiment with its own Cabal project. It uses no library internals, checkout example modules or demo imports. The original Triage checkout and frozen demo remain separate.
+Triage has its own Cabal project and source archive. It uses no library internals, checkout example modules or demo imports.

@@ -6,9 +6,9 @@ import Control.Concurrent
 import Control.Exception (SomeException,bracket_,fromException,AsyncException(..))
 import Control.Monad (unless,when)
 import Data.IORef
-import MCP
-import MCP.Shape (textField)
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape (textField)
+import qualified Hekate.Host as H
 import System.Environment (getArgs)
 import System.IO
 

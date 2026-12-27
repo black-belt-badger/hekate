@@ -1,22 +1,22 @@
 """Only an intended runtime witness counts. Compilation failures cannot pass."""
 from pathlib import Path
 import shutil
-import subprocess
+import trial
 import tempfile
 
 source = Path(__file__).resolve().parents[1]
 cases = [
-    ("MCP", "Stopped terminal -> Halted h terminal", "Stopped _ -> Halted h why", "masked endpoint loss"),
-    ("MCP", "0 (Just version) summary", "0 (Just version) (summary >> Nothing)", "missing initial offer"),
-    ("MCP/Client", "approved /= def -> failure", "approved /= def && False -> failure", "changed declaration issued"),
-    ("MCP/Client", "generation /= sessionNo", "(generation /= sessionNo && False)", "old pairing reached invocation"),
-    ("MCP/Client", "poisonedAtExit /= Nothing", "poisonedAtExit /= Nothing && False", "invalid preparation reached approval"),
-    ("MCP/Client", "currentEpoch /= version", "currentEpoch /= version && False", "invalid preparation reached approval"),
+    ("Hekate", "Stopped terminal -> Halted h terminal", "Stopped _ -> Halted h why", "masked endpoint loss"),
+    ("Hekate", "0 (Just version) summary", "0 (Just version) (summary >> Nothing)", "missing initial offer"),
+    ("Hekate/Client", "approved /= def -> failure", "approved /= def && False -> failure", "changed declaration issued"),
+    ("Hekate/Client", "generation /= sessionNo", "(generation /= sessionNo && False)", "old pairing reached invocation"),
+    ("Hekate/Client", "poisonedAtExit /= Nothing", "poisonedAtExit /= Nothing && False", "invalid preparation reached approval"),
+    ("Hekate/Client", "currentEpoch /= version", "currentEpoch /= version && False", "invalid preparation reached approval"),
 ]
 
 
 def run(path):
-    return subprocess.run(["bash", "check.sh", "--fourteen-only"], cwd=path, text=True,
+    return trial.run(["bash", "check.sh", "--fourteen-only"], cwd=path, text=True,
                           capture_output=True, timeout=160)
 
 

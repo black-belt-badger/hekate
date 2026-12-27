@@ -1,6 +1,6 @@
 {-# LANGUAGE DataKinds, RoleAnnotations, OverloadedStrings, TypeFamilies, TypeOperators #-}
 -- The experiment supports named products of Text and Portable only.
-module MCP.Contract
+module Hekate.Contract
   ( noArguments, textField, numberField, combine, convert, Portable, portable, integer, Record, record, schema, fields, pack, unpack, unpackAt
   , Width(..), Revision(..), Tool, tool, name, description, input, output
   ) where

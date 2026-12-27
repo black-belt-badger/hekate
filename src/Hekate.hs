@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings, GADTs, RankNTypes, RoleAnnotations #-}
 -- The whole application-facing client. No continuation leaves the owner.
-module MCP
+module Hekate
   ( Revision(..), Binding(..), Settings, standardSettings, deadlineAfter
   , Client, Connection, withClient, Cleanup(..), Ticket, completion, awaitCompletion, awaitCleanup
   , Context, newContext, rotate, usingContext
@@ -15,19 +15,19 @@ module MCP
 import Control.Concurrent.MVar
 import Control.DeepSeq (NFData,force)
 import System.Timeout (timeout)
-import MCP.Wire (guardIO)
+import Hekate.Wire (guardIO)
 import Control.Exception (finally, mask, evaluate, uninterruptibleMask_)
 import Data.Aeson (Value)
 import Data.Text (Text)
 import Data.Unique (Unique,newUnique)
-import MCP.Definition
-import MCP.Contract (Revision(..),Record)
-import qualified MCP.Contract as Contract
-import MCP.Attempt (Client(..),Owner(..),Settings(..),Context,rotate,newContext,
+import Hekate.Definition
+import Hekate.Contract (Revision(..),Record)
+import qualified Hekate.Contract as Contract
+import Hekate.Attempt (Client(..),Owner(..),Settings(..),Context,rotate,newContext,
   withClient, standardSettings, deadlineAfter, Cleanup(..),Ticket,completion,awaitCompletion,awaitCleanup,
   Connection,History(..),Phase(..),Cause(..),SchemaSide(..),Receipt(..),Purpose(..),Control(..),Release(..),Recovery(..))
-import MCP.Client (Binding(..),VendorKey,vendorKey,Evidence(..),Offer(..),Outcome(..),effectEvidence)
-import qualified MCP.Client as C
+import Hekate.Client (Binding(..),VendorKey,vendorKey,Evidence(..),Offer(..),Outcome(..),effectEvidence)
+import qualified Hekate.Client as C
 
 usingContext :: Context -> Settings -> Settings
 usingContext ctx cfg = cfg {context=ctx}

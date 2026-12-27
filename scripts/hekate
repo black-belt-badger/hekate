@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+cd "$(dirname "$0")/.."
+mode=${1:-}
+case "$mode" in
+  bootstrap|test|package|verify) ;;
+  *) echo "usage: $0 bootstrap|test|package|verify [new-external-evidence-dir]" >&2; exit 2 ;;
+esac
+export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
+unset PYTHONOPTIMIZE
+export BUILD_JOBS=${BUILD_JOBS:-2} MODEL_JOBS=${MODEL_JOBS:-2} EXEC_JOBS=${EXEC_JOBS:-2}
+export JAVA_TOOL_OPTIONS="-XX:ActiveProcessorCount=2"
+for jobs in "$BUILD_JOBS" "$MODEL_JOBS" "$EXEC_JOBS"; do
+  [[ $jobs =~ ^[1-9][0-9]*$ ]] || { echo "Need positive worker counts" >&2; exit 2; }
+done
+out=$(realpath -m "${2:-$(mktemp -d)/evidence}")
+case "$out/" in "$PWD/"*) echo "Evidence must be outside the checkout" >&2; exit 2;; esac
+mkdir -- "$out"
+# Only bounded progress messages and a disposable follower use the console.
+exec 3>&1 >>"$out/run.log" 2>&1
+tmp=$(mktemp -d)
+stage_pid=
+stage_log=
+logger=
+announce() {
+  echo "$1" >> "$out/summary.txt"
+  echo "$1"
+  timeout --foreground --signal=KILL 0.25 printf '%s\n' "$1" >&3 || true
+}
+stop_console() {
+  if [[ -n $logger ]]; then
+    # The follower owns no evidence. Stop even a blocked write before wait.
+    kill -KILL "$logger" 2>/dev/null || true
+    wait "$logger" 2>/dev/null || true
+    logger=
+  fi
+}
+cancel() {
+  # A signal can arrive between launching a stage and saving its PID.
+  if [[ $stage_pid == starting ]]; then pending=$1; else exit "$1"; fi
+}
+finish() {
+  local status=$?
+  trap '' INT TERM
+  if [[ -n $stage_pid ]]; then
+    kill -TERM "$stage_pid" 2>/dev/null || true
+    wait "$stage_pid" || true
+    cat "$stage_log"
+  fi
+  rm -rf -- "$tmp"
+  local result="exit=$status seconds=$SECONDS"
+  echo "$result" >> "$out/summary.txt"
+  echo "$result"
+  stop_console
+}
+trap finish EXIT
+trap 'cancel 130' INT
+trap 'cancel 143' TERM
+trap 'printf "FAILED at line %s (%s) %s\n" "$LINENO" "$?" "$BASH_COMMAND" >> "$out/summary.txt"' ERR
+{
+  echo "command=$0 $*"
+  echo "revision=$(git rev-parse HEAD) pr_head=${PR_HEAD:-} workflow=${WORKFLOW_URL:-}"
+  git status --short
+  echo "BUILD_JOBS=$BUILD_JOBS MODEL_JOBS=$MODEL_JOBS EXEC_JOBS=$EXEC_JOBS"
+  date -u; uname -smr; nproc; free -h; df -h "$tmp"
+} | tee -a "$out/summary.txt"
+announce "Evidence in $out"
+
+# Include new working files for pre-commit review. Exclude all ignored build trees.
+manifest() {
+  git ls-files -co --exclude-standard -z | sort -zu |
+    while IFS= read -r -d '' file; do
+      if [[ -f $file ]]; then printf '%s\0' "$file"; fi
+    done
+}
+manifest > "$tmp/files"
+xargs -0 sha256sum < "$tmp/files" > "$out/source.sha256"
+mkdir "$tmp/source"
+tar -cf - --null -T "$tmp/files" | tar -xf - -C "$tmp/source"
+(cd "$tmp/source"; sha256sum -c "$out/source.sha256" > "$out/snapshot.log")
+
+stage() {
+  local name=$1 limit=$2 status=0 pending=0
+  shift 2
+  announce "[$SECONDS s] $name $*"
+  local TIMEFORMAT="$name elapsed=%3Rs user=%3Us system=%3Ss"
+  stage_log="$out/$name.log"
+  : > "$stage_log"
+  # Bash defers signal traps during a foreground pipeline. Wait explicitly
+  # for the supervisor so a signal to the driver alone can stop the stage.
+  stage_pid=starting
+  tail -n +1 -f --sleep-interval=0.1 "$stage_log" >&3 &
+  logger=$!
+  python3 scripts/deadline.py "$limit" "$@" >>"$stage_log" 2>&1 3>&- &
+  stage_pid=$!
+  if (( pending )); then exit "$pending"; fi
+  { time wait "$stage_pid" || status=$?; } 2>> "$out/summary.txt"
+  stage_pid=
+  stop_console
+  cat "$stage_log"
+  return "$status"
+}
+stage bootstrap 5400 bash -x scripts/bootstrap.sh
+source .hekate/env
+cp dist-newstyle/cache/plan.json "$out/verification-plan.json"
+{
+  ghc --version
+  cabal --version
+  stack --version
+  python3 --version
+  java -version
+  sha256sum "$TLA2TOOLS"
+} > "$out/versions.txt" 2>&1
+# Never let Stack silently repair stale committed metadata.
+for f in hekate.cabal triage/triage.cabal stack.yaml.lock; do cmp "$f" "$tmp/source/$f"; done
+stage metadata 600 bash -x scripts/metadata.sh "$tmp/source" "$tmp/metadata" "$out"
+if [[ $mode == bootstrap ]]; then exit 0; fi
+if [[ $mode == verify || $mode == package ]]; then
+  test "$(git rev-parse import-v14.14^{commit})" = c210d1ec27f8c7d9693b2c8e888c10cb88581e69
+  mkdir "$tmp/tag"
+  git archive import-v14.14 | tar -xf - -C "$tmp/tag"
+fi
+if [[ $mode == verify ]]; then
+  diff -qr "$tmp/tag/formal" "$tmp/source/formal"
+  cd "$tmp/source"
+  stage models 7200 python3 -u scripts/models.py "$out"
+  cd - >/dev/null
+fi
+if [[ $mode == test || $mode == verify ]]; then
+  stage guidance 60 python3 scripts/guidance.py
+  stage fast 1200 stack --system-ghc --no-install-ghc -j"$BUILD_JOBS" test
+  stage controls 1800 bash -x scripts/controls.sh "$tmp/source" "$tmp/controls" "$out"
+fi
+if [[ $mode == package || $mode == verify ]]; then
+  cd "$tmp/source"
+  stage package 1800 bash -x scripts/package.sh "$tmp/tag" "$tmp/package" "$out"
+  cd - >/dev/null
+fi
+if [[ $mode == verify ]]; then
+  stage runners 10800 python3 -u scripts/runners.py "$tmp/source" "$out"
+fi
+manifest | cmp - "$tmp/files"
+sha256sum --quiet -c "$out/source.sha256"
+announce "PASS $mode"

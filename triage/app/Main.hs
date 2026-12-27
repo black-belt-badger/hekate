@@ -8,8 +8,8 @@ import qualified Data.Text.Encoding as UTF8
 import qualified Data.Aeson.Key as Key
 import Data.Text (Text)
 import qualified Data.Text as T
-import MCP
-import MCP.Shape (integer, portable)
+import Hekate
+import Hekate.Shape (integer, portable)
 import Queue
 import Supervisor
 import System.Environment (getArgs, lookupEnv)

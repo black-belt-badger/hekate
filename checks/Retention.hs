@@ -10,10 +10,10 @@ import Data.IORef
 import qualified Data.Text as T
 import GHC.Stats (getRTSStats,gc,gcdetails_live_bytes,max_live_bytes)
 import System.Mem (performMajorGC)
-import MCP.Client
+import Hekate.Client
 import Scope (cleanScope)
-import MCP.Contract
-import qualified MCP.Server as Server
+import Hekate.Contract
+import qualified Hekate.Server as Server
 
 main :: IO ()
 main = do

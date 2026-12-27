@@ -13,13 +13,13 @@ import Data.IORef
 import Data.Text (Text)
 import Data.Text.Encoding (decodeUtf8)
 import System.Environment (getArgs)
-import MCP.Client
+import Hekate.Client
 import Scope (cleanScope)
-import MCP.Contract
-import MCP.Mirrors (compilePlan)
-import qualified MCP.Runtime as R
-import qualified MCP.Server as S
-import MCP.Wire (bytes,get,header,field)
+import Hekate.Contract
+import Hekate.Mirrors (compilePlan)
+import qualified Hekate.Runtime as R
+import qualified Hekate.Server as S
+import Hekate.Wire (bytes,get,header,field)
 import qualified Transitions
 import qualified Table
 import qualified Writer

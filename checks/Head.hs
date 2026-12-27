@@ -8,9 +8,9 @@ import Control.DeepSeq (force)
 import Data.Aeson (Value(String,Number), object, (.=))
 import qualified Data.ByteString.Char8 as B
 import Data.IORef
-import MCP
-import MCP.Shape (noArguments)
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape (noArguments)
+import qualified Hekate.Host as H
 
 data Scenario = Good | EagerStatus | DeferredStatus | EagerHead | DeferredHead | BufferedEager | BufferedStatus
               | GoodReverse | EagerReverse | DeferredReverse | DeferredReverseHead

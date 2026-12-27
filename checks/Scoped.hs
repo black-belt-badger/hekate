@@ -8,9 +8,9 @@ import Data.IORef
 import qualified Data.Text as T
 import qualified Author
 import Consumer
-import MCP.Client
-import MCP.Contract
-import qualified MCP.Server as S
+import Hekate.Client
+import Hekate.Contract
+import qualified Hekate.Server as S
 import System.Mem (performMajorGC)
 import GHC.Stats
 import System.Environment (getArgs)

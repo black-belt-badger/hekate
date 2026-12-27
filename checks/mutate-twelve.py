@@ -1,9 +1,10 @@
 """Require each fault to compile and fail its own witness after a passing control."""
 from pathlib import Path
-import tempfile,shutil,subprocess
+import tempfile,shutil
+import trial
 src=Path(__file__).resolve().parents[1]
 def test(path,mode):
-    return subprocess.run(["bash","check.sh","--"+mode+"-only"],cwd=path,text=True,capture_output=True,timeout=140)
+    return trial.run(["bash","check.sh","--"+mode+"-only"],cwd=path,text=True,capture_output=True,timeout=140)
 for mode in ("worker","twelve"):
     base=test(src,mode)
     if base.returncode: raise RuntimeError(base.stdout+base.stderr)
@@ -13,7 +14,7 @@ for mode,old,new,why in [
     ("twelve","(attempt+1)","attempt","saved grant spent after restoration")]:
     with tempfile.TemporaryDirectory() as tmp:
         path=shutil.copytree(src,Path(tmp)/"trial",ignore=shutil.ignore_patterns("dist-newstyle",".git"))
-        target=path/"src"/("MCP/Attempt.hs" if mode=="twelve" else "MCP.hs")
+        target=path/"src"/("Hekate/Attempt.hs" if mode=="twelve" else "Hekate.hs")
         text=target.read_text()
         assert text.count(old)==1
         target.write_text(text.replace(old,new))
@@ -26,10 +27,10 @@ for mode,old,new,why in [
 # Isolate the older contention witness by disabling both independent guards.
 with tempfile.TemporaryDirectory() as tmp:
     path=shutil.copytree(src,Path(tmp)/"trial",ignore=shutil.ignore_patterns("dist-newstyle",".git"))
-    target=path/"src"/"MCP.hs"
+    target=path/"src"/"Hekate.hs"
     text=target.read_text()
     target.write_text(text.replace("tryTakeMVar cell","tryReadMVar cell"))
-    gate=path/"src"/"MCP"/"Attempt.hs"
+    gate=path/"src"/"Hekate"/"Attempt.hs"
     gate.write_text(gate.read_text().replace("(attempt+1)","attempt"))
     result=test(path,"once")
     if result.returncode!=1 or "user error (same Work executed after contention)" not in result.stderr or "(Contended,Updated,1)" not in result.stdout:

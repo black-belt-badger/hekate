@@ -9,12 +9,12 @@ import Data.IORef
 import Data.Text (Text)
 import qualified Author
 import Consumer
-import MCP.Client
+import Hekate.Client
 import Scope (cleanScope)
-import MCP.Contract
-import qualified MCP.Runtime as R
-import qualified MCP.Server as S
-import MCP.Wire (bytes,field,rpc)
+import Hekate.Contract
+import qualified Hekate.Runtime as R
+import qualified Hekate.Server as S
+import Hekate.Wire (bytes,field,rpc)
 
 exercise :: (Text -> Exchange -> Exchange) -> IO ()
 exercise capture = mapM_ exerciseDate [November2025,July2026]

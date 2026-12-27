@@ -1,7 +1,7 @@
 module Transitions (checks) where
 import Control.Monad (unless,replicateM)
 
-import MCP.Runtime
+import Hekate.Runtime
 
 checks :: IO ()
 checks = do

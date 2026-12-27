@@ -11,7 +11,7 @@ import qualified Data.ByteString as B
 import qualified Data.ByteString.Base64 as Base64
 import qualified Data.ByteString.Char8 as C
 import Data.ByteString.Builder (byteString)
-import qualified MCP.Stdio as D
+import qualified Hekate.Stdio as D
 import qualified Data.CaseInsensitive as CI
 import Data.IORef
 import Data.Aeson (object,(.=),decodeStrict')
@@ -24,11 +24,11 @@ import qualified Network.Wai.Handler.Warp as Warp
 import System.Environment (getArgs)
 import System.IO
 import System.Posix.IO (setFdOption, stdOutput, FdOption(NonBlockingRead))
-import MCP.Client
-import qualified MCP as Public
-import MCP.Contract
-import qualified MCP.Server as S
-import MCP.Wire (maxFrame,get,bytes)
+import Hekate.Client
+import qualified Hekate as Public
+import Hekate.Contract
+import qualified Hekate.Server as S
+import Hekate.Wire (maxFrame,get,bytes)
 
 clock :: IO Integer
 clock = fmap ((`div` 1000000) . toInteger) getMonotonicTimeNSec

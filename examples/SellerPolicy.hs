@@ -3,9 +3,9 @@ module SellerPolicy (seller, sellerWithClock) where
 import Data.Aeson (object,(.=))
 import Data.IORef
 import qualified Data.Text as T
-import MCP
-import MCP.Shape
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape
+import qualified Hekate.Host as H
 
 seller :: Binding -> String -> IORef Int -> IO H.Service
 seller = sellerWithClock (deadlineAfter 0) 60000

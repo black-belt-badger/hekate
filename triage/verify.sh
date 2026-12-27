@@ -17,19 +17,19 @@ cabal --numeric-version
 python3 --version
 "${c[@]}" sdist --output-directory="$out/pkg" --builddir="$tmp/sdist" all
 (cd "$out/pkg" && sha256sum *.tar.gz)
-tar -xzf "$out/pkg/mcp-fourteen-0.0.14.14.tar.gz" --strip-components=1 -C "$tmp/tree"
+tar -xzf "$out/pkg/hekate-0.1.0.0.tar.gz" --strip-components=1 -C "$tmp/tree"
 tar -xzf "$out/pkg/triage-0.2.0.14.tar.gz" --strip-components=1 -C "$tmp/tree/triage"
-for file in app *.hs *.py *.md *.sh *.cabal cabal.project; do
+for file in app *.hs *.py *.md *.sh *.cabal cabal.project LICENSE package.yaml; do
   diff -qr "$file" "$tmp/tree/triage/$file"
 done
-for file in ../src ../checks ../formal ../examples ../*.md ../*.cabal ../LICENSE ../*.sh ../cabal.project; do
+for file in ../src ../checks ../formal ../examples ../*.md ../*.cabal ../LICENSE ../*.sh ../cabal.project ../test ../scripts ../package.yaml ../stack.yaml ../stack.yaml.lock; do
   diff -qr --exclude=__pycache__ "$file" "$tmp/tree/${file##*/}"
 done
 cd "$tmp/tree/triage"
 "${c[@]}" build --offline --builddir="$tmp/build" exe:triage
 exe=$("${c[@]}" list-bin --builddir="$tmp/build" -v0 exe:triage)
 db="$tmp/build/packagedb/ghc-$(ghc --numeric-version)"
-ghc-pkg --package-db="$db" field mcp-fourteen exposed-modules
+ghc-pkg --package-db="$db" field hekate exposed-modules
 timeout 40 python3 negotiation.py > "$out/negotiation.jsonl"
 timeout 360 python3 exercise.py "$exe" "$out/traces" > "$out/results.jsonl"
 python3 - "$out" <<'PY'
@@ -150,7 +150,7 @@ echo "PASS v14.8 July claim and November receipt reads 7"
 store=$("${c[@]}" path --output-format=json | python3 -c 'import json,sys; print(json.load(sys.stdin)["compiler"]["store-path"]+"/package.db")')
 for opt in 0 1; do
   ghc -XGHC2021 -XOverloadedStrings -Wall -Werror -O"$opt" -v0 -threaded -rtsopts \
-    -hide-all-packages -package-db "$store" -package-db "$db" -package mcp-fourteen \
+    -hide-all-packages -package-db "$store" -package-db "$db" -package hekate \
     -package base -package text -package bytestring -package aeson -package deepseq \
     -iapp -outputdir "$tmp/pair-$opt" PairScope.hs -o "$tmp/pair"
   for n in 1 4; do

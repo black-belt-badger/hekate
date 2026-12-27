@@ -1,3 +1,6 @@
 packages: .
 index-state: 2026-12-08T00:00:00Z
 optimization: False
+
+package hekate
+  ghc-options: -Wall -Werror

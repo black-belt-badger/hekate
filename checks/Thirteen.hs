@@ -6,9 +6,9 @@ import Control.Exception (SomeException,throwIO)
 import Control.Monad (unless,forM_,replicateM,replicateM_)
 import Data.IORef
 import qualified Data.ByteString as B
-import MCP.Shape
-import MCP
-import qualified MCP.Host as H
+import Hekate.Shape
+import Hekate
+import qualified Hekate.Host as H
 import Checkout
 import SellerPolicy
 

@@ -9,8 +9,8 @@ import Data.Unique (Unique,newUnique)
 import Control.Concurrent.MVar
 import Control.Exception (evaluate,mask,onException)
 import Data.IORef
-import MCP
-import MCP.Shape
+import Hekate
+import Hekate.Shape
 
 data Basket = Basket !Text !Integer !Integer deriving (Eq,Show)
 newtype OrderId = OrderId Unique deriving Eq

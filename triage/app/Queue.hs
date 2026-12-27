@@ -10,8 +10,8 @@ import Data.List (sort)
 import Data.Text (Text)
 import qualified Data.Text as T
 import GHC.Generics (Generic)
-import MCP
-import MCP.Shape
+import Hekate
+import Hekate.Shape
 
 -- Keep these wire records independent of the Python service.
 data TicketRow = TicketRow

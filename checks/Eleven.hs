@@ -7,9 +7,9 @@ import Data.IORef
 import qualified Data.Aeson.KeyMap as K
 import Data.Aeson (Value(..),object,(.=),encode,decodeStrict')
 import qualified Data.ByteString.Lazy as L
-import MCP.Shape (noArguments)
-import MCP
-import qualified MCP.Host as H
+import Hekate.Shape (noArguments)
+import Hekate
+import qualified Hekate.Host as H
 import Checkout
 import SellerPolicy
 

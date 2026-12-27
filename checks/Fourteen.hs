@@ -8,9 +8,9 @@ import Control.Monad (forM_, unless, when)
 import qualified Data.ByteString as B
 import Data.IORef
 import Data.Text (Text)
-import MCP
-import qualified MCP.Host as H
-import MCP.Shape
+import Hekate
+import qualified Hekate.Host as H
+import Hekate.Shape
 
 check :: String -> Bool -> IO ()
 check label condition = unless condition (fail label)

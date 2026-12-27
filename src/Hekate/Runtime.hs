@@ -1,6 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 -- Internal reference decisions. Each step samples the clock in the owning scheduler.
-module MCP.Runtime where
+module Hekate.Runtime where
 import Control.DeepSeq (NFData)
 import GHC.Generics (Generic)
 data Evidence = NotIssued | PossiblyIssued | Correlated deriving (Eq,Show,Generic)

@@ -12,7 +12,7 @@ Run verify.sh. Require all 160 retained model outcomes and 12 new outcomes befor
 
 ## V14.11 acceptance criteria
 
-Run [verify.sh](verify.sh) using [the documented prerequisites](README.md#run-locally). Run the review on a separate copy of the exact source identified by the manifest. A reproduced contradiction reopens its gate.
+Run [verify.sh](verify.sh) using [the documented prerequisites](CONTRIBUTING.md#linux-setup). Run the review on a separate copy of the exact source identified by the manifest. A reproduced contradiction reopens its gate.
 
 | Gate | Required evidence |
 | --- | --- |

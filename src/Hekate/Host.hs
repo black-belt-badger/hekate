@@ -1,6 +1,6 @@
 {-# LANGUAGE GADTs #-}
--- Server construction and adapter IO. Applications can import MCP alone.
-module MCP.Host
+-- Server construction and adapter IO. Applications can import Hekate alone.
+module Hekate.Host
   ( Service, Reply(..), Decision(..), publish, publishInteractive, publishChecked, serve, exchange, onValidated
   , stdio, stdioObserved, Monitor, awaitReader, controlFailure, ControlFailure(..)
   , httpConnection, connection, fixture, Frame(..), Response(..), Incoming(..), ControlPost(..), BodyFailure(..)
@@ -10,14 +10,14 @@ import Control.DeepSeq (NFData)
 import Data.Aeson (Value)
 import Data.Text (Text)
 import System.IO (Handle)
-import MCP.Contract (Revision(..))
-import MCP.Definition
-import MCP.Client (Binding(..),Exchange,Frame(..),Response(..),Incoming(..),ControlPost(..),BodyFailure(..),
+import Hekate.Contract (Revision(..))
+import Hekate.Definition
+import Hekate.Client (Binding(..),Exchange,Frame(..),Response(..),Incoming(..),ControlPost(..),BodyFailure(..),
    Settings(..),defaults,fixture,connection,httpConnection)
-import MCP.Wire (VendorKey(..))
-import qualified MCP.Server as S
-import MCP.Stdio (stdio,stdioObserved,Monitor,awaitReader,controlFailure,ControlFailure(..))
-import qualified MCP.Stdio as D
+import Hekate.Wire (VendorKey(..))
+import qualified Hekate.Server as S
+import Hekate.Stdio (stdio,stdioObserved,Monitor,awaitReader,controlFailure,ControlFailure(..))
+import qualified Hekate.Stdio as D
 
 data Service = Service !Revision !Binding !S.Service
 

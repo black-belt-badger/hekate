@@ -5,9 +5,9 @@ import Control.Concurrent
 import Control.Monad (unless, forM_, when)
 import qualified Data.ByteString as B
 import Data.IORef
-import MCP
-import MCP.Shape (textField)
-import qualified MCP.Host as H
+import Hekate
+import Hekate.Shape (textField)
+import qualified Hekate.Host as H
 
 data Stage = Notification | Deliberation deriving (Eq,Show)
 data Loss = Shut | Quarantine deriving (Eq,Show)

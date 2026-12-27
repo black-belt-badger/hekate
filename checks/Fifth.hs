@@ -17,12 +17,12 @@ import GHC.Conc (ThreadStatus(..),threadStatus)
 import System.IO (hClose,hFlush,Handle)
 import System.Posix.IO (createPipe,fdToHandle)
 import System.Timeout (timeout)
-import MCP.Client
+import Hekate.Client
 import Scope (cleanScope)
-import MCP.Contract (Revision(..),portable)
-import qualified MCP.Contract as Contract
-import qualified MCP.Server as S
-import qualified MCP.Stdio as D
+import Hekate.Contract (Revision(..),portable)
+import qualified Hekate.Contract as Contract
+import qualified Hekate.Server as S
+import qualified Hekate.Stdio as D
 
 observe :: String -> Bool -> IO ()
 observe label ok = unless ok (fail label) >> putStrLn ("PASS " ++ label)

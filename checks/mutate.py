@@ -1,10 +1,10 @@
 """Every changed implementation must compile and disagree with the independent oracle."""
-import subprocess
+import trial
 import tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-src = (root/"src/MCP/Runtime.hs").read_text()
+src = (root/"src/Hekate/Runtime.hs").read_text()
 cases = [
     ("reply after write", "elem s [Writing,Sent] = (Answered", "s == Writing = (Answered"),
     ("close", "elem e [Expire,Cancel,Close]", "elem e [Expire,Cancel]"),
@@ -26,11 +26,11 @@ cases = [
 ]
 with tempfile.TemporaryDirectory() as temp:
     d = Path(temp)
-    (d/"MCP").mkdir()
+    (d/"Hekate").mkdir()
     (d/"Main.hs").write_text("import Table\nmain = verify\n")
     def run(s):
-        (d/"MCP/Runtime.hs").write_text(s)
-        return subprocess.run(["runghc","-XGHC2021","-i"+str(root/"checks"),"Main.hs"],
+        (d/"Hekate/Runtime.hs").write_text(s)
+        return trial.run(["ghc","-XGHC2021","-fforce-recomp","-v0","-outputdir",".","-o","table","-i"+str(root/"checks"),"Main.hs"],
                               cwd=d,capture_output=True,text=True,timeout=20)
     baseline = run(src)
     if baseline.returncode: raise RuntimeError(baseline.stderr)

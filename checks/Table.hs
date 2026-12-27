@@ -2,7 +2,7 @@ module Table (verify) where
 
 import Control.Monad (unless)
 
-import MCP.Runtime
+import Hekate.Runtime
 
 -- Independent decision table for a live deadline. Cells enumerate meaningful
 -- events, all other events preserve state. The proposed correction for the
