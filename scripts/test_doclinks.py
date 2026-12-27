@@ -21,6 +21,16 @@ class GuideNavigation(unittest.TestCase):
         self.index.write_text(self.routes)
         check_guides(self.root)
 
+    def test_fenced_bash_comment_is_not_a_heading(self):
+        page = self.index.parent / "agents.md"
+        self.index.write_text(self.routes + "\n\n[Details](agents.md#details)")
+        example = "```bash\n# Details\necho ok\n```\n"
+        page.write_text(example)
+        with self.assertRaises(AssertionError):
+            check_guides(self.root)
+        page.write_text(example + "\n**Details**\n-------\n")
+        check_guides(self.root)
+
     def test_removed_routes(self):
         self.index.write_text("# Documentation\n")
         with self.assertRaises(AssertionError):
