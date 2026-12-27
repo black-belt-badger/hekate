@@ -15,4 +15,4 @@ provides both connection adapters and publisher constructors.
 4. Follow the answer back to the caller. Inspect [cleanup](../../../RUNTIME.md#drivers-and-cleanup)
    separately from the tool result.
 
-Use the [diagram conventions](diagrams/README.md) to illustrate a boundary.
+See the [C4 and sequence diagrams](diagrams/README.md) for the process boundary and dated wire exchanges.

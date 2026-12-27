@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Container>
+title Red lookup • running programs
+Person(reader, "Application user")
+System_Boundary(lookup, "Local colour lookup") {
+  Container(caller, "caller", "Haskell process • host with embedded MCP client", "Owns the child and its pipes. Authorizes a local read and interprets the result.")
+  Container(server, "red", "Haskell child process • MCP server", "Publishes the declaration and runs the handler that returns #ff0000.")
+}
+Rel(reader, caller, "Runs and reads output", "Command line")
+Rel(caller, server, "Starts child; discovers and calls tool", "JSON-RPC over stdio")
+@enduml

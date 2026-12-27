@@ -27,6 +27,8 @@ attaches its handler, and `Host.serve` serves requests on stdin and stdout.
 The module name `Hekate.Host` refers to library code. The running application
 that manages the client connection plays the MCP host role.
 
+See the [process boundaries and message sequence](../developer/architecture/diagrams/README.md) for both dates.
+
 ## Read the exchange
 
 The quick start also runs an [independent Python client](../../examples/red.py).

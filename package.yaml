@@ -13,6 +13,8 @@ language: GHC2021
 extra-source-files:
 - "*.md"
 - "docs/**/*.md"
+- "docs/developer/architecture/diagrams/*.puml"
+- "docs/developer/architecture/diagrams/*.svg"
 - ".agents/**/*.md"
 - ".agents/commands/*.sh"
 - ".codex/agents/*.toml"

@@ -1,0 +1,7 @@
+@startuml
+!include <C4/C4_Context>
+title Red lookup • system context
+Person(reader, "Application user", "Wants the RGB value of red.")
+System(lookup, "Local colour lookup", "Discovers a colour tool and returns its text result.")
+Rel(reader, lookup, "Runs the caller and reads the result", "Command line")
+@enduml
