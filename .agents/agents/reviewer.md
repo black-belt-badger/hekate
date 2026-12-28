@@ -45,3 +45,24 @@ Inspect fast and control logs in both artifacts and the full package, model
 and runner evidence in verify. Compare with local results. Keep raw material
 private. Parallel reviews in the same round count as one round. Require two
 consecutive clean rounds on identical inputs before owner approval.
+
+## Reconstruct an ordinary change from GitHub
+
+Reuse one ordinary change per repository family. Give an independent maintainer
+the PR URL and have them recover the owning issue, the agreed caller and
+counterexample, the decision trail, the frozen base and head, and the reviewed
+tree from GitHub. From a clean checkout, repeat the documented caller and
+control. Match the results to the PR evidence and report any input or result
+that required private context.
+
+For an integrated change, verify the landed tree, parent order and reachability
+from the target. Check later changes for reversals. Match each required push
+check by workflow, event, landed SHA and attempt. Read the failed step and
+artifact of any historical failure before relying on its evidence. Record gaps
+on the owning issue or open parent until acceptance is established.
+
+Leave one dated PR handoff with the verified behavior, revisions, checks and
+artifact links, downstream coverage, gaps and next owner. Record release
+availability using evidence of the published artifact. Track live-service
+acceptance and publication as separate owner decisions. Keep private evidence
+paths out of the PR.

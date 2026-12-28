@@ -2,7 +2,8 @@
 
 [Documentation and agent workflow](docs/agents.md)
 
-Start with the [working agreement](.agents/HARNESS.md), [decisions](.agents/present.md)
+Start with the [Haskell working agreement v1](.agents/workflow-v1.md),
+[Hekate working agreement](.agents/HARNESS.md), [decisions](.agents/present.md)
 and [independent review procedure](.agents/agents/reviewer.md). Link the numbered working branch through the issue’s Development panel and target `main`.
 
 ## Linux setup
@@ -76,6 +77,49 @@ the lock. Keep `-Wall -Werror`. Update [inventories](packaging/inventory)
 for intentional distribution changes. Follow the [verification guide](docs/developer/verification.md)
 for deadlines and evidence and the [review procedure](.agents/agents/reviewer.md)
 for hosted acceptance. Only the owner decides merge or release.
+
+## Replay Triage against the independent queue
+
+After bootstrap, use the prepared shell above. From the repository root, build
+the external caller and replay against its separate Python peer. Use a fresh
+external evidence directory and keep Python assertions enabled.
+
+```bash
+evidence=$(mktemp -d)
+root=$PWD
+cd examples/triage
+cabal build --builddir="$evidence/build" exe:triage
+triage=$(cabal list-bin --offline --builddir="$evidence/build" exe:triage)
+export PYTHONPATH="$PWD"
+unset PYTHONOPTIMIZE TRIAGE_PEER TRIAGE_CASE TRIAGE_TRACE TRIAGE_WORKER_MS
+timeout 360 python3 -B "$root/test/integration/triage/exercise.py" \
+  "$triage" "$evidence/traces" > "$evidence/workflows.jsonl"
+timeout 45 python3 -B "$root/test/integration/triage/restart.py" \
+  "$triage" > "$evidence/restart.jsonl"
+cd "$root"
+```
+
+- In each protocol date and transport combination, the workflow replay
+  exercises a normal claim of version 1 of `T-1` (`Sprawdź płatność – Łódź`)
+  by Ada with operation `run-41`. It checks the committed successor at
+  version 2 and reads it back through the other date and transport.
+- In the `stale` control, Ada and Bea (`run-41` and `run-42`) review the
+  same version 1. The fixture changes the title to `Revised` and the version
+  to 2 before final approval. Both claims are refused, the queue records zero
+  assignments, and the stored row stays at version 2 without an assignee.
+- The restart replay claims `R-3` (`Verify Łódź timetable`) for Eva under
+  `claim-56` with affirmative input. The peer holds the reply after committing
+  and the harness kills the caller. A fresh stdio caller uses the other date
+  and issues `check R-3 Eva claim-56 1 "Verify Łódź timetable"`. It verifies
+  version 2 with clean shutdown, one commit and only `queue.receipt` after the
+  loss. The harness runs both date directions.
+
+The dates are `2025-11-25` and `2026-07-28`. The full `verify` command
+also replays the packaged Triage runner with the extracted peer. Record the
+source SHA, commands, results and downstream coverage in the PR evidence.
+Use the [review brief](.agents/agents/reviewer.md) to reconstruct the change
+from GitHub after landing. Record release availability and live-service
+acceptance separately.
 
 ## Upgrading an existing checkout
 

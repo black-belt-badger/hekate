@@ -2,7 +2,8 @@
 
 Start with the [agent index](docs/agents.md) for shared rules and documentation placement.
 
-Follow [the working agreement](.agents/HARNESS.md), [decisions](.agents/present.md)
+Follow the [Haskell working agreement v1](.agents/workflow-v1.md),
+[Hekate working agreement](.agents/HARNESS.md), [decisions](.agents/present.md)
 and [contributor setup](CONTRIBUTING.md). Use the native issue Development
 link before editing and verify the numbered branch. Keep Triage external.
 Run `./tools/verify-release bootstrap`, `./tools/verify-release test`,
