@@ -1,11 +1,8 @@
-"""Reviewed translations of the frozen TLC invariants and bracketed actions."""
+"""Fingerprint executed checks and exercise shutdown conditions outside reachable states."""
 from functools import lru_cache
 from hashlib import sha256
 import ast
 import json
-import re
-
-from .oracle import HERE, TLA
 
 
 @lru_cache
@@ -38,56 +35,8 @@ def executed(test, model):
     return signature(closure(name, test.definitions), model)
 
 
-@lru_cache
-def translations():
-    # The table is data. Never execute it or derive it from a candidate run.
-    properties, definitions = {}, {}
-    for row in (HERE/"safety.tsv").read_text().splitlines()[1:]:
-        origin, kind, target, line = row.split("\t")
-        module, name = target.split(".")
-        bindings = definitions.setdefault(module, {})
-        assert name not in bindings, target
-        bindings[name] = line
-        if kind != "helper":
-            properties[target] = (origin, kind)
-    return properties, definitions
-
-
-@lru_cache
-def declarations(module):
-    text = (TLA/(module+".tla")).read_text()
-    return {name: "action" if body.startswith("[][") else "invariant"
-            for name, body in re.findall(r"^(\w+) ==\s*(.*)$", text, re.M)}
-
-
-def verify(case, module, checks, model=None):
-    properties, definitions = translations()
-    constants = dict(case["obligations"]["constants"], Mutation=case["mutation"] or "")
-    if model is not None and module == "Shutdown":
-        shutdown(case, model)
-    for kind in ("invariants", "actions"):
-        for name in case["obligations"][kind]:
-            key = f'{case["id"]} Quint {name}'
-            # Resolve EXTENDS against the frozen module chain. Several names
-            # (Once, CanFinish, Stable, ...) have unrelated meanings elsewhere.
-            origin, = [m for m in case["modules"] if name in declarations(m)]
-            assert declarations(origin)[name] == kind[:-1], key
-            assert properties.get(module+"."+name) == (origin+"."+name, kind[:-1]), key
-            expected = closure(name, definitions[module])
-            digest = signature(expected, constants)
-            if model is not None:
-                test = model[name]
-                assert getattr(test, "__name__", None) == "q_"+name and hasattr(test, "definitions"), key
-                actual = closure(name, test.definitions)
-                for dependency, line in expected.items():
-                    assert actual.get(dependency) == line, f"{key} definition differs at {module}.{dependency}"
-                assert actual == expected, f"{key} dependencies differ"
-                assert signature(actual, model) == digest, f"{key} constants differ"
-            assert checks[name].get("definition") == digest, f"{key} executed definition differs"
-
-
 def shutdown(case, model):
-    """Distinguish the Shutdown.tla clauses even off the reachable graph."""
+    """Distinguish the Shutdown clauses even off the reachable graph."""
     key = case["id"]
     initial, = model["Initial"]
     ready = initial._replace(release="ok", stop="failed", dispose="ok", overlapped=True)

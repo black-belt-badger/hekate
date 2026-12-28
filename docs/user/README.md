@@ -22,4 +22,4 @@ and a later successful call on the same connection.
 Check [protocol scope](../../README.md#protocol-scope) before choosing a
 transport. The [bounded models](../developer/formal/README.md#finite-quint-semantics)
 run in the contributor verification suite. Using a library or running
-Triage requires neither Quint nor TLC. For implementation questions follow [the call path](../developer/architecture/README.md).
+Triage does not require model tools. For implementation questions follow [the call path](../developer/architecture/README.md).

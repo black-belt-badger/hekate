@@ -14,7 +14,7 @@ def check(workflow):
     assert job["strategy"] == {"fail-fast": False, "matrix": {"command": ["test", "verify"]}}
     assert not job.get("continue-on-error") and "if" not in job
     env = job["env"]
-    assert all(env[key] == "2" for key in ["BUILD_JOBS", "MODEL_JOBS", "EXEC_JOBS"])
+    assert all(env[key] == "2" for key in ["BUILD_JOBS", "EXEC_JOBS"])
     assert env["PR_HEAD"] == "${{ github.event.pull_request.head.sha || github.sha }}"
     assert env["WORKFLOW_URL"] == "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
     checkout, setup, run, conclusion, upload = job["steps"]

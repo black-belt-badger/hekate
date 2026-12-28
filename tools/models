@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -P "$(dirname "$0")/.."
+umask 077
+unset PYTHONOPTIMIZE PYTHONPATH PYTHONHOME
+if (( $# > 2 )) || [[ $# -gt 0 && $1 != run && ( $1 != install || $# != 1 ) ]]; then
+  echo "usage: $0 [install|run [external-directory]]" >&2
+  exit 2
+fi
+settings=$(python3 -B tools/verification/paths.py "${2:-}")
+eval "$settings"
+if [[ ${1:-} == install ]]; then exec bash tools/verification/install-models.sh; fi
+if [[ ! -x $QUINT ]] || ! cmp -s tools/verification/quint/package-lock.json "$HEKATE_CACHE/quint/package-lock.json"; then
+  echo "Run ./tools/models install first" >&2
+  exit 1
+fi
+if [[ -z $out ]]; then out=$(mktemp -d "$HEKATE_CACHE/models.XXXXXXXX"); fi
+echo "Results in $out/quint/results"
+exec python3 -B tools/verification/deadline.py 3600 python3 -Bu -m tools.verification.quint.collect "$out"

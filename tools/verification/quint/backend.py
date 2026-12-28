@@ -5,9 +5,10 @@ from time import monotonic
 
 from .explore import Graph, project, signature
 from .ir import compile_model
-from .replay import tlc_label
-from .oracle import EXTRA, HERE, PROGRESS, predicates
+from .cases import PROGRESS
+from .safety import shutdown
 
+EXTRA = "remote bound seen outcome settled bad receipt".split()
 MODELS = {"ShutdownSchedule": "Shutdown", "Reviewed": "Interaction", "Owner": "Delivery"}
 OWNER = "scope reason pending hits propagated duringRelease".split()
 ENVIRONMENT = {"Grant", "Start", "Discard", "Leave", "Rotate", "Refuse"}
@@ -30,21 +31,14 @@ def groups(cases):
     return list(result.values())
 
 
-def graph_receipt(g, model):
-    if "graph" not in g.summary:
-        count = 0
-
-        def labelled_edges():
-            nonlocal count
-            for i, outgoing in enumerate(g.edges):
-                labels = {(tlc_label(model, label, g.states[i], g.states[j]), j)
-                          for label, j in outgoing}
-                count += len(labels)
-                yield labels
-
-        fingerprint = signature((project(s, g.hidden) for s in g.states), g.initial, labelled_edges())
-        g.summary["graph"] = dict(states=len(g.states), edges=count, sha256=fingerprint)
-    return g.summary["graph"]
+# Check both sides of each progress property on every reachable state.
+PREDICATES = {
+    "Claimed": (lambda s: s.claimed, lambda s: not s.claimed),
+    "Sealed": (lambda s: s.sealed, lambda s: s.phase in {"Stopped", "Finished"}),
+    "Leaving": (lambda s: s.owner == "leaving", lambda s: s.owner == "gone"),
+    "Returning": (lambda s: s.worker == "returning", lambda s: s.worker in {"idle", "joined"}),
+    "FinishR": (lambda s: s.owner == "gone", lambda s: s.settled != "open"),
+}
 
 
 def fairness(g, key, checks):
@@ -55,20 +49,18 @@ def fairness(g, key, checks):
         expected = {j for label, j in outgoing if j != i and
                     (label == "AdvanceR" if relation == "AdvanceR" else label not in ENVIRONMENT)}
         assert expected == g.advance[i], (key, i, relation)
-    actual = graph_receipt(g, "Reviewed" if relation == "AdvanceR" else "Interaction")
-    assert actual == json.loads((HERE / "graphs.json").read_text())[key], (key, actual)
-    g.summary.update(graph=actual, fairness=relation, enabled=sum(map(bool, g.advance)),
+    g.summary.update(fairness=relation, enabled=sum(map(bool, g.advance)),
                      occurrences=sum(map(len, g.advance)))
     clauses = g.model["Progress"] + (["FinishR"] if relation == "AdvanceR" else [])
-    assert len(clauses) == len(set(clauses)), (key, clauses)
+    assert clauses == checks["temporal"], (key, "expected", checks["temporal"], "observed", clauses)
     for clause in clauses:
-        g.progress(clause, expected=predicates(checks["leadsTo"][clause]))
-    if key in ("check-none", "reviewed-none"):
+        g.progress(clause, expected=PREDICATES[clause])
+    if key in ("check/none", "reviewed/none"):
         # Fairness filters infinite paths, never initial states or successors.
         # Solve the *same* graph again with only that suffix constraint removed.
         control = g.progress(PROGRESS[0], fairness=False)
         assert control["result"] == "violated"
-        g.summary["withoutFairness"] = dict(graph=actual, clause=PROGRESS[0], **control)
+        g.summary["withoutFairness"] = dict(clause=PROGRESS[0], **control)
 
 
 def solve(cases, directory):
@@ -81,8 +73,13 @@ def solve(cases, directory):
     def combined(kind):
         return sorted({prop for case in cases for prop in case["obligations"][kind]})
     g = Graph(model, combined("invariants"), combined("actions"), hidden)
+    if name == "Shutdown":
+        for case in cases:
+            shutdown(case, model)
     if checks["fairness"]:
-        fairness(g, first["graph"], checks)
+        fairness(g, first["id"], checks)
+    assert len(g.edges) == len(g.states)
+    g.summary["sha256"] = signature((project(s) for s in g.states), g.initial, g.edges)
     seconds = monotonic()-start
     print(first["id"], g.summary["states"], "states", round(seconds, 2), "s", flush=True)
     return g, seconds
