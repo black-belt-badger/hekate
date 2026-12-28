@@ -5,6 +5,7 @@ from time import monotonic
 
 from .explore import Graph, project, signature
 from .ir import compile_model
+from .replay import tlc_label
 from .oracle import EXTRA, HERE, PROGRESS, predicates
 
 MODELS = {"ShutdownSchedule": "Shutdown", "Reviewed": "Interaction", "Owner": "Delivery"}
@@ -29,6 +30,23 @@ def groups(cases):
     return list(result.values())
 
 
+def graph_receipt(g, model):
+    if "graph" not in g.summary:
+        count = 0
+
+        def labelled_edges():
+            nonlocal count
+            for i, outgoing in enumerate(g.edges):
+                labels = {(tlc_label(model, label, g.states[i], g.states[j]), j)
+                          for label, j in outgoing}
+                count += len(labels)
+                yield labels
+
+        fingerprint = signature((project(s, g.hidden) for s in g.states), g.initial, labelled_edges())
+        g.summary["graph"] = dict(states=len(g.states), edges=count, sha256=fingerprint)
+    return g.summary["graph"]
+
+
 def fairness(g, key, checks):
     """Match both enabledness and occurrence of the whole nonstuttering action."""
     relation = checks["fairness"]
@@ -37,8 +55,7 @@ def fairness(g, key, checks):
         expected = {j for label, j in outgoing if j != i and
                     (label == "AdvanceR" if relation == "AdvanceR" else label not in ENVIRONMENT)}
         assert expected == g.advance[i], (key, i, relation)
-    actual = dict(states=len(g.states), edges=g.summary["edges"],
-                  sha256=signature((project(s, g.hidden) for s in g.states), g.initial, g.edges))
+    actual = graph_receipt(g, "Reviewed" if relation == "AdvanceR" else "Interaction")
     assert actual == json.loads((HERE / "graphs.json").read_text())[key], (key, actual)
     g.summary.update(graph=actual, fairness=relation, enabled=sum(map(bool, g.advance)),
                      occurrences=sum(map(len, g.advance)))

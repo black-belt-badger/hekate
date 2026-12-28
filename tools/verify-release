@@ -145,6 +145,9 @@ if [[ $mode == verify ]]; then
   tlc_status=0
   quint_status=0
   stage models 7200 python3 -u tools/verification/models.py "$out" || tlc_status=$?
+  if (( tlc_status == 0 )); then
+    stage graphs 3600 python3 -u -m tools.verification.quint.graphs "$out" "$out/tlc-graphs" --check || tlc_status=$?
+  fi
   stage quint 3600 python3 -u -m tools.verification.quint.collect "$out" || quint_status=$?
   stage comparison 600 python3 -u -m tools.verification.quint.compare "$out" "$tlc_status" "$quint_status"
   (( tlc_status == 0 && quint_status == 0 ))

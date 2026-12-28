@@ -65,10 +65,10 @@ def validate(case, tlc, quint, model=None):
         assert names == supplied.keys(), (key, engine)
     verify_safety(case, parameters(case)[0], checks, model)
     assert summary.get("fairness") == required["fairness"] == tlc["fairness"], key
-    if case["graph"]:
-        expected = json.loads((HERE / "graphs.json").read_text())[case["graph"]]
-        assert summary["graph"] == expected and summary["states"] == expected["states"], key
-        assert summary["edges"] == expected["edges"] and summary["enabled"] > 0 and summary["occurrences"] > 0, key
+    expected = json.loads((HERE / "graphs.json").read_text())[case["graph"]]
+    assert summary["graph"] == expected and summary["states"] == expected["states"], f"{key} labelled graph differs"
+    if required["fairness"]:
+        assert summary["enabled"] > 0 and summary["occurrences"] > 0, key
     violations = set()
     for name, check in checks.items():
         assert check["result"] in ("holds", "violated"), (key, name)

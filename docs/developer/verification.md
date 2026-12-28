@@ -80,9 +80,8 @@ There is no solver service, simulator, sample limit, depth cutoff, second
 JVM or translation to TLC on this path. Each typecheck has 120 seconds.
 Quint collection has one hour including compilation. Comparison and
 artifact controls have ten minutes each. Allow 4 GiB for collection.
-Each instance is discarded before
-the next traversal. The largest pilot has 237,964 states. The external
-graph regeneration below additionally needs about 3 GiB of disk.
+Each instance is discarded before the next traversal. The largest pilot has
+237,964 states. During the graphs stage allow space for one TLC DOT dump at a time.
 
 ### Oracle and evidence
 
@@ -126,7 +125,10 @@ TLC failure. No Quint result supplies an identity or obligation.
   `quint/results/` holds the independent checks and first counterexamples.
   Identical transition systems share one traversal across property sets.
   Seconds for such cases refer to that shared run. See `quint.log` for timings.
-  Every positive TLC state count must agree with the independent fixed point.
+  The graphs stage regenerates all 151 labelled graph certificates from TLC.
+  Its output in `tlc-graphs/graphs.json` must match the pinned inventory.
+  Every Quint case must match its TLC certificate, including cases where
+  the original property run stops at its first counterexample.
   The replay checks initial membership, every labelled successor and the final
   predicate. Two valid existential traces may differ.
 - `quint/controls.json` records rejected evidence. The missing-conjunct control
@@ -143,7 +145,9 @@ TLC failure. No Quint result supplies an identity or obligation.
   exercise changes to inputs, typed IR, compiler logs, controls and coverage
   counts, a discrepancy and failures of both engines on disposable copies.
   They also typecheck fresh substitutions for Order, Record, StableCallbacks
-  and Receipt's Expired helper. The 180 row identities and observed outcomes
+  and Receipt's Expired helper. A separate control blocks November expiry
+  after suppression with opaqueToken. It preserves 214 reachable states in
+  intake/none but removes three labelled transitions, which must fail comparison. The 180 row identities and observed outcomes
   survive each substitution. Comparison must still reject the named check.
 
 The driver waits for both suites, even when a family or engine fails.
@@ -158,7 +162,7 @@ on failure. A failed stage or case stops verification before executable checks.
 After bootstrap, set `EVIDENCE` to a new absolute external path and use
 the same tool, cache and temporary roots as the full run. From the root
 these commands run just the two suites and rebuild the graph certificates
-independently. The last two commands are an additional review check.
+independently, as in full verification.
 
 ```bash
 set -euo pipefail
@@ -167,10 +171,12 @@ mkdir "$out"
 export MODEL_JOBS=2 JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2
 tlc=0 quint=0
 python3 -B tools/verification/deadline.py 7200 python3 -Bu tools/verification/models.py "$out" || tlc=$?
+if (( tlc == 0 )); then
+  python3 -B tools/verification/deadline.py 3600 python3 -Bu -m tools.verification.quint.graphs "$out" "$out/tlc-graphs" --check || tlc=$?
+fi
 python3 -B tools/verification/deadline.py 3600 python3 -Bu -m tools.verification.quint.collect "$out" || quint=$?
 python3 -B tools/verification/deadline.py 600 python3 -Bu -m tools.verification.quint.compare "$out" "$tlc" "$quint"
-python3 -B -m tools.verification.quint.graphs "$out" "$out/regenerated"
-cmp tools/verification/quint/graphs.json "$out/regenerated/graphs.json"
+(( tlc == 0 && quint == 0 ))
 ```
 
 For a discrepancy rehearsal in a disposable copy change the equality

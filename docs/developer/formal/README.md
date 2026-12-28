@@ -76,10 +76,14 @@ AdvanceR leaves the receipt fixed. Check is a separate step. Terminal means
 Stopped or Finished. It need not make all further steps impossible.
 
 [Graph regeneration](../../../tools/verification/quint/graphs.py) enumerates
-the TLC initial and next relations for all 33 distinct instances, including
-the faults, without stopping on an expected error. The TLC DOT projection
-keeps every state field, initial membership and every distinct labelled
-edge. Interaction labels retain both Seal and InterruptExit even when they
+the TLC initial and next relations for 151 configurations covering all 210
+checks, including faults and each shutdown schedule. Checks with the same
+model, module hashes, specification and constants share a graph. Enumeration
+continues to queue exhaustion even for expected violations. Both engines
+compare initial membership and each distinct (source, action label, target)
+triple with TLC’s outer action name and bound arguments. Admission checks
+the values of the fixed inherited fields before projecting them away.
+Cleanup maps the empty TLC ticket to its Quint representation. Interaction labels retain both Seal and InterruptExit even when they
 reach the same state. At Reviewed's top level the labels are AdvanceR,
 Check and NextR for Other. There are no auxiliary steps. Repeated copies
 of the same labelled edge are immaterial. The [certificates](../../../tools/verification/quint/graphs.json)

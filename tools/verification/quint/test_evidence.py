@@ -32,10 +32,10 @@ class Evidence(unittest.TestCase):
         work = TemporaryDirectory()
         self.addCleanup(work.cleanup)
         self.out = Path(work.name)
-        for directory in (*TOTALS, "model-inputs", "quint"):
+        for directory in (*TOTALS, "model-inputs", "tlc-graphs", "quint"):
             shutil.copytree(source/directory, self.out/directory)
         for name in ("cases.json", "comparison.json", "versions.txt", "summary.txt", "models.tsv",
-                     "shutdown.tsv", "models.log", "quint.log", "comparison.log",
+                     "shutdown.tsv", "models.log", "graphs.log", "quint.log", "comparison.log",
                      *(family+"-model.log" for family in TOTALS)):
             shutil.copyfile(source/name, self.out/name)
 
@@ -115,6 +115,31 @@ class Evidence(unittest.TestCase):
         # of the helper still matters for all three properties that call it.
         self.substitution("Receipt", "Expired", 's.date == "nov" and s.status != 200',
                           "receipt/none Quint Owner definition differs at Receipt.Expired")
+
+    def test_missing_expire(self):
+        ir = self.out/"quint/ir"
+        src = ir/"Intake.qnt"
+        guard = 's.date == "nov" and s.generation == 1 and s.phase == "active"'
+        text = src.read_text()
+        self.assertEqual(text.count(guard), 1)
+        src.write_text(text.replace(guard, guard+' and not(s.job == "suppressed" and s.notice == "opaqueToken")'))
+        path = ir/"Intake.json"
+        subprocess.run([os.environ["QUINT"], "typecheck", "--out", path, src], check=True, timeout=120)
+        for case in self.cases:
+            if case["model"] != "Intake":
+                continue
+            raw = self.out/"quint/results"/(case["id"]+".json")
+            before = read(raw)
+            checks = case["obligations"]
+            graph = Graph(compile_model(path, parameters(case)[1]), checks["invariants"], checks["actions"])
+            after = observation(case, graph, before["seconds"], self.versions)
+            self.assertEqual(before["result"], after["result"])
+            if case["id"] == "intake/none":
+                self.assertEqual((before["exploration"]["states"], after["exploration"]["states"]), (214, 214))
+                self.assertEqual((before["exploration"]["edges"], after["exploration"]["edges"]), (335, 332))
+            write(raw, after)
+        with self.assertRaisesRegex(RuntimeError, "intake/none labelled graph differs"):
+            report(self.out, 0, 0)
 
     def test_missing_compiler_log(self):
         (self.out/"quint/ir/Interaction.log").unlink()

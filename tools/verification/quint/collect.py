@@ -8,7 +8,7 @@ import subprocess
 import sys
 import traceback
 
-from .backend import groups, parameters, solve
+from .backend import graph_receipt, groups, parameters, solve
 from .cases import inventory
 
 
@@ -22,6 +22,7 @@ def properties(case):
 
 
 def observation(case, graph, seconds, versions):
+    graph_receipt(graph, case["model"])
     checks = {name: graph.checks[name] for name in properties(case) if name in graph.checks}
     violated = [name for name, result in checks.items() if result["result"] == "violated"]
     return dict(id=case["id"], seconds=seconds, versions=versions, exit=0,

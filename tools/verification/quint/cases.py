@@ -154,6 +154,9 @@ def inventory(out=None):
     assert fingerprint(cases) == FROZEN, "effective TLC inputs differ from 1416779"
     for case in cases:
         checks = case["obligations"]
+        if case["graph"] is None:
+            settings = [f"{k}={v}" for k, v in sorted(checks["constants"].items())]
+            case["graph"] = "-".join([case["model"], case["mutation"] or "original", *settings])
         checks["leadsTo"] = {name: expr for expr, name in CLAUSES.items() if name in checks["temporal"]}
         case["bounds"] = {k: v for k, v in checks["constants"].items() if type(v) is int}
         case["bounds"]["domain"] = case["model"] + ".tla"

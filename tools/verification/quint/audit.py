@@ -45,9 +45,17 @@ def stage_evidence(out, versions):
     for path in [*HERE.glob("*.py"), HERE/"package-lock.json"]:
         assert f"{digest(path)}  tools/verification/quint/{path.name}" in tools, path
     summary = (out/"summary.txt").read_text()
-    for stage in ("models", "quint", "comparison"):
+    for stage in ("models", "graphs", "quint", "comparison"):
         assert re.search(rf"^{stage} elapsed=[\d.]+s ", summary, re.M), stage
         assert (out/(stage+".log")).stat().st_size, stage
+    graphs = read(out/"tlc-graphs/graphs.json")
+    assert graphs == read(HERE/"graphs.json")
+    logs = out/"tlc-graphs/logs"
+    assert {p.stem for p in logs.glob("*.log")} == graphs.keys()
+    for key, certificate in graphs.items():
+        text = (logs/(key+".log")).read_text()
+        assert "No error has been found" in text, key
+        assert f' {certificate["states"]} distinct states found, 0 states left on queue.' in text, key
     assert "PASS all 180 tagged outcomes" in (out/"models.log").read_text()
     assert "PASS 180 ordered dual outcomes" in (out/"comparison.log").read_text()
     for family in TOTALS:
@@ -100,7 +108,7 @@ def agreement(results, reference):
 
 def audit(out, local=None):
     required = {"changed_coverage", "changed_input", "discrepancy", "incomplete_controls",
-                "missing_compiler_log", "quint_failure", "substituted_ir", "tlc_failure",
+                "missing_compiler_log", "missing_expire", "quint_failure", "substituted_ir", "tlc_failure",
                 "substituted_order", "substituted_record", "substituted_callbacks", "substituted_helper"}
     for bundle in (out, local):
         if bundle is None:
