@@ -1,6 +1,18 @@
-packages: .
+packages: packages/hekate-shared packages/hekate-client packages/hekate-server examples/triage test
 index-state: 2026-12-08T00:00:00Z
 optimization: False
 
-package hekate
+package hekate-shared
+  ghc-options: -Wall -Werror
+
+package hekate-client
+  ghc-options: -Wall -Werror
+
+package hekate-server
+  ghc-options: -Wall -Werror
+
+package triage
+  ghc-options: -Wall -Werror
+
+package hekate-tests
   ghc-options: -Wall -Werror

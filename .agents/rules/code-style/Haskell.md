@@ -1,8 +1,10 @@
 # Haskell
 
-Keep the three public modules small. Put wire policy behind them. Treat
+Keep roles independent. Use Hekate.Shared and Hekate.Shape for contracts,
+Hekate.Client for the caller and Hekate.Server for the publisher. Inventory
+each Hekate.Shared.Protocol helper and preserve validation and nominal roles. Treat
 Triage as an external consumer. Add dependencies to the appropriate
-`package.yaml` and commit both generated metadata and snapshot lock changes.
+`package.yaml` and commit generated metadata and snapshot lock changes.
 Keep `-Wall -Werror` in development. Use explicit signatures and total error
 handling at public boundaries. Test both protocol dates. Preserve the
 difference between local permission, possible issue, peer evidence, domain

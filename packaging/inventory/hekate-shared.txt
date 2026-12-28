@@ -1,0 +1,14 @@
+LICENSE
+README.md
+hekate-shared.cabal
+package.yaml
+src/Hekate/Clock.hs
+src/Hekate/Contract.hs
+src/Hekate/Definition.hs
+src/Hekate/Framing.hs
+src/Hekate/Mirrors.hs
+src/Hekate/Output.hs
+src/Hekate/Shape.hs
+src/Hekate/Shared.hs
+src/Hekate/Shared/Protocol.hs
+src/Hekate/Wire.hs

@@ -1,0 +1,113 @@
+Hekate	authorize	Hekate.Client
+Hekate	choiceEpoch	Hekate.Client
+Hekate	execute	Hekate.Client
+Hekate	generation	Hekate.Client
+Hekate	newSupervisor	Hekate.Client
+Hekate	observe	Hekate.Client
+Hekate	proposal	Hekate.Client
+Hekate	readText	Hekate.Client
+Hekate	refuse	Hekate.Client
+Hekate	request	Hekate.Client
+Hekate	requiring	Hekate.Client
+Hekate	roundIndex	Hekate.Client
+Hekate	snapshot	Hekate.Client
+Hekate	snapshotAndWatch	Hekate.Client
+Hekate	supervise	Hekate.Client
+Hekate	usingContext	Hekate.Client
+Hekate	watch	Hekate.Client
+Hekate	withInteraction	Hekate.Client
+Hekate	withReviewed	Hekate.Client
+Hekate	awaitCleanup	Hekate.Client
+Hekate	awaitCompletion	Hekate.Client
+Hekate	completion	Hekate.Client
+Hekate	deadlineAfter	Hekate.Shared
+Hekate	newContext	Hekate.Client
+Hekate	rotate	Hekate.Client
+Hekate	standardSettings	Hekate.Client
+Hekate	withClient	Hekate.Client
+Hekate	effectEvidence	Hekate.Client
+Hekate	display	Hekate.Shared
+Hekate	structured	Hekate.Shared
+Hekate	vendorKey	Hekate.Shared
+Hekate	Choice	Hekate.Client
+Hekate	Consent{ApproveOnce DeclineHere LimitMicros StopTrying}	Hekate.Client
+Hekate	Declaration{Declaration advertised preparationHistory toolDeclaration}	Hekate.Client
+Hekate	Execution{Contended PreflightFailed Superseded Updated}	Hekate.Client
+Hekate	Interaction	Hekate.Client
+Hekate	Observation{Observation}	Hekate.Client
+Hekate	Refusal{InProgress NoLongerAvailable RefusedLocally}	Hekate.Client
+Hekate	Request	Hekate.Client
+Hekate	ReviewFailure{ReviewFailure}	Hekate.Client
+Hekate	ReviewMode{LocalTerms RemoteTerms}	Hekate.Client
+Hekate	RoundId	Hekate.Client
+Hekate	RoundResult{HandedOff PendingRound Settled Stopped}	Hekate.Client
+Hekate	Snapshot{Snapshot}	Hekate.Client
+Hekate	State{Ended Executing Offered}	Hekate.Client
+Hekate	Supervised{Completed Halted NotStarted}	Hekate.Client
+Hekate	Supervisor	Hekate.Client
+Hekate	Turn{Turn offeredChoice priorAttempt retainedWatch selectedTool}	Hekate.Client
+Hekate	Watch	Hekate.Client
+Hekate	Work	Hekate.Client
+Hekate	Cause{Abandoned AlreadyUsed Ambiguous BadContent BadDiscovery BadInteraction BadPage BodyLost Budget Busy ClockFailure ClosedScope ContextChanged CursorCycle Deadline Declined Domain IncompleteBody Interrupted InvalidEnvelope InvalidInput Late MissingTool OfferChanged OutputFailure PageLimit PeerError ReconnectRequired RefinementException ReleaseFailure SchemaConflict SchemaMismatch SessionExpired Stale TaskRequired TransportLost Uncorrelated Unfunded UnsupportedAgreement UnsupportedBlock UnsupportedMedia UnsupportedSchema}	Hekate.Client
+Hekate	Cleanup{AcquisitionFailed BothFailed Clean DisposalFailed Pending Quarantined StopFailed}	Hekate.Client
+Hekate	Client	Hekate.Client
+Hekate	Connection	Hekate.Client
+Hekate	Context	Hekate.Client
+Hekate	Control{Control acknowledgement pingId postAbort postCause postIssued postRelease postStatus}	Hekate.Client
+Hekate	History{History}	Hekate.Client
+Hekate	Phase{Awaiting Complete Fresh InFlight Resolving Retiring Terminated}	Hekate.Client
+Hekate	Purpose{Discover FollowUp Handshake Invoke List Ready Recover}	Hekate.Client
+Hekate	Receipt{Receipt bodyIssue cause controls epoch evidence exchangeRelease methodName pending purpose recovery requestId revision status}	Hekate.Client
+Hekate	Recovery{Recovered Recovering RecoveryFailed}	Hekate.Client
+Hekate	Release{ReleaseDeadline ReleaseFailed ReleaseInterrupted ReleaseTimedOut Released}	Hekate.Client
+Hekate	SchemaSide{InputSchema OutputSchema}	Hekate.Client
+Hekate	Settings	Hekate.Client
+Hekate	Ticket	Hekate.Client
+Hekate	Offer{Offer fieldDescriptions offerDescription offerName offerRevision}	Hekate.Client
+Hekate	Outcome{Accepted Failed Refused}	Hekate.Client
+Hekate	Revision{July2026 November2025}	Hekate.Shared
+Hekate	Definition	Hekate.Shared
+Hekate	Evidence{Correlated NotIssued PossiblyIssued}	Hekate.Client
+Hekate	Binding{Http Stdio}	Hekate.Shared
+Hekate	VendorKey	Hekate.Shared
+Hekate.Host	connection	Hekate.Client
+Hekate.Host	defaults	Hekate.Client
+Hekate.Host	fixture	Hekate.Client
+Hekate.Host	httpConnection	Hekate.Client
+Hekate.Host	exchange	Hekate.Server
+Hekate.Host	expireSession	Hekate.Server
+Hekate.Host	onValidated	Hekate.Server
+Hekate.Host	publish	Hekate.Server
+Hekate.Host	publishChecked	Hekate.Server
+Hekate.Host	publishInteractive	Hekate.Server
+Hekate.Host	serve	Hekate.Server
+Hekate.Host	awaitReader	Hekate.Client
+Hekate.Host	controlFailure	Hekate.Client
+Hekate.Host	stdio	Hekate.Client
+Hekate.Host	stdioObserved	Hekate.Client
+Hekate.Host	BodyFailure{ReadFailure ShortBody WrongMedia}	Hekate.Client
+Hekate.Host	ControlPost{ControlPost}	Hekate.Client
+Hekate.Host	Incoming{Incoming Interactive}	Hekate.Client
+Hekate.Host	Settings{Settings beforeIssue byteLimit closeGraceUs context maxAttempts maxPages now profile releaseGraceUs revisionKey sampleGraceUs transport}	Hekate.Client
+Hekate.Host	Decision{AskAgain Finish}	Hekate.Server
+Hekate.Host	Reply{Refuse Return}	Hekate.Server
+Hekate.Host	Service	Hekate.Server
+Hekate.Host	ControlFailure{ControlTimedOut ControlWriteFailed}	Hekate.Client
+Hekate.Host	Monitor	Hekate.Client
+Hekate.Host	Exchange	Hekate.Shared
+Hekate.Host	Frame{Frame}	Hekate.Shared
+Hekate.Host	Response{Response}	Hekate.Shared
+Hekate.Shape	combine	Hekate.Shape
+Hekate.Shape	convert	Hekate.Shape
+Hekate.Shape	integer	Hekate.Shape
+Hekate.Shape	noArguments	Hekate.Shape
+Hekate.Shape	numberField	Hekate.Shape
+Hekate.Shape	pack	Hekate.Shape
+Hekate.Shape	portable	Hekate.Shape
+Hekate.Shape	record	Hekate.Shape
+Hekate.Shape	schema	Hekate.Shape
+Hekate.Shape	textField	Hekate.Shape
+Hekate.Shape	unpackAt	Hekate.Shape
+Hekate.Shape	Portable	Hekate.Shape
+Hekate.Shape	Record	Hekate.Shape
+Hekate.Shape	Width{Closed Project}	Hekate.Shape

@@ -21,11 +21,11 @@ for prerequisites and executable checks.
 - Put development and verification notes in [docs/developer](developer/README.md).
   Put ownership and implementation explanations in [architecture](developer/architecture/README.md).
   Follow the [diagram conventions](developer/architecture/diagrams/README.md).
-- Maintain the [API reference](../API.md) and [runtime policy](../RUNTIME.md)
+- Maintain the [API reference](user/api.md) and [runtime policy](developer/runtime.md)
   alongside code changes. Link to the authoritative rule from tutorials.
   Label historical claims with their revision.
 - Add a route from the [documentation index](README.md) and update the
-  package file list when introducing a new document type or directory.
+  corresponding explicit inventory when adding a consumer document.
 
 ## Before handoff
 

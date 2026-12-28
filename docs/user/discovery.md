@@ -15,20 +15,25 @@ available, inspect an operation's declared inputs, and invoke it by name.
 
 ## Build the publisher and caller
 
-Use the [README quick start](../../README.md#try-a-read-only-tool) for the
-complete build commands and caller source. Install from a checkout or an
-unpacked Hekate package. For Stack, include the local package alongside
-your application. A Hackage release is planned.
+The [README quick start](../../README.md#try-a-read-only-tool) builds two
+executables. Both use `hekate-shared` for the tool definition and protocol
+date. Add `hekate-client` to the caller's project and `hekate-server` to the
+publisher's project.
 
-1. **Declare the server tool.** In [Red.hs](../../examples/Red.hs), `noArguments`
+Use the package directories from a checkout or unpack the corresponding
+source archives. With Stack, list the two directories for each project
+alongside the application in the `packages` section of its `stack.yaml`.
+
+1. **Declare the server tool.** In [Red.hs](../../packages/hekate-server/examples/Red.hs), `noArguments`
    gives the handler a Haskell input of `()`, represented on the wire by
    `{}`. Use `display` for text blocks. The declaration includes an input
    schema and red has no output schema. A `structured` definition also
    declares an output record.
-2. **Serve it on stdio.** Select `November2025` or `July2026` from the process
-   argument. Pass the revision, `Stdio`, definition and handler to
-   `Host.publish`. The handler returns `Host.Return ["#ff0000"]`.
-   `Host.serve service stdin stdout` runs the publisher on those pipes.
+2. **Serve it on stdio.** The example imports `Hekate.Server` as `Server`.
+   It selects `November2025` or `July2026` from the command line and calls
+   `Server.publish` with that revision, `Stdio`, the tool definition and a
+   handler that returns `Server.Return ["#ff0000"]`.
+   `Server.serve service stdin stdout` runs the publisher on those pipes.
 3. **Connect from the host.** The README caller starts the executable with
    the same date, creates two pipes and passes the child's output and input
    handles, in that order, to `stdio`. Build the typed request with
@@ -43,14 +48,15 @@ your application. A Hackage release is planned.
 This example trusts a local read. A model could suggest a tool or arguments,
 and a human could review them. The host still decides whether to authorize
 the call. Use `withReviewed` when that decision depends on seeing the remote
-declaration first. The module name `Hekate.Host` refers to library code. The
-application that manages the client connection plays the MCP host role.
+declaration first. The application that manages the connection plays
+the MCP host role. It uses `Hekate.Client` for the connection and decisions.
+The child uses `Hekate.Server` to publish a handler.
 
 See the [process boundaries and message sequence](../developer/architecture/diagrams/README.md) for both dates.
 
 ## Read the exchange
 
-The quick start also runs an [independent Python client](../../examples/red.py).
+The quick start also runs an [independent Python client](../../packages/hekate-server/examples/red.py).
 It launches the same publisher and prints the JSON messages. Each run selects
 one protocol date. First, look for the server's tools capability. On
 **2025-11-25** it arrives in the reply to `initialize`, and the client sends

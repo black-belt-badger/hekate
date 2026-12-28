@@ -1,0 +1,34 @@
+name: hekate-tests
+version: 0.1.0.0
+license: BSD-3-Clause
+language: GHC2021
+dependencies:
+- base >= 4.20 && < 5
+- text >= 2 && < 3
+- aeson >= 2 && < 3
+tests:
+  hekate-test:
+    main: Spec.hs
+    source-dirs: spec
+    dependencies:
+    - hekate-shared == 0.1.0.0
+    - hekate-client == 0.1.0.0
+    - hekate-server == 0.1.0.0
+    - hspec >= 2.11 && < 3
+    - QuickCheck >= 2.15 && < 3
+    build-tools:
+    - hspec-discover:hspec-discover >= 2.11 && < 3
+    # test/integration/source.sh also compiles the imported white-box peer against this DB.
+    when:
+      condition: flag(wire-tests)
+      dependencies:
+      - case-insensitive >= 1.2 && < 2
+      - http-types >= 0.12 && < 0.13
+      - wai >= 3.2 && < 4
+      - warp >= 3.3 && < 4
+      - unix >= 2.8 && < 3
+flags:
+  wire-tests:
+    description: Include dependencies for the independent HTTP verification runners
+    manual: true
+    default: false

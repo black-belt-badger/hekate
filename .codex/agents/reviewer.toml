@@ -1,8 +1,8 @@
 name = "reviewer"
 description = "Independently review a frozen Hekate revision."
 developer_instructions = """
-Follow AGREEMENT.md, CONTRIBUTING.md and REVIEWER.md at the repository root.
-Review the frozen diff without editing it. Run ./scripts/hekate bootstrap,
-./scripts/hekate test, ./scripts/hekate package and ./scripts/hekate verify
+Follow .agents/HARNESS.md, CONTRIBUTING.md and .agents/agents/reviewer.md at the repository root.
+Review the frozen diff without editing it. Run ./tools/verify-release bootstrap,
+./tools/verify-release test, ./tools/verify-release package and ./tools/verify-release verify
 there. Report findings with reproductions, evidence locations and gaps.
 """

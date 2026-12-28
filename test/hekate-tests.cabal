@@ -1,0 +1,46 @@
+cabal-version: 2.2
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           hekate-tests
+version:        0.1.0.0
+license:        BSD-3-Clause
+build-type:     Simple
+
+flag wire-tests
+  description: Include dependencies for the independent HTTP verification runners
+  manual: True
+  default: False
+
+test-suite hekate-test
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  other-modules:
+      InteractionSpec
+      ShapeSpec
+      Paths_hekate_tests
+  autogen-modules:
+      Paths_hekate_tests
+  hs-source-dirs:
+      spec
+  build-tool-depends:
+      hspec-discover:hspec-discover >=2.11 && <3
+  build-depends:
+      QuickCheck >=2.15 && <3
+    , aeson ==2.*
+    , base >=4.20 && <5
+    , hekate-client ==0.1.0.0
+    , hekate-server ==0.1.0.0
+    , hekate-shared ==0.1.0.0
+    , hspec >=2.11 && <3
+    , text ==2.*
+  default-language: GHC2021
+  if flag(wire-tests)
+    build-depends:
+        case-insensitive >=1.2 && <2
+      , http-types ==0.12.*
+      , unix >=2.8 && <3
+      , wai >=3.2 && <4
+      , warp >=3.3 && <4

@@ -1,0 +1,3 @@
+module Escape where
+import qualified Hekate.Client.Engine as C
+escape options link = C.withClient options link C.newRun

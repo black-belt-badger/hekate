@@ -1,0 +1,52 @@
+cabal-version: 2.2
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           hekate-shared
+version:        0.1.0.0
+synopsis:       Validated records, typed definitions and MCP transport envelopes
+description:    Validated records, typed definitions and MCP transport envelopes. Supports the November 2025 and July 2026 tool profiles.
+category:       Network
+homepage:       https://github.com/black-belt-badger/hekate#readme
+bug-reports:    https://github.com/black-belt-badger/hekate/issues
+maintainer:     https://github.com/black-belt-badger/hekate/issues
+license:        BSD-3-Clause
+license-file:   LICENSE
+build-type:     Simple
+extra-source-files:
+    README.md
+    package.yaml
+
+source-repository head
+  type: git
+  location: https://github.com/black-belt-badger/hekate
+
+library
+  exposed-modules:
+      Hekate.Shared
+      Hekate.Shared.Protocol
+      Hekate.Shape
+  other-modules:
+      Hekate.Clock
+      Hekate.Contract
+      Hekate.Definition
+      Hekate.Framing
+      Hekate.Mirrors
+      Hekate.Output
+      Hekate.Wire
+      Paths_hekate_shared
+  autogen-modules:
+      Paths_hekate_shared
+  hs-source-dirs:
+      src
+  build-depends:
+      aeson ==2.*
+    , base >=4.20 && <5
+    , base64-bytestring >=1.2 && <2
+    , bytestring >=0.11 && <0.13
+    , deepseq >=1.4 && <1.6
+    , scientific ==0.3.*
+    , text ==2.*
+  default-language: GHC2021

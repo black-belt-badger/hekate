@@ -22,7 +22,7 @@ On **2025-11-25** the queue can complete the write after one approval. On
 The first approval already permits an immediate effect. A subsequent
 decline stops the next round and preserves evidence from the first round.
 If the declaration or ticket changes, review the new facts before authorizing
-a new intent. [Review and dispatch](https://github.com/black-belt-badger/hekate/blob/03ec5de/triage/app/Main.hs)
+a new intent. [Review and dispatch](../../examples/triage/app/Main.hs)
 
 ## Bound the attempt
 
@@ -39,8 +39,8 @@ outcome and the cumulative exchange history. A receipt records what Hekate
 observed about a request and its release. Separately, the queue's durable
 receipt records the assignment. On HTTP, Triage allows one renewed review
 after a preflight lookup loses transport. It asks for consent again before
-issuing work. [Supervisor policy](https://github.com/black-belt-badger/hekate/blob/03ec5de/triage/app/Supervisor.hs)
-and [Hekate supervision](../../API.md#supervised-execution).
+issuing work. [Supervisor policy](../../examples/triage/app/Supervisor.hs)
+and [Hekate supervision](api.md#supervised-execution).
 
 ## After interruption, choose the next action from the evidence
 
@@ -53,10 +53,10 @@ and [Hekate supervision](../../API.md#supervised-execution).
 
 ## Read the receipt from a fresh process
 
-The [restart test](https://github.com/black-belt-badger/hekate/blob/03ec5de/triage/restart.py)
+The [restart test](../../test/integration/triage/restart.py)
 makes the opening scenario reproducible. It waits until the SQLite transaction
 commits, withholds the reply, and kills the caller. From the repository's
-`triage/` directory, the recovery command for its November write is the
+`examples/triage/` directory, the recovery command for its November write is the
 following. Set `db` to the **same database** the interrupted caller used.
 
 ```bash
@@ -75,6 +75,6 @@ for investigation. Even a verified row reports `agreement: unknown` because
 the row cannot attest to the historical July agreement. Never reconstruct
 the approval from the disputed reply or retry the claim to discover its result.
 
-See the [receipt validator](https://github.com/black-belt-badger/hekate/blob/03ec5de/triage/app/Queue.hs),
-[receipt cases](https://github.com/black-belt-badger/hekate/blob/03ec5de/triage/receipt.py)
-and [interruption and consent cases](https://github.com/black-belt-badger/hekate/blob/03ec5de/triage/exercise.py).
+See the [receipt validator](../../examples/triage/app/Queue.hs),
+[receipt cases](../../test/integration/triage/receipt.py)
+and [interruption and consent cases](../../test/integration/triage/exercise.py).

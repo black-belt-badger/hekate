@@ -33,19 +33,19 @@ exit. [Sequence source](red-sequence.puml) · [Open SVG](red-sequence.svg)
 
 ## Reproduce the figures
 
-From the repository root, run `./scripts/render-diagrams.sh` with Docker
+From the repository root, run `./tools/render-diagrams.sh` with Docker
 available. The first run needs registry access for the pinned Linux amd64
 image. Its digest fixes PlantUML 1.2025.10, Graphviz, fonts and the built-in
 C4 library. PlantUML resolves the C4 includes inside the image. Rendering
-runs with networking disabled. Use `./scripts/render-diagrams.sh --check`
+runs with networking disabled. Use `./tools/render-diagrams.sh --check`
 to compare a fresh rendering with all three checked-in SVGs byte for byte.
 
-Run `./scripts/hekate package` and open `quick-start.log` in the printed
+Run `./tools/verify-release package` and open `quick-start.log` in the printed
 evidence directory. In each dated trace, follow the ID from the first request
 to its response. Compare the order of the remaining IDs with the sequence
 and check the driver's clean EOF assertion. The two Haskell caller results
-record the value and child exit status separately. See the [driver](../../../../examples/red.py)
-and [renderer](../../../../scripts/render-diagrams.sh).
+record the value and child exit status separately. See the [driver](../../../../packages/hekate-server/examples/red.py)
+and [renderer](../../../../tools/render-diagrams.sh).
 
 ## Adding a view
 

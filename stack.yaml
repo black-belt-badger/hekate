@@ -1,7 +1,10 @@
 snapshot: lts-24.67
 system-ghc: true
 packages:
-- .
-- triage
+- packages/hekate-shared
+- packages/hekate-client
+- packages/hekate-server
+- examples/triage
+- test
 ghc-options:
   "$locals": -Wall -Werror -O0
