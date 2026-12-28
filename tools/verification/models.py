@@ -3,11 +3,16 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import product
 from pathlib import Path
 import os
+import shutil
 import subprocess
 import sys
 
 
 out = Path(sys.argv[1])
+# Record the effective inputs inside the original timeout. Leave the imported
+# scripts, exit codes, diagnostics and all their own trace assertions intact.
+os.environ["HEKATE_JAVA"] = shutil.which("java")
+os.environ["PATH"] = str(Path(__file__).resolve().parent / "quint/capture") + os.pathsep + os.environ["PATH"]
 families = "check reviewed admission intake delivery owner receipt response cleanup history".split()
 
 
@@ -49,7 +54,9 @@ def schedules():
 
 
 with ThreadPoolExecutor(max_workers=int(os.environ["MODEL_JOBS"])) as pool:
-    results = dict(zip(families, pool.map(run, families), strict=True))
+    # A failed family must not cancel pending captures in unrelated families.
+    jobs = {name: pool.submit(run, name) for name in families}
+results = {name: job.result() for name, job in jobs.items()}
 rows = Path("tools/verification/models.tsv").read_text().splitlines()
 assert len(rows) == len(set(rows)) == 180
 for family in families:

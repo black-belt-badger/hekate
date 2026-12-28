@@ -29,12 +29,18 @@ location or use the printed temporary directory.
 | `./tools/verify-release bootstrap` | Check prerequisites, fetch missing tools, prepare both dependency stores |
 | `./tools/verify-release test` | Validate guidance, run Stack test, exercise discovery and replay in a disposable copy |
 | `./tools/verify-release package` | Check archives, plans, installed API and isolated consumers |
-| `./tools/verify-release verify` | Require all model outcomes, then run fast checks, packaging and every imported runner |
+| `./tools/verify-release verify` | Require the authoritative TLC suite and the independent Quint comparison before fast checks, packaging and every imported runner |
 
 Use Python 3.11+ with SQLite, TOML and PyYAML and Python-Markdown. [Bootstrap](tools/verification/bootstrap.sh)
 checks or installs Stack 3.11.1 (Hpack 0.39.6), GHC 9.10.3, Cabal 3.16.1.0
 and Java 21.0.13.1. Fallback downloads use GHCup 0.2.6.2 and Temurin.
 TLC v1.8.0 is verified against the [verified upstream artifact digest](tools/verification/tools/README.md).
+For the [Quint comparison](docs/developer/verification.md#quint-parity-gate)
+bootstrap checks Node 24.22.3 and npm 11.19.1 or installs the verified
+Linux x64 distribution. It installs Quint 0.35.1 from the [npm lock](tools/verification/quint/package-lock.json)
+under the external cache with lifecycle scripts disabled. The backend uses
+Python's standard library. Allow HTTPS to nodejs.org and registry.npmjs.org.
+Keep each concurrent run's cache separate.
 The Stack [lock](stack.yaml.lock) pins LTS 24.67. The Cabal projects use the
 same public index state. The opt-in `wire-tests` flag prepares Warp and the
 other peer dependencies for direct GHC runs. It adds nothing to the shipped

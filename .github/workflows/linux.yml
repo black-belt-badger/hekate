@@ -18,7 +18,7 @@ jobs:
       BUILD_JOBS: "2"
       MODEL_JOBS: "2"
       EXEC_JOBS: "2"
-      PR_HEAD: ${{ github.event.pull_request.head.sha }}
+      PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
       WORKFLOW_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

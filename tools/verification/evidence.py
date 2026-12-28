@@ -35,7 +35,7 @@ def check(out, mode):
                 "verification-plan.json", "default-plan.json", "stack-plan.txt",
                 "stack-wire-tests.json", "stack--wire-tests.json", "bootstrap.log", "metadata.log"]
     if mode in ("test", "verify"):
-        required.extend(["guidance.log", "navigation.log", "workflow.log", "paths.log", "fast.log",
+        required.extend(["guidance.log", "progress.log", "navigation.log", "workflow.log", "paths.log", "fast.log",
                          "controls.log", "runner-controls/installed/readiness-1.jsonl",
                          "discovery.log", "discovery-restored.log", "off-by-one.diff", "seed",
                          "neighbour.log", "replay.log", "restored.log"])
@@ -53,6 +53,11 @@ def check(out, mode):
         for diff in ("api.diff", "instances.diff", "protocol-types.diff"):
             assert (out / diff).read_bytes() == b"", diff
     if mode == "verify":
+        from quint.audit import audit
+        audit(out)
+        required.extend(["cases.json", "comparison.json", "comparison.log", "artifact-controls.log",
+                         "quint.log", "quint/controls.json",
+                         "quint/versions.json", "model-inputs/models.tsv", "model-inputs/package-lock.json"])
         required.extend(["models.tsv", "shutdown.tsv", "models.log", "runners.log", "results.json",
                          "mutations.tsv", "triage/results.jsonl", "triage/negotiation.jsonl"])
         results = json.loads((out / "results.json").read_text())

@@ -83,6 +83,12 @@ xargs -0 sha256sum < "$tmp/files" > "$out/source.sha256"
 mkdir "$tmp/source"
 tar -cf - --null -T "$tmp/files" | tar -xf - -C "$tmp/source"
 (cd "$tmp/source"; sha256sum -c "$out/source.sha256" > "$out/snapshot.log")
+if [[ $mode == verify ]]; then
+  # Include replay inputs even if setup or the authoritative suite fails.
+  mkdir "$out/model-inputs"
+  cp -R "$tmp/source/docs/developer/formal/"{tla,quint} "$out/model-inputs/"
+  cp "$tmp/source/tools/verification/"{models.tsv,quint/package*.json,quint/graphs.json,quint/instances.tsv,quint/safety.tsv} "$out/model-inputs/"
+fi
 
 stage() {
   local name=$1 limit=$2 status=0 pending=0
@@ -118,6 +124,10 @@ cd - >/dev/null
   python3 --version
   java -version
   sha256sum "$TLA2TOOLS"
+  node --version
+  npm --version
+  "$QUINT" --version
+  sha256sum tools/verification/quint/{*.py,package-lock.json}
 } > "$out/versions.txt" 2>&1
 stage metadata 600 bash -x tools/verification/metadata.sh "$tmp/source" "$tmp/metadata" "$out"
 if [[ $mode == verify || $mode == package ]]; then
@@ -130,12 +140,21 @@ if [[ $mode == verify ]]; then
   sed -i 's/9b36e67cd0e1200c7c9cb7cb33ee3b23ace9df55d15e90a9a939f04a5a771ea1/cb415ca1d408c5201e7c039921969700e7829451ebc53605b3e500b866e7b04d/' "$tmp/tag/formal/"*.sh
   diff -qr "$tmp/tag/formal" "$tmp/source/docs/developer/formal/tla"
   cd "$tmp/source"
-  stage models 7200 python3 -u tools/verification/models.py "$out"
+  # Retain both suites even after a timeout. The comparison rejects either
+  # nonzero exit after recording every available observation and gap.
+  tlc_status=0
+  quint_status=0
+  stage models 7200 python3 -u tools/verification/models.py "$out" || tlc_status=$?
+  stage quint 3600 python3 -u -m tools.verification.quint.collect "$out" || quint_status=$?
+  stage comparison 600 python3 -u -m tools.verification.quint.compare "$out" "$tlc_status" "$quint_status"
+  (( tlc_status == 0 && quint_status == 0 ))
+  stage artifact-controls 600 python3 -u -m tools.verification.quint.test_evidence "$out"
   cd - >/dev/null
 fi
 if [[ $mode == test || $mode == verify ]]; then
   stage guidance 60 python3 tools/verification/guidance.py
   stage workflow 60 python3 tools/verification/workflow.py
+  stage progress 60 python3 -m tools.verification.quint.test_progress
   stage paths 60 python3 tools/verification/test_paths.py "$tmp/source" "$out"
   stage navigation 60 python3 packaging/test_doclinks.py
   stage fast 1200 stack --system-ghc --no-install-ghc -j"$BUILD_JOBS" test

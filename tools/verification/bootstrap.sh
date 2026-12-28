@@ -59,6 +59,20 @@ java -version
 java -version 2>&1 | grep -F 'version "21.0.13.1"'
 echo "cb415ca1d408c5201e7c039921969700e7829451ebc53605b3e500b866e7b04d  $TLA2TOOLS" | sha256sum -c -
 
+if [[ $(node --version 2>/dev/null || true) != v24.22.3 || $(npm --version 2>/dev/null || true) != 11.19.1 ]]; then
+  download https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz "$cache/node.tar.xz" \
+    4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb
+  mkdir -p "$bin/hekate-node"
+  tar -xJf "$cache/node.tar.xz" --strip-components=1 -C "$bin/hekate-node"
+  hash -r
+fi
+test "$(node --version)" = v24.22.3
+test "$(npm --version)" = 11.19.1
+mkdir -p "$cache/quint"
+cp tools/verification/quint/package{,-lock}.json "$cache/quint/"
+npm ci --prefix "$cache/quint" --cache "$cache/npm" --ignore-scripts --no-audit --no-fund
+test "$("$QUINT" --version)" = 0.35.1
+
 if [[ ! -f $CABAL_DIR/config ]]; then
   cabal user-config init
   sed -i 's|http://hackage.haskell.org/|https://hackage.haskell.org/|' "$CABAL_DIR/config"

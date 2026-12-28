@@ -15,7 +15,7 @@ def check(workflow):
     assert not job.get("continue-on-error") and "if" not in job
     env = job["env"]
     assert all(env[key] == "2" for key in ["BUILD_JOBS", "MODEL_JOBS", "EXEC_JOBS"])
-    assert env["PR_HEAD"] == "${{ github.event.pull_request.head.sha }}"
+    assert env["PR_HEAD"] == "${{ github.event.pull_request.head.sha || github.sha }}"
     assert env["WORKFLOW_URL"] == "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
     checkout, setup, run, conclusion, upload = job["steps"]
     assert checkout == {"uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
