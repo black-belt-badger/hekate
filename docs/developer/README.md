@@ -1,5 +1,7 @@
 # Develop Hekate
 
+[Run the models](../../CONTRIBUTING.md#run-the-models)
+
 Use [contributor setup](../../CONTRIBUTING.md) to reproduce the build.
 Follow [the call path](architecture/README.md) to find the owner of a change.
 Read the [revision policy](runtime.md#revision-policy) before changing

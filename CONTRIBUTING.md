@@ -6,6 +6,27 @@ Start with the [Haskell working agreement v1](.agents/workflow-v1.md),
 [Hekate working agreement](.agents/HARNESS.md), [decisions](.agents/present.md)
 and [independent review procedure](.agents/agents/reviewer.md). Link the numbered working branch through the issue’s Development panel and target `main`.
 
+## Run the models
+
+On x86-64 Linux, use Bash, Python 3.11+, curl, GNU coreutils, tar and xz.
+From the repository root, install the pinned tools once with HTTPS access
+to nodejs.org and registry.npmjs.org. No Haskell build or sudo is needed.
+
+```bash
+./tools/models install
+```
+
+Run the [models](docs/developer/formal/README.md) offline with
+
+```bash
+./tools/models
+```
+
+Expect `PASS 210 Quint cases, 3419 checks`. The command prints its results
+directory. Open `FAMILY/CASE.json` there for the checks and traces. For a
+failed run, see the diagnostic in the terminal and `../failure.json` when
+available. Compiler logs are under `../ir/`.
+
 ## Linux setup
 
 Use an x86-64 Linux clone with Git history and tag `import-v14.14`, a UTF-8
@@ -16,7 +37,7 @@ findutils, diffutils, sed, grep, tar and gzip from the base system.
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y build-essential ca-certificates curl git libffi-dev libgmp-dev libncurses-dev patch procps python3 python3-yaml python3-markdown xz-utils zlib1g-dev
+sudo apt-get install -y build-essential ca-certificates curl git libffi-dev libgmp-dev libncurses-dev procps python3 python3-yaml python3-markdown xz-utils zlib1g-dev
 ```
 
 From the repository root, the single clean verification command is
@@ -30,14 +51,11 @@ location or use the printed temporary directory.
 | `./tools/verify-release bootstrap` | Check prerequisites, fetch missing tools, prepare both dependency stores |
 | `./tools/verify-release test` | Validate guidance, run Stack test, exercise discovery and replay in a disposable copy |
 | `./tools/verify-release package` | Check archives, plans, installed API and isolated consumers |
-| `./tools/verify-release verify` | Require the authoritative TLC suite and the independent Quint comparison before fast checks, packaging and every imported runner |
+| `./tools/verify-release verify` | Run all Quint cases before fast checks, packaging and every imported runner |
 
 Use Python 3.11+ with SQLite, TOML and PyYAML and Python-Markdown. [Bootstrap](tools/verification/bootstrap.sh)
-checks or installs Stack 3.11.1 (Hpack 0.39.6), GHC 9.10.3, Cabal 3.16.1.0
-and Java 21.0.13.1. Fallback downloads use GHCup 0.2.6.2 and Temurin.
-TLC v1.8.0 is verified against the [verified upstream artifact digest](tools/verification/tools/README.md).
-For the [Quint comparison](docs/developer/verification.md#quint-parity-gate)
-bootstrap checks Node 24.22.3 and npm 11.19.1 or installs the verified
+checks or installs Stack 3.11.1 (Hpack 0.39.6), GHC 9.10.3, and Cabal 3.16.1.0 using GHCup 0.2.6.2 as needed.
+The model installer uses Node 24.22.3 and npm 11.19.1 or installs the verified
 Linux x64 distribution. It installs Quint 0.35.1 from the [npm lock](tools/verification/quint/package-lock.json)
 under the external cache with lifecycle scripts disabled. The backend uses
 Python's standard library. Allow HTTPS to nodejs.org and registry.npmjs.org.

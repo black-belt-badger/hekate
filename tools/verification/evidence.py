@@ -53,12 +53,10 @@ def check(out, mode):
         for diff in ("api.diff", "instances.diff", "protocol-types.diff"):
             assert (out / diff).read_bytes() == b"", diff
     if mode == "verify":
-        from quint.audit import audit
+        from quint.collect import audit
         audit(out)
-        required.extend(["cases.json", "comparison.json", "comparison.log", "artifact-controls.log",
-                         "quint.log", "quint/controls.json",
-                         "quint/versions.json", "model-inputs/models.tsv", "model-inputs/package-lock.json"])
-        required.extend(["models.tsv", "shutdown.tsv", "models.log", "runners.log", "results.json",
+        required.extend(["quint/versions.json", "model-inputs/cases.tsv", "model-inputs/package-lock.json"])
+        required.extend(["models.log", "runners.log", "results.json",
                          "mutations.tsv", "triage/results.jsonl", "triage/negotiation.jsonl"])
         results = json.loads((out / "results.json").read_text())
         assert len({row["runner"] for row in results}) == len(results) == 17

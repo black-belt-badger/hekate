@@ -10,9 +10,8 @@ esac
 export LC_ALL=C.UTF-8 PYTHONDONTWRITEBYTECODE=1
 unset PYTHONOPTIMIZE PYTHONPATH PYTHONHOME CABAL_CONFIG GHC_PACKAGE_PATH STACK_YAML MCP_DEMO_STORE TRIAGE_PEER TRIAGE_POST
 export GHC_ENVIRONMENT=-
-export BUILD_JOBS=${BUILD_JOBS:-2} MODEL_JOBS=${MODEL_JOBS:-2} EXEC_JOBS=${EXEC_JOBS:-2}
-export JAVA_TOOL_OPTIONS="-XX:ActiveProcessorCount=2"
-for jobs in "$BUILD_JOBS" "$MODEL_JOBS" "$EXEC_JOBS"; do
+export BUILD_JOBS=${BUILD_JOBS:-2} EXEC_JOBS=${EXEC_JOBS:-2}
+for jobs in "$BUILD_JOBS" "$EXEC_JOBS"; do
   [[ $jobs =~ ^[1-9][0-9]*$ ]] || { echo "Need positive worker counts" >&2; exit 2; }
 done
 (( $# <= 2 )) || exit 2
@@ -66,7 +65,7 @@ trap 'printf "FAILED at line %s (%s) %s\n" "$LINENO" "$?" "$BASH_COMMAND" >> "$o
   echo "command=$0 $*"
   echo "revision=$(git rev-parse HEAD) pr_head=${PR_HEAD:-} workflow=${WORKFLOW_URL:-}"
   git status --short -- . ':!.hekate' ':!.zeroshot'
-  echo "BUILD_JOBS=$BUILD_JOBS MODEL_JOBS=$MODEL_JOBS EXEC_JOBS=$EXEC_JOBS"
+  echo "BUILD_JOBS=$BUILD_JOBS EXEC_JOBS=$EXEC_JOBS"
   date -u; uname -smr; nproc; free -h; df -h "$tmp"
 } | tee -a "$out/summary.txt"
 announce "Evidence in $out"
@@ -84,10 +83,8 @@ mkdir "$tmp/source"
 tar -cf - --null -T "$tmp/files" | tar -xf - -C "$tmp/source"
 (cd "$tmp/source"; sha256sum -c "$out/source.sha256" > "$out/snapshot.log")
 if [[ $mode == verify ]]; then
-  # Include replay inputs even if setup or the authoritative suite fails.
   mkdir "$out/model-inputs"
-  cp -R "$tmp/source/docs/developer/formal/"{tla,quint} "$out/model-inputs/"
-  cp "$tmp/source/tools/verification/"{models.tsv,quint/package*.json,quint/graphs.json,quint/instances.tsv,quint/safety.tsv} "$out/model-inputs/"
+  cp "$tmp/source/tools/verification/quint/"{package*.json,cases.tsv} "$out/model-inputs/"
 fi
 
 stage() {
@@ -122,8 +119,6 @@ cd - >/dev/null
   cabal --version
   stack --version
   python3 --version
-  java -version
-  sha256sum "$TLA2TOOLS"
   node --version
   npm --version
   "$QUINT" --version
@@ -133,31 +128,17 @@ stage metadata 600 bash -x tools/verification/metadata.sh "$tmp/source" "$tmp/me
 if [[ $mode == verify || $mode == package ]]; then
   test "$(git rev-parse import-v14.14^{commit})" = c210d1ec27f8c7d9693b2c8e888c10cb88581e69
   mkdir "$tmp/tag"
-  git archive import-v14.14 | tar -xf - -C "$tmp/tag"
+  git archive import-v14.14 -- . ':!formal' | tar -xf - -C "$tmp/tag"
 fi
 if [[ $mode == verify ]]; then
-  # Normalize only the reviewed TLC digest in the temporary import copy.
-  sed -i 's/9b36e67cd0e1200c7c9cb7cb33ee3b23ace9df55d15e90a9a939f04a5a771ea1/cb415ca1d408c5201e7c039921969700e7829451ebc53605b3e500b866e7b04d/' "$tmp/tag/formal/"*.sh
-  diff -qr "$tmp/tag/formal" "$tmp/source/docs/developer/formal/tla"
   cd "$tmp/source"
-  # Retain both suites even after a timeout. The comparison rejects either
-  # nonzero exit after recording every available observation and gap.
-  tlc_status=0
-  quint_status=0
-  stage models 7200 python3 -u tools/verification/models.py "$out" || tlc_status=$?
-  if (( tlc_status == 0 )); then
-    stage graphs 3600 python3 -u -m tools.verification.quint.graphs "$out" "$out/tlc-graphs" --check || tlc_status=$?
-  fi
-  stage quint 3600 python3 -u -m tools.verification.quint.collect "$out" || quint_status=$?
-  stage comparison 600 python3 -u -m tools.verification.quint.compare "$out" "$tlc_status" "$quint_status"
-  (( tlc_status == 0 && quint_status == 0 ))
-  stage artifact-controls 600 python3 -u -m tools.verification.quint.test_evidence "$out"
+  stage models 3660 ./tools/models run "$out"
   cd - >/dev/null
 fi
 if [[ $mode == test || $mode == verify ]]; then
   stage guidance 60 python3 tools/verification/guidance.py
   stage workflow 60 python3 tools/verification/workflow.py
-  stage progress 60 python3 -m tools.verification.quint.test_progress
+  stage progress 60 python3 -m unittest tools.verification.quint.test_{progress,cases}
   stage paths 60 python3 tools/verification/test_paths.py "$tmp/source" "$out"
   stage navigation 60 python3 packaging/test_doclinks.py
   stage fast 1200 stack --system-ghc --no-install-ghc -j"$BUILD_JOBS" test

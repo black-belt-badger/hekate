@@ -30,17 +30,16 @@ def settings(root, env, evidence):
         cache = external("cache", xdg / "hekate", root)
     binary = external("tool directory", tools / "bin", root)
     paths = [external("tool", binary / path, root) for path in
-             ("hekate-ghc/bin", "hekate-cabal", "hekate-stack", "hekate-java/bin", "hekate-node/bin")]
-    for path in ("hekate-ghc", "hekate-java", "hekate-ghcup", "hekate-node"):
+             ("hekate-ghc/bin", "hekate-cabal", "hekate-stack", "hekate-node/bin")]
+    for path in ("hekate-ghc", "hekate-ghcup", "hekate-node"):
         external("tool", binary / path, root)
-    for path in ("cabal/config", "cabal/packages", "cabal/store", ".ghcup", "jre.tar.gz",
+    for path in ("cabal/config", "cabal/packages", "cabal/store", ".ghcup",
                  "node.tar.xz", "npm", "quint", "quint/node_modules", "quint/package.json",
                  "quint/package-lock.json"):
         external("cache", cache / path, root)
     return dict(TMPDIR=tmp, HEKATE_CACHE=cache, ZEROSHOT_TOOLS=tools,
                 STACK_ROOT=external("Stack", cache / "stack", root),
                 CABAL_DIR=external("Cabal", cache / "cabal", root),
-                TLA2TOOLS=root / "tools/verification/tools/tla2tools.jar",
                 QUINT=external("Quint", cache / "quint/node_modules/.bin/quint", root),
                 PATH=os.pathsep.join(map(str, [*paths, binary, env["PATH"]])),
                 out=external("evidence", Path.cwd() / evidence, root) if evidence else "")

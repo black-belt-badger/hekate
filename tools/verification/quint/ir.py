@@ -1,4 +1,4 @@
-"""Small executable subset of Quint's typechecked IR. No TLA+ translation.
+"""Small executable subset of Quint's typechecked IR.
 
 S is an immutable record. Sets, tuples and lists are immutable too. Generate
 one Python function per operator so the inner exploration loop needn't walk

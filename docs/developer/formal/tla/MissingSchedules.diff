@@ -1,6 +1,0 @@
---- Shutdown.tla
-+++ Shutdown.tla
-@@ -8,2 +8,3 @@
- Finish(r) == /\ release = "active" /\ release' = r
-+             /\ ~(stop = "failed" /\ r = "ok")
-              /\ UNCHANGED <<stop,dispose,ticket,overlapped>>

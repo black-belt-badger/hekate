@@ -4,7 +4,7 @@ set -euo pipefail
 cache=$HEKATE_CACHE
 bin="$ZEROSHOT_TOOLS/bin"
 mkdir -p "$cache" "$bin"
-for tool in git curl tar gzip xz make gcc g++ patch sha256sum timeout python3; do
+for tool in git curl tar gzip xz make gcc g++ sha256sum timeout python3; do
   command -v "$tool" || { echo "Missing $tool (see CONTRIBUTING.md)" >&2; exit 1; }
 done
 python3 - <<'PY'
@@ -18,15 +18,7 @@ with socket.socket() as test:
         test.accept()[0].close()
 PY
 
-download() {
-  local url=$1 file=$2 digest=$3
-  if [[ ! -f $file ]]; then
-    curl -fLsS --retry 3 --max-time 300 "$url" -o "$file.part"
-    echo "$digest  $file.part" | sha256sum -c -
-    mv "$file.part" "$file"
-  fi
-  echo "$digest  $file" | sha256sum -c -
-}
+source tools/verification/download.sh
 
 # Reuse matching system tools. Isolate downloads from the user's default GHCup.
 haskell_tool() {
@@ -48,30 +40,7 @@ haskell_tool cabal 3.16.1.0 "$bin/hekate-cabal"
 haskell_tool stack 3.11.1 "$bin/hekate-stack"
 stack --version | grep -F 'hpack-0.39.6'
 
-if ! java -version 2>&1 | grep -F 'version "21.0.13.1"'; then
-  download 'https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_linux_hotspot_21.0.13.1_2.tar.gz' \
-    "$cache/jre.tar.gz" 18f44fab9065217f3ba61d0eef8a7b5f3c3713aa7293001b0d4ac10ede3850f0
-  mkdir -p "$bin/hekate-java"
-  tar -xzf "$cache/jre.tar.gz" --strip-components=1 -C "$bin/hekate-java"
-  hash -r
-fi
-java -version
-java -version 2>&1 | grep -F 'version "21.0.13.1"'
-echo "cb415ca1d408c5201e7c039921969700e7829451ebc53605b3e500b866e7b04d  $TLA2TOOLS" | sha256sum -c -
-
-if [[ $(node --version 2>/dev/null || true) != v24.22.3 || $(npm --version 2>/dev/null || true) != 11.19.1 ]]; then
-  download https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz "$cache/node.tar.xz" \
-    4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb
-  mkdir -p "$bin/hekate-node"
-  tar -xJf "$cache/node.tar.xz" --strip-components=1 -C "$bin/hekate-node"
-  hash -r
-fi
-test "$(node --version)" = v24.22.3
-test "$(npm --version)" = 11.19.1
-mkdir -p "$cache/quint"
-cp tools/verification/quint/package{,-lock}.json "$cache/quint/"
-npm ci --prefix "$cache/quint" --cache "$cache/npm" --ignore-scripts --no-audit --no-fund
-test "$("$QUINT" --version)" = 0.35.1
+./tools/models install
 
 if [[ ! -f $CABAL_DIR/config ]]; then
   cabal user-config init

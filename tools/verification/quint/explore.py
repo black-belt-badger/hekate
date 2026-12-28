@@ -120,7 +120,7 @@ class Graph:
                 check["trace"] = self.trace(*self.failed[name])
         self.summary = dict(initial=len(self.initial), states=len(indices),
                             edges=sum(map(len, self.edges)), nonstuttering=self.action_count,
-                            quiescent=self.edges.count([]), pending=0)
+                            quiescent=self.edges.count([]), pending=len(indices)-len(self.edges))
 
     def trace(self, i, last=None):
         path = [] if last is None else [last]

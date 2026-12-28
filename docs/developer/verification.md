@@ -5,17 +5,14 @@ Use [the reviewer brief](../../.agents/agents/reviewer.md) for frozen inputs and
 The verifier snapshots tracked and new source files, checks their hashes,
 and checks the tag commit. See `summary.txt`, `run.log` and `source.sha256`
 in the printed external directory. The default worker counts are
-`BUILD_JOBS=2 MODEL_JOBS=2 EXEC_JOBS=2`. Each may be 1. Each JVM uses one TLC
-worker with up to 2 GiB heap and two visible processors. The model pool must
-finish successfully before any executable tests. Individual model deadlines
-range from 60 to 240 seconds. The family limit is 30 minutes. Each executable
-runner has one hour, with shorter per-probe limits in the scripts.
-Bootstrap has 90 minutes, the model stage 120 minutes, fast tests 20 minutes,
+`BUILD_JOBS=2 EXEC_JOBS=2`. Each may be 1. Models run before executable tests.
+Each executable runner has one hour, with shorter per-probe limits in the scripts.
+Bootstrap has 90 minutes, the model stage 60 minutes, fast tests 20 minutes,
 controls and package checks 30 minutes each and the executable pool 180 minutes.
 The outer CI job deadline is 300 minutes. Timeouts fail the run.
 
-[The Linux deadline supervisor](../../tools/verification/deadline.py) gives each stage,
-family and mutation trial a separate session and temporary directory.
+[The Linux deadline supervisor](../../tools/verification/deadline.py) gives each stage
+and mutation trial a separate session and temporary directory.
 At the deadline it signals the process group, allows two seconds for cleanup
 and escalates to KILL. It acts as a child subreaper and uses Linux procfs
 to stop and wait for any remaining descendants, including nested groups
@@ -36,187 +33,17 @@ Each run records the tested revision, worker counts and elapsed time in
 
 ## Model correspondence
 
-The [model inputs](formal/tla) match `import-v14.14` byte for byte. The ten
-runner scripts differ from their imported versions only in the SHA-256
-checksum they require for the TLC JAR.
-[The outcome index](../../tools/verification/models.tsv) records all 180 tag outcomes with
-their exact required message and relative trace under the family directory.
-The verifier requires the same outcomes in order, preserving each named
-property violation or missing witness check. See `FAMILY-model.log` for the
-commands and `FAMILY/CASE.log` for TLC output. Full traces remain available
-when the gate fails.
+[Run the models](../../CONTRIBUTING.md#run-the-models) independently or as
+the first verification gate after setup. The [case table](../../tools/verification/quint/cases.tsv)
+lists inputs, invariants, action and progress checks, expected violations
+and reachable state and edge counts. An empty violations column means
+every listed property must hold. A fault can violate several properties.
 
-| Tag script under formal | Outcomes | Candidate evidence directory | Coverage |
-| --- | ---: | --- | --- |
-| check.sh | 17 | check | Interaction bounds, retry, closure, removed success |
-| reviewed.sh | 31 | reviewed | Sample changes, approval, loss and receipt knowledge |
-| admission.sh | 27 | admission | Dated import, offers, commits and metadata |
-| intake.sh | 14 | intake | Readiness, pairing and cancellation |
-| delivery.sh | 14 | delivery | Stop delivery, commitment and join |
-| owner.sh | 15 | owner | Repeated interruption and release |
-| receipt.sh | 13 | receipt | Head preservation and ordered body evidence |
-| response.sh | 18 | response | Overlap, reply gate and join |
-| cleanup.sh | 11 | cleanup | Deferred failures, quarantine and ticket |
-| history.sh | 20 | history | Composed transitions, mutations and shutdown |
-
-[Shutdown](formal/tla/history.sh) requires each ordering of stop and release,
-both outcomes for each and both disposal outcomes, then publication of the
-exact ticket. `shutdown.tsv` compares these 16 rows with the missing-schedules
-control. Inspect `history/schedules/` and `history/schedules-control/`. Only
-stop-first, release OK, stop failed can disappear, once per disposal outcome.
-See [model limitations and manual correspondence](formal/README.md).
-
-## Quint parity gate
-
-Refs #8. TLC remains authoritative. The Linux job runs both suites before
-executable regressions. Use the root command above with a new external
-evidence directory. Bootstrap pins the Node distribution and npm, then
-installs the [locked Quint dependencies](../../tools/verification/quint/package-lock.json)
-with scripts disabled. The CLI typechecks each [Quint module](formal/quint)
-and writes typed JSON. The [finite backend](../../tools/verification/quint/ir.py)
-evaluates those definitions directly in Python. Its pin is the tested source
-manifest, including the operator implementation, traversal and comparison.
-There is no solver service, simulator, sample limit, depth cutoff, second
-JVM or translation to TLC on this path. Each typecheck has 120 seconds.
-Quint collection has one hour including compilation. Comparison and
-artifact controls have ten minutes each. Allow 4 GiB for collection.
-Each instance is discarded before the next traversal. The largest pilot has
-237,964 states. During the graphs stage allow space for one TLC DOT dump at a time.
-
-### Oracle and evidence
-
-The comparison base is `1416779d15bd5c4c035f8369939a133eb3573df0`.
-Run its unmodified `./tools/verify-release verify` into fresh external
-evidence to reproduce the original gate. The original model paths start
-at `import-v14.14:formal/`. Inspect the ten checksum-only differences with
-`git diff import-v14.14:formal 1416779:docs/developer/formal/tla`.
-The index still matches `git show dcde283:scripts/models.tsv` byte for byte.
-The base includes the corrected JAR digest. The driver applies that one
-normalization to a disposable tag copy and compares every file.
-
-[Capture](../../tools/verification/quint/capture/java) runs inside the existing
-timeouts. It records the actual command, configuration after the runner's
-edits, module digests after patching, elapsed seconds, exit and log digest
-beside each raw TLC log. [Inventory](../../tools/verification/quint/cases.py)
-matches patch outputs by content and pins the normalized ordered inputs.
-To reproduce the pin from a clean base, run its ten scripts with the capture
-directory first on PATH and HEKATE_JAVA pointing to the real Java binary.
-Copy the original outcome index alongside the family directories.
-From the comparison revision, run `python3 -B -m tools.verification.quint.cases BASE_EVIDENCE`
-and compare stdout with [instances.tsv](../../tools/verification/quint/instances.tsv).
-It stores the effective command parameters, patch and changed lines relative
-to the model's original configuration. Empty replacements remove a line.
-The decoded plan and the actual TLC captures must independently match the
-same frozen input fingerprint. This lets Quint run every case after an early
-TLC failure. No Quint result supplies an identity or obligation.
-
-- `model-inputs/` contains both sources, the original rows, frozen plan,
-  [safety translations](formal/README.md#safety-definitions), graph certificates
-  and lock before bootstrap. `cases.json` expands those rows to 210 configurations,
-  including the 32 individual schedule queries. The module hashes identify
-  the finite domains, and constants record every numeric bound and fault.
-- `comparison.json` has the original 180 rows in order. The last two have
-  16 children each. A witness requires an actual counterexample to its
-  named absence check. An injected error must violate its specified property.
-  Successful universal checks and missing witnesses require queue exhaustion.
-  TLC stops at a counterexample. Other configured properties in that invocation
-  are marked stopped. Its full original safety and temporal runs are mandatory.
-- `quint/ir/` retains the sources, typed IR and compiler diagnostics.
-  `quint/results/` holds the independent checks and first counterexamples.
-  Identical transition systems share one traversal across property sets.
-  Seconds for such cases refer to that shared run. See `quint.log` for timings.
-  The graphs stage regenerates all 151 labelled graph certificates from TLC.
-  Its output in `tlc-graphs/graphs.json` must match the pinned inventory.
-  Every Quint case must match its TLC certificate, including cases where
-  the original property run stops at its first counterexample.
-  The replay checks initial membership, every labelled successor and the final
-  predicate. Two valid existential traces may differ.
-- `quint/controls.json` records rejected evidence. The missing-conjunct control
-  reruns the default Interaction check without Returning while keeping all
-  180 row identities and outcomes. Inspect the reported configuration and
-  clause. Two substitutions keep the names but replace Returning with
-  Claimed or change just the response of FinishR. Also inspect the changed
-  ticket, reversed action, lost witness,
-  stale trace, wrong property, split fairness and unproved swap controls.
-  Separate controls remove each StableCallbacks conjunct in turn and
-  replace Order, Record and CanFinish with true under their original names.
-  Errors, unknowns, unsupported operators, absent evidence and timeouts fail.
-  The [artifact controls](../../tools/verification/quint/test_evidence.py)
-  exercise changes to inputs, typed IR, compiler logs, controls and coverage
-  counts, a discrepancy and failures of both engines on disposable copies.
-  They also typecheck fresh substitutions for Order, Record, StableCallbacks
-  and Receipt's Expired helper. A separate control blocks November expiry
-  after suppression with opaqueToken. It preserves 214 reachable states in
-  intake/none but removes three labelled transitions, which must fail comparison. The 180 row identities and observed outcomes
-  survive each substitution. Comparison must still reject the named check.
-
-The driver waits for both suites, even when a family or engine fails.
-The separate comparison stage reads both sets of raw files and records
-`passed`, `failed` or `unavailable` for every case and schedule group.
-A missing observation cannot prove unreachability. Inspect `models.log`,
-`quint.log`, `comparison.log`, `comparison.json` and `quint/failure.json`
-on failure. A failed stage or case stops verification before executable checks.
-
-### Replay and hosted acceptance
-
-After bootstrap, set `EVIDENCE` to a new absolute external path and use
-the same tool, cache and temporary roots as the full run. From the root
-these commands run just the two suites and rebuild the graph certificates
-independently, as in full verification.
-
-```bash
-set -euo pipefail
-eval "$(python3 -B tools/verification/paths.py "$EVIDENCE")"
-mkdir "$out"
-export MODEL_JOBS=2 JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2
-tlc=0 quint=0
-python3 -B tools/verification/deadline.py 7200 python3 -Bu tools/verification/models.py "$out" || tlc=$?
-if (( tlc == 0 )); then
-  python3 -B tools/verification/deadline.py 3600 python3 -Bu -m tools.verification.quint.graphs "$out" "$out/tlc-graphs" --check || tlc=$?
-fi
-python3 -B tools/verification/deadline.py 3600 python3 -Bu -m tools.verification.quint.collect "$out" || quint=$?
-python3 -B tools/verification/deadline.py 600 python3 -Bu -m tools.verification.quint.compare "$out" "$tlc" "$quint"
-(( tlc == 0 && quint == 0 ))
-```
-
-For a discrepancy rehearsal in a disposable copy change the equality
-between `s.claimed` and worker membership in Interaction's Coherent to
-inequality. Run verify. Require a nonzero exit, a completed TLC stage,
-the failing Quint result under check/none, all 210 raw results, an ordered
-180-row comparison and no fast or runner log.
-
-Linux uploads the entire evidence directory even after errors. Freeze the
-workflow URL, head, tested SHA, artifact IDs and digests. Download both
-artifacts and follow the [review brief](../../.agents/agents/reviewer.md).
-In a clean checkout of the exact tested commit with a fresh local verify,
-use the same cache and tool roots. Run the following with the two unpacked
-verification directories and full SHAs.
-
-```bash
-eval "$(python3 -B tools/verification/paths.py '')"
-python3 -B -m tools.verification.quint.audit DOWNLOAD LOCAL HEAD_SHA TESTED_SHA
-```
-
-The audit checks the retained replay inputs byte for byte, regenerates typed
-IR with pinned Quint from the tested tree and checks both IR inventories
-including compiler logs. It replays traces against the fresh IR, reruns the
-complete control set, checks the receipts and compares every obligation's
-outcome and coverage with the local run. Valid witness paths may differ.
-Review the diff from the PR head to the tested tree separately. Hosted
-acceptance stays pending until those artifacts are available and verified.
-
-### Owner handoff
-
-Keep #8 open and #13 blocked. Preserve the frozen oracle and dual evidence.
-Two consecutive clean independent review rounds must cover the identical
-equivalence revision and manifest. Retain both reports. Only Marek may
-authorize a separate cutover revision outside this run. On that revision
-make the independent backend the default, retire only TLC-specific setup,
-CI and packaging inputs, update active guidance and repeat all four modes,
-hosted verification, artifact download and two fresh independent rounds.
-Changes restart the count. Obtain approval to merge and confirm the cutover
-reached main before closing #8. To roll back the dual gate, revert the
-implementation PR as a unit and run the original command on the pinned base.
+Inspect `models.log`, `quint/ir/` and `quint/results/` in the evidence directory.
+The [finite backend](../../tools/verification/quint/explore.py) explores each
+distinct configuration to completion and replays safety counterexamples.
+Each typecheck has two minutes and the suite has one hour. See the
+[model assumptions](formal/README.md) for scope and fairness.
 
 ## Executable correspondence
 
@@ -311,7 +138,7 @@ Look for both red profiles in `quick-start.log`, purchase frames in
 `purchase.log`, the pinned claim and receipt in `try.log` and the
 independent Unicode reads in `stdio-DATE.jsonl`.
 
-Use the [TLC entry point](formal/README.md#reproduce) for model work.
+Use the [model command](../../CONTRIBUTING.md#run-the-models) for model work.
 The full gate is `./tools/verify-release verify`. A populated results file
 alone is insufficient. Verify the exact Git file set, source hashes,
 revision, successful exit, final PASS marker, runner exits and all hash

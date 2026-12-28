@@ -10,10 +10,9 @@ approved breaking change without a compatibility package.
 Use Stack LTS 24.67 and GHC 9.10.3, bundled Hpack, Hspec discovery and
 public QuickCheck properties in the repository-only test package. Use
 Cabal for installation tests and the independent wire peer. Preserve both
-dates, cleanup and refusal classification. Keep TLC authoritative until
-[issue 8](https://github.com/black-belt-badger/hekate/issues/8) is complete.
-The [demo](https://github.com/black-belt-badger/hekate/issues/13) follows
-that work. Keep plans outside the checkout.
+dates, cleanup and refusal classification. Use Quint for bounded model checks.
+Keep demo work parked until the [repository reviews](https://github.com/black-belt-badger/hekate/issues/20)
+are complete. Keep plans outside the checkout.
 
 Follow the [documentation map](../docs/README.md) and
 [verification map](../docs/developer/verification.md). The root and packaged
