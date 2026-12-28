@@ -2,6 +2,125 @@
 
 The ten bounded models produce 180 expected outcomes. In history.sh each new property runs on the original relation and against a separate changed transition. SuccessfulImport checks the recorded success. DatedImportEnabled checks availability through NextA. StableCallbacks freezes completed results, checks publication against the prior state and preserves the published ticket. CanFinish checks enabledness. Eventual completion requires cooperative callbacks and a scheduling fairness assumption.
 
+## Finite Quint semantics
+
+See the [dual run and replay](../verification.md#quint-parity-gate).
+The [Quint models](quint) give the entire finite initial set and a pure
+function from each record to a set of (label, successor) pairs. The
+[backend](../../../tools/verification/quint/explore.py) starts at every
+initial record, including each initial catalogue value in Reviewed. It
+explores to a fixed point using structural equality and evaluates each
+invariant on every state, passing the full successor set for enabledness.
+An action predicate takes the pre-state and post-state of every changing
+edge. As in the bracketed TLA+ actions, a stutter always satisfies it.
+Every state admits implicit stuttering, including terminal states with
+no enabled action. Deadlock diagnostics are disabled throughout. Explicit
+availability assertions still require the specified real successors.
+
+### Projection and bounds
+
+| Module | Correspondence |
+| --- | --- |
+| [Interaction](quint/Interaction.qnt) | Interaction and Reviewed share a record. In Interaction the last seven fields stay fixed and are omitted. Slots are zero-based in Quint. The changed list index determines the one-based grant, start or discard parameter. |
+| [Admission](quint/Admission.qnt) | Keep both 16-element key domains and both dates. Project out the fixed scheduling fields of InitR with remote A and one empty slot. ReadBack specializes Check to lostAfter, the only possible uncertain outcome here. |
+| [Delivery](quint/Delivery.qnt) | Delivery fixes the six caller fields. Owner enables the two teardown causes and composes interrupt and finish with Worker. Both notice and caller interruption counts are bounded by two. |
+| [Intake](quint/Intake.qnt) | Two dates, at most one replacement and one notice chosen from all six kinds. |
+| [Receipt](quint/Receipt.qnt) | Two dates, two head statuses and eight read modes, with at most one repair. |
+| [Response](quint/Response.qnt) | Two dates and up to two admissions. Each journal item projects the id, answer and retirement bit in order. |
+| [Cleanup](quint/Cleanup.qnt) | Four routes and four modes per callback. The pair (false, "-") denotes no ticket, outside the completed outcome domain. |
+| [Shutdown](quint/Shutdown.qnt) | ShutdownSchedule selects the order and three outcomes. Order, Record and CanFinish hold on the original relation. NoOverlapDone is a separate all-failed overlapping witness. StableCallbacks checks the prior results at publication, including the OverlapTicket swap. |
+
+The non-numeric domains, guards and all changes are visible in those modules.
+Each configuration's constants, selected properties and exact source hashes
+are recorded in the [case map](../../../tools/verification/quint/cases.py)
+output. The fixed point supplies the reachable bound for each instance.
+No run uses a guessed path length to establish absence.
+
+### Safety definitions
+
+The [translation table](../../../tools/verification/quint/safety.tsv) pairs
+each invariant and bracketed action in the frozen configurations with its
+compiled Quint definition. Read the first column as the defining TLA+
+module and operator, including inheritance. For example, Reviewed defines
+LookupBeforeVerification, while both Interaction and Admission implement
+it in Quint. The last column is the Python emitted for the typed operator.
+The table also lists the helper definitions and constant types it uses.
+It is a review input. The backend never executes the table.
+
+The [comparison](../../../tools/verification/quint/safety.py) checks the
+function body, argument order and referenced helpers recursively, including
+references inside quantifiers. Each safety observation records a SHA-256
+digest of those definitions and the values of the constants they use.
+Replay requires agreement between the function selected for exploration,
+the freshly compiled model and the table with the frozen case parameters.
+Changing an expression, even to an equivalent form, requires reviewing the
+changed translation against the original TLA+ formula. This check preserves
+a manual correspondence and does not prove equivalence of arbitrary programs.
+
+Shutdown also has independent tests on deliberately inconsistent states
+and edges. They separate disposal before release or stop, an incorrect
+ticket, publication without disposal and a blocked unfinished state. The
+five StableCallbacks tests change one completed callback at a time, change
+a published state or publish a ticket inconsistent with the prior values.
+These probes are outside the traversal and never count as witnesses.
+
+### Whole-action fairness
+
+Interaction starts in Review with an active owner, current terms and empty
+slots. Other enumerates slot operations, rotation, departure and refusal.
+Advance includes the whole cooperative disjunction from Seal through Join.
+Reviewed starts with each of A, B and invalid, an unread receipt and an open
+decision. Inspect and Change extend Other. Sample, reservation, return,
+loss, answer, retry and handoff specialize the cooperative steps.
+AdvanceR leaves the receipt fixed. Check is a separate step. Terminal means
+Stopped or Finished. It need not make all further steps impossible.
+
+[Graph regeneration](../../../tools/verification/quint/graphs.py) enumerates
+the TLC initial and next relations for 151 configurations covering all 210
+checks, including faults and each shutdown schedule. Checks with the same
+model, module hashes, specification and constants share a graph. Enumeration
+continues to queue exhaustion even for expected violations. Both engines
+compare initial membership and each distinct (source, action label, target)
+triple with TLC’s outer action name and bound arguments. Admission checks
+the values of the fixed inherited fields before projecting them away.
+Cleanup maps the empty TLC ticket to its Quint representation. Interaction labels retain both Seal and InterruptExit even when they
+reach the same state. At Reviewed's top level the labels are AdvanceR,
+Check and NextR for Other. There are no auxiliary steps. Repeated copies
+of the same labelled edge are immaterial. The [certificates](../../../tools/verification/quint/graphs.json)
+hash each canonical state and its sorted adjacency, then the sorted
+collection of these rows. Equality checks both directions, subject to
+the usual TLC fingerprint and SHA-256 collision limits. The backend
+compares the set of changing targets of the entire fair action at each
+state with the projected labels. An empty set means disabled. An edge
+to a member counts as an occurrence, even if another action can take it.
+
+For each leads-to clause take every reachable trigger without its response.
+Close this set under edges avoiding the response. A fair infinite suffix
+exists exactly when this closure contains a disabled state (stutter there)
+or a strongly connected component with an internal changing fair edge
+(repeat a cycle containing it). Otherwise all suffix states continuously
+enable the whole action, and every occurrence must cross components.
+A finite graph permits only finitely many such crossings, contradicting
+weak fairness. This covers all behaviours under the single WF condition,
+including an environment that can change the catalogue indefinitely.
+
+The four Progress checks separately cover claimed to unclaimed, sealed
+to Terminal, leaving to gone and returning to Idle. FinishR also requires
+settlement after exit. Before computing a suffix, the backend compares
+both booleans from the compiled clause at every certified reachable state
+with the [TLA+ predicates](../../../tools/verification/quint/oracle.py).
+These read the base fields directly and take the Idle and Terminal domains
+from Interaction.tla. This includes states with a false trigger or a response
+already present. Each result records the states compared, true antecedents,
+true responses and triggers still waiting for a response.
+
+The control removes only weak fairness on the same
+graph. In each default instance it replays a prefix reaching a claimed
+state and repeats the identity edge there. The trigger remains true and
+no response occurs. The changing action stays enabled without occurring,
+excluding that cycle under the original assumption. See withoutFairness
+in the two default results and the [cycle controls](../../../tools/verification/quint/test_progress.py).
+
 ## Shutdown schedule coverage
 
 For each completion order and each combination of release, stop and disposal results, [the history runner](tla/history.sh) asks TLC for a counterexample to [ScheduleAbsent](tla/ShutdownSchedule.tla). It checks the four actions in the trace and their arguments. Publication must contain the selected results. All 16 witnesses are required.
