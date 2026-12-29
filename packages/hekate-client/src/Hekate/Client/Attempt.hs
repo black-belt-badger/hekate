@@ -2,6 +2,7 @@
 -- Operation owner. A single lease covers negotiation, resolution and dispatch.
 module Hekate.Client.Attempt where
 
+import Control.Monad (when)
 import Data.Maybe (listToMaybe)
 import Control.Applicative ((<|>))
 import Control.Concurrent.MVar
@@ -149,9 +150,13 @@ buffered action = do
   pure (Incoming code hs (pure (Right b)) (pure ()))
 
 httpConnection :: Revision -> (Maybe Int -> Frame -> IO Incoming) -> IO () -> IO () -> IO Connection
-httpConnection rev open stop dispose = deferred rev Http (pure (Endpoint open stop dispose))
+httpConnection rev open stop dispose = httpSessionConnection rev open stop (const dispose)
 
-data Endpoint = Endpoint (Maybe Int -> Frame -> IO Incoming) (IO ()) (IO ())
+-- | Dispose with the last accepted, unexpired November HTTP session.
+httpSessionConnection :: Revision -> (Maybe Int -> Frame -> IO Incoming) -> IO () -> (Maybe Text -> IO ()) -> IO Connection
+httpSessionConnection rev open stop dispose = deferred rev Http (pure (Endpoint open stop dispose))
+
+data Endpoint = Endpoint (Maybe Int -> Frame -> IO Incoming) (IO ()) (Maybe Text -> IO ())
 data Connection = Connection (MVar Bool) (Maybe (Revision,Binding)) (IO Endpoint) Ticket
 completion :: Connection -> Ticket
 completion (Connection _ _ _ ticket) = ticket
@@ -162,10 +167,10 @@ pollCompletion (Ticket cell) = tryReadMVar cell
 deferred :: Revision -> Binding -> IO Endpoint -> IO Connection
 deferred rev via acquire = Connection <$> newMVar True <*> pure (Just (rev,via)) <*> pure acquire <*> (Ticket <$> newEmptyMVar)
 connection :: Revision -> Binding -> (Maybe Int -> Frame -> IO Response) -> IO () -> IO () -> IO Connection
-connection rev via dispatch stop dispose = deferred rev via (pure (Endpoint (\i f -> buffered (dispatch i f)) stop dispose))
+connection rev via dispatch stop dispose = deferred rev via (pure (Endpoint (\i f -> buffered (dispatch i f)) stop (const dispose)))
 -- Deliberately profile-neutral, for in-memory tests only.
 fixture :: Exchange -> IO Connection
-fixture f = Connection <$> newMVar True <*> pure Nothing <*> pure (pure (Endpoint (const (buffered . f)) (pure ()) (pure ()))) <*> (Ticket <$> newEmptyMVar)
+fixture f = Connection <$> newMVar True <*> pure Nothing <*> pure (pure (Endpoint (const (buffered . f)) (pure ()) (const (pure ())))) <*> (Ticket <$> newEmptyMVar)
 
 data Session = Cold | Negotiating | AwaitingReady | Active !Bool | Uncertain | Retired deriving (Eq,Show)
 type SessionState = (Int,Maybe Text,Session)
@@ -174,6 +179,7 @@ data Owner = Owner Settings Endpoint (MVar ()) (MVar Bool) (IORef Int)
 data Resources = Resources
   { heldBytes :: IORef Int, outstanding :: IORef (Maybe (IO ()))
   , poisoned :: IORef (Maybe Release), clockFault :: IORef Bool, timerKey :: !Unique
+  , retirementSession :: IORef (Maybe Text)
   }
 type role Client nominal
 newtype Client s = Client Owner
@@ -245,7 +251,7 @@ withClient cfg (Connection available kind acquire (Ticket done)) use
         live <- newMVar True
         closing <- newEmptyMVar
         endpoint@(Endpoint _ stop dispose) <- acquire `onException` putMVar done AcquisitionFailed
-        resources <- Resources <$> newIORef 0 <*> newIORef Nothing <*> newIORef Nothing <*> newIORef False <*> newUnique
+        resources <- Resources <$> newIORef 0 <*> newIORef Nothing <*> newIORef Nothing <*> newIORef False <*> newUnique <*> newIORef Nothing
         owner <- Owner cfg endpoint lane live <$> newIORef 0 <*> newIORef (0,Nothing,Cold) <*> pure resources
         let supervise unmask = do
               -- An adapter can return a deferred close status. Demand it
@@ -254,7 +260,7 @@ withClient cfg (Connection available kind acquire (Ticket done)) use
               takeMVar closing
               stopped <- attempt stop
               readMVar lane
-              disposed <- attempt dispose
+              disposed <- attempt (readIORef (retirementSession resources) >>= dispose)
               fault <- readIORef (poisoned resources)
               putMVar done $! maybe id Quarantined fault $ case (stopped,disposed) of
                 (Right (),Right ()) -> Clean
@@ -268,7 +274,7 @@ withClient cfg (Connection available kind acquire (Ticket done)) use
                 _ <- swapMVar live False
                 putMVar closing ()
               maybe (Pending (Ticket done)) id <$> timeout (closeGraceUs cfg) (readMVar done)
-        _ <- forkIOWithUnmask (\unmask -> supervise unmask) `onException` ((stop `finally` dispose) `finally` putMVar done AcquisitionFailed)
+        _ <- forkIOWithUnmask (\unmask -> supervise unmask) `onException` ((stop `finally` dispose Nothing) `finally` putMVar done AcquisitionFailed)
         answer <- restore (use (Client owner)) `onException` close
         release <- close
         pure (answer,release)
@@ -281,6 +287,12 @@ begin (Client owner@(Owner _ _ _ _ counter _ _)) = Operation owner <$> fresh cou
 
 settings :: Operation -> Settings
 settings (Operation (Owner cfg _ _ _ _ _ _) _ _ _ _) = cfg
+rememberSession :: Operation -> Maybe Text -> IO ()
+rememberSession (Operation (Owner cfg _ _ _ _ _ res) _ _ _ _) sid =
+  when (transport cfg == Http) $ writeIORef (retirementSession res) $ case sid of
+    Just token | not (T.null token) && T.all (\c -> c >= '!' && c <= '~') token -> Just token
+    _ -> Nothing
+
 session :: Operation -> IORef SessionState
 session (Operation (Owner _ _ _ _ _ ref _) _ _ _ _) = ref
 current :: Operation -> IO History
@@ -529,7 +541,7 @@ send (Operation (Owner cfg (Endpoint dispatch _ _) _ open counter sess res) _ le
         _ -> (b,())
       whenExpired code
         | not modern && http && sid /= Nothing && method /= "initialize" && code == 404 =
-            writeIORef sess (generation,Nothing,Uncertain)
+            writeIORef (retirementSession res) Nothing >> writeIORef sess (generation,Nothing,Uncertain)
         | otherwise = pure ()
       validResultMeta value = case field "_meta" value of
         Nothing -> True

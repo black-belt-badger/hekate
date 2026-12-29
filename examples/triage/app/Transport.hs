@@ -5,7 +5,6 @@ import Control.Monad (void)
 import Data.Aeson (FromJSON, eitherDecodeStrict', encode)
 import qualified Data.ByteString.Char8 as B
 import qualified Data.ByteString.Lazy.Char8 as L
-import Data.IORef (IORef, newIORef, readIORef, writeIORef)
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as UTF8
 import Hekate.Shared
@@ -17,8 +16,8 @@ import System.Process
 
 -- Only a controlled loopback endpoint. The helper publishes a head and
 -- waits for the entity request. Both phases share one process and one POST.
-post :: String -> IORef (Maybe T.Text) -> Maybe Int -> Frame -> IO Incoming
-post port pairing _ (Frame headers body) = do
+post :: String -> Maybe Int -> Frame -> IO Incoming
+post port _ (Frame headers body) = do
   let child = (proc "python3" ["post.py",port]) {std_in=CreatePipe,std_out=CreatePipe}
       retire handles@(_,_,_,process) = cleanupProcess handles >> void (waitForProcess process)
   bracketOnError (createProcess child) retire $ \handles@(mi,mo,_,_) -> do
@@ -35,17 +34,13 @@ post port pairing _ (Frame headers body) = do
             "short" -> Left ShortBody
             "media" -> Left WrongMedia
             _ -> Left ReadFailure
-    -- Only reuse the session the library has selected for an outgoing POST.
-    writeIORef pairing (lookup "Mcp-Session-Id" headers)
     send (encode (headers, UTF8.decodeUtf8 body))
     (code,hs) <- readPart
-    if code == 404 then writeIORef pairing Nothing else pure ()
     pure (Incoming code hs entity (retire handles))
 
 -- A remote peer can decline retirement. Local disposal is independent.
-dispose :: String -> IORef (Maybe T.Text) -> IO ()
-dispose port pairing = do
-  current <- readIORef pairing
+dispose :: String -> Maybe T.Text -> IO ()
+dispose port current =
   case current of
     Nothing -> pure ()
     Just sid -> void $ try @IOException $
@@ -53,8 +48,7 @@ dispose port pairing = do
 
 withQueue :: Revision -> Binding -> String -> (Connection -> IO a) -> IO (a,ExitCode)
 withQueue rev Http port use = do
-  pairing <- newIORef Nothing
-  result <- httpConnection rev (post port pairing) (pure ()) (dispose port pairing) >>= use
+  result <- httpSessionConnection rev (post port) (pure ()) (dispose port) >>= use
   pure (result,ExitSuccess)
 withQueue rev Stdio db use = do
   script <- maybe "peer.py" id <$> lookupEnv "TRIAGE_PEER"

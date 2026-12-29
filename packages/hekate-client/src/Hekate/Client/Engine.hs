@@ -175,6 +175,7 @@ initialize op pinned end why = mask $ \restore -> do
           Good v hs _ | get "protocolVersion" v == Just (date rev) &&
                         toolsCap v, Just tasks <- taskCapability v, validInstructions v, Just info <- field "serverInfo" v, hasInfo info -> do
             let sid = header "Mcp-Session-Id" hs
+            rememberSession op sid
             mark sid AwaitingReady
             ack <- restore (send op pinned end Ready "notifications/initialized" (object []) [] Nothing)
             case ack of

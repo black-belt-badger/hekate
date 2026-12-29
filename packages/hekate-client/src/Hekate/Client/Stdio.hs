@@ -97,4 +97,4 @@ openStdio rev input output (Monitor joined problem) = do
         maybe (fail "peer closed") (pure . Response 200 []) answer
   tid <- forkIOWithUnmask $ \unmask -> unmask loop `finally` (stop >> putMVar joined ())
   putMVar reader tid
-  pure (Endpoint (\i f -> buffered (dispatch i f)) terminate (readMVar joined))
+  pure (Endpoint (\i f -> buffered (dispatch i f)) terminate (const (readMVar joined)))
