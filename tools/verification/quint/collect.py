@@ -75,7 +75,10 @@ def validate(case, result, model=None, hidden=()):
             if case["model"].startswith("Shutdown"):
                 publication(case, path, name)
     if key in ("check/none", "reviewed/none") or "withoutFairness" in stats:
-        control = stats["withoutFairness"]
+        control = stats.get("withoutFairness", {})
+        outcome = control.get("result", "missing")
+        if outcome != "violated":
+            raise ValueError(f"{key} withoutFairness expected violated, observed {outcome}")
         assert control["clause"] == PROGRESS[0] and control["cycle"] == ["Stutter"], key
         last = replay(case, model, hidden, control["prefix"], None)[-1]
         assert model[PROGRESS[0]](last) == (True, False), key

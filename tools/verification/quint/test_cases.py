@@ -82,3 +82,24 @@ class IntakeWitness(unittest.TestCase):
                 collect.write(path, result)
                 with self.assertRaisesRegex((ValueError, AssertionError), message):
                     collect.audit(self.work)
+
+
+class FairnessWitness(unittest.TestCase):
+    def test_retained_control_requires_violation(self):
+        work = Path(self.enterContext(TemporaryDirectory()))
+        case = next(c for c in inventory() if c["id"] == "check/none")
+        with patch.object(collect, "inventory", return_value=[case]):
+            collect.collect(work)
+        path = work/"quint/results/check/none.json"
+        result = json.loads(path.read_text())
+        control = result["exploration"]["withoutFairness"]
+        self.assertEqual(control["result"], "violated")
+        for value in ("holds", "missing"):
+            with self.subTest(value=value):
+                if value == "missing":
+                    del control["result"]
+                else:
+                    control["result"] = value
+                collect.write(path, result)
+                with self.assertRaisesRegex(ValueError, "check/none withoutFairness expected violated"):
+                    collect.audit_results(work, [case], work/"quint/ir")

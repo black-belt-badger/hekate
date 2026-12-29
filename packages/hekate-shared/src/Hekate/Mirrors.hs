@@ -130,8 +130,10 @@ encodeHeader t
 -- Decode exactly once. Literal sentinels must survive their outer encoding.
 decodeHeader :: Text -> Maybe Text
 decodeHeader t
-  | T.isPrefixOf "=?base64?" t && T.isSuffixOf "?=" t = do
-      raw <- either (const Nothing) Just (Base64.decode (encodeUtf8 (T.dropEnd 2 (T.drop 9 t))))
+  | Just rest <- T.stripPrefix "=?base64?" t, T.isSuffixOf "?=" t = do
+      -- Strip in sequence so the delimiters cannot share a question mark.
+      payload <- T.stripSuffix "?=" rest
+      raw <- either (const Nothing) Just (Base64.decode (encodeUtf8 payload))
       either (const Nothing) Just (decodeUtf8' raw)
   | T.all (\c -> c >= ' ' && c <= '~') t = Just t
   | otherwise = Nothing
