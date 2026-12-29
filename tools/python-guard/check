@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Run from the checkout, where the guard can read the index and target commit.
+set -euo pipefail
+cd -P "$(dirname "$0")/../.."
+umask 077
+(( $# <= 1 )) || exit 2
+base=${PYTHON_GUARD_BASE:-}
+if [[ -z $base && ${GITHUB_ACTIONS:-} != true ]]; then base=$(git rev-parse HEAD); fi
+[[ $base =~ ^[0-9a-f]{40}$ ]] || { echo "Need a full Python guard base SHA" >&2; exit 2; }
+git --no-replace-objects cat-file -e "$base^{commit}"
+args=(check "$PWD" "$base")
+# The adoption parent predates the policy. Only this reviewed blob may seed it.
+if [[ $base == b45c749f5b9c18e4f03d74bfe86180056cdfd41f ]]; then
+  policy=$(git --no-replace-objects rev-parse --verify :.python-guard.jsonl)
+  [[ $policy == eb744a1794614a2a7ff34c5a1c1dd9ffcc88f082 ]] || { echo "Unreviewed initial Python inventory" >&2; exit 1; }
+  args=(validate "$PWD")
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+src="$work/source"
+git checkout-index --all --prefix="$src/"
+# Keep the human-reviewed call graph in step with every tracked script.
+git ls-files -- '*.py' > "$work/scripts"
+awk -F '\t' 'NF != 9 {exit 1} {for (i=1;i<=NF;i++) if ($i !~ /[^[:space:]]/) exit 1}
+  NR > 1 {print $1}' "$src/tools/python-guard/callers.tsv" > "$work/mapped"
+diff -u "$work/scripts" "$work/mapped"
+
+stack=(stack --system-ghc --no-install-ghc --lock-file error-on-write -j"${BUILD_JOBS:-2}")
+plan=("${stack[@]}" --stack-yaml "$src/tools/python-guard/stack.yaml")
+guard=$("${plan[@]}" path --snapshot-install-root)/bin/python-guard
+if [[ ! -x $guard ]]; then "${plan[@]}" build --no-copy-bins python-guard >&2; fi
+
+# Verify passes the same Cabal archives used by the installed consumers.
+packages=(hekate-client hekate-server hekate-shared triage)
+cabal_dir=${1:-"$work/cabal"}
+if (( $# == 0 )); then
+  (cd "$src"; cabal sdist "${packages[@]}" --output-directory="$cabal_dir") >&2
+fi
+(cd "$src"; "${stack[@]}" sdist packages/hekate-{client,server,shared} examples/triage \
+  --tar-dir "$work/stack") >&2
+shopt -s nullglob
+for tool in cabal stack; do
+  dir="$work/stack"
+  if [[ $tool == cabal ]]; then dir=$cabal_dir; fi
+  files=("$dir"/*.tar.gz)
+  [[ ${#files[@]} == ${#packages[@]} ]] || { echo "Expected four $tool archives" >&2; exit 1; }
+  for package in "${packages[@]}"; do
+    files=("$dir/$package"-[0-9]*.tar.gz)
+    [[ ${#files[@]} == 1 ]] || { echo "Expected one $tool archive for $package" >&2; exit 1; }
+    name=${files[0]##*/}
+    tar -tzf "${files[0]}" | grep -Fx "${name%.tar.gz}/$package.cabal" > /dev/null || {
+      echo "Wrong contents for $tool-$package" >&2; exit 1;
+    }
+    args+=(--archive "$tool-$package" "${files[0]}")
+  done
+done
+"$guard" "${args[@]}"
+env -i HOME="$work" PATH="$PATH" LC_ALL=C.UTF-8 GIT_CONFIG_NOSYSTEM=1 \
+  bash "$src/tools/python-guard/controls.sh" "$guard" "$work/fixture" >&2

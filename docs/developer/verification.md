@@ -242,3 +242,109 @@ The queue has no [November task support](https://modelcontextprotocol.io/specifi
 - [July request metadata](https://modelcontextprotocol.io/specification/2026-07-28/basic) requires version and capabilities. An omitted identity is valid. An invalid supplied identity is rejected. A matching unsupported version produces `-32022` with requested and supported values under [version negotiation](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning). [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) carries that failure as 400. A conflicting version header produces `-32020`.
 
 The simple peer supports these local tool workflows. It uses no real accounts and does not model a remote peer changing its behavior without changing its declaration. Liveness, authenticated users, arbitrary schemas, streaming HTTP and production durability remain outside the experiment.
+
+## Python inventory
+
+[Hekate #55](https://github.com/black-belt-badger/hekate/issues/55) adopts
+[the shared guard](https://github.com/black-belt-badger/haskell-verification-tools/tree/c1c7c9ee3c836aaab9975f8d2d08b8297e173105/python-guard)
+from [green push CI](https://github.com/black-belt-badger/haskell-verification-tools/actions/runs/52572991530).
+The [policy](../../.python-guard.jsonl) records each location, normalized
+invocation, phase, artifact and count. The [caller map](../../tools/python-guard/callers.tsv)
+adds the inputs, outputs, failure, destination and owning Hekate area for every
+tracked script. Review the map when changing a caller, script body, transport,
+fixture, archive or package version. Its paths must match Git in index order.
+
+### What runs
+
+The baseline at [b45c749](https://github.com/black-belt-badger/hekate/tree/b45c749f5b9c18e4f03d74bfe86180056cdfd41f)
+has 100 tracked Python files. Four are fixture-only (public, controlled_peer,
+receipt_peer and scenarios). None is unused or historical. The legacy public
+fixture still runs. No additional interpreter shebangs were found.
+
+| Git surface | Command occurrences | Reachability |
+| --- | ---: | --- |
+| Setup | 3 | Linux prerequisite installation, bootstrap import/socket heredoc and Cabal store query |
+| Verification | 85 | release driver 10, models 2, metadata 1, controls 1, source 34 (including the wire peer), Triage 36, local patch check 1 |
+| Packaging | 13 | package 7 and installed consumers 6 |
+| Installed | 3 | Triage stdio child, HTTP POST and session DELETE |
+
+The first three rows total 101 occurrences across 97 command keys. The
+guard reports 100 as Mandatory and one required wire launch as Peer.
+The local patch entry repeats guidance outside CI. Sum the count field
+to include all seven Triage heredocs.
+Documentation and manifest entries are tracked separately. Commands in
+the root/client quick start and the Triage Try it block also run during
+packaging. The server guide, optional HTTP walkthrough, repair heredoc and
+contributor replays describe manual entry points. The Triage add syntax
+also appears as an inline example. Linux installs the interpreter, PyYAML
+and Python-Markdown. The ten heredocs comprise bootstrap, one source check,
+seven Triage checks and the manual repair.
+
+All four release modes require [paths.py](../../tools/verification/paths.py)
+after argument checks and before evidence allocation or stage selection.
+[The driver](../../tools/verify-release) starts each stage under deadline.py,
+records the interpreter version and finishes with evidence.py. Bootstrap
+calls [models](../../tools/models) install, which resolves paths again.
+Model execution nests the deadline supervisor and the Quint collector.
+Test adds guidance, workflow, unit, path, navigation and runner controls.
+Package builds four Cabal archives and runs the extracted guides. Verify
+combines these paths with models and 17 runners. Dynamic calls include
+the three installed probes selected in a loop, 14 mutation drivers selected
+by name, nested deadlines, and subprocesses using the current interpreter.
+Static counts measure source occurrences, including branches and repeated
+heredocs. They cannot measure process counts, imports or changes inside
+Python bodies. Repeat the trace on a clean revision with a PATH wrapper
+that records only known script names and interpreter modes. Inspect the
+stage logs and rerun with the interpreter absent.
+
+On the baseline checkout, removing the interpreter from PATH stopped all
+four modes at path selection (exit 2, no evidence directory) and both model
+modes (exit 127). Packaging ran the Red driver once and the queue peer eight
+times. In a separate extracted Triage project, reading one seeded ticket
+over each binding on both dates produced the expected row and Clean. The
+two HTTP reads used nine POST helpers and one session DELETE in total.
+Without Python the four reads exited 1, with a missing stdio process or
+HTTP TransportLost. Selecting a copy of the peer still used the interpreter.
+
+[Baseline push CI](https://github.com/black-belt-badger/hekate/actions/runs/52558016223)
+took 12m40s for test and 29m41s for verify. Both artifacts contain the source
+manifest, summary, stage logs, plans, controls and upgrade evidence. Verify
+also includes four archives under `pkg/`, model inputs, Quint results,
+installed and Triage records, runner hashes and mutation witnesses.
+
+### Shipped files and independent checks
+
+Each of Stack and Cabal ships three scripts across four archives. Shared and
+client ship zero. Server ships the Red driver. Triage ships the SQLite queue
+peer and the HTTP helper. Its [transport](../../examples/triage/app/Transport.hs)
+starts the interpreter even with a TRIAGE_PEER override. Each POST uses one
+helper, and disposal with a session ID uses another. Keep these runtime
+dependencies visible until [#59](https://github.com/black-belt-badger/hekate/issues/59).
+The queue implements the other side of the protocol independently of Haskell.
+Fault fixtures that import its implementation add no independent peer.
+
+Two independent **test peers** have reviewed exceptions. Red checks both
+dates over stdio in the packaged quick start pending
+[#52](https://github.com/black-belt-badger/hekate/issues/52). The wire peer
+exercises the quote implementation without Hekate codecs in
+[#58](https://github.com/black-belt-badger/hekate/issues/58). Each launch
+and shipped copy has its own record. These remain required checks.
+Count files by source phase and calls by command phase even for Peer rows.
+
+### Enforcing a reduction
+
+Run the [contributor command](../../CONTRIBUTING.md#check-the-python-inventory).
+The 25-minute guard stage checks the Git index, including hidden files.
+It builds Stack archives from an index copy. Test builds fresh Cabal archives
+there too. Verify checks the actual Cabal archives in `pkg/`. Keep all eight
+labels, including empty results. Stage all changes before comparing. The
+release snapshot also includes unstaged and untracked source files.
+
+Only the adoption parent above can initialize the reviewed policy blob.
+All later targets must contain a policy. Protect the workflow, guard script,
+pin and lock in review. For a retirement, first compare good and deliberately
+failing evidence with the successor. Remove the caller, lower its rows and
+update the map and guides together. Preserve exception metadata on surviving
+keys. A newly generated inventory cannot raise a target allowance. The
+[controls](../../tools/python-guard/controls.sh) exercise this with a disposable
+history. Treat program arguments in static output as source material.
