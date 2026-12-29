@@ -1,0 +1,11 @@
+cabal-version: 2.4
+name: hekate-packaging-tests
+version: 0.1.0.0
+build-type: Simple
+
+test-suite archive-spec
+  type: exitcode-stdio-1.0
+  main-is: ArchiveSpec.hs
+  default-language: Haskell2010
+  ghc-options: -Wall -Werror
+  build-depends: base, archive-inventory, bytestring, filepath, hspec, tar, unix, zlib

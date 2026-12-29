@@ -8,6 +8,8 @@ export BUILD_JOBS=${BUILD_JOBS:-2}
 mkdir "$work" "$out/pkg"
 cabal sdist hekate-shared hekate-client hekate-server triage --output-directory="$out/pkg" --builddir="$work/sdist"
 (cd "$out/pkg"; sha256sum *.tar.gz | tee "$out/archives.sha256")
+HEKATE_SOURCE="$PWD" HEKATE_SDISTS="$out/pkg" stack --stack-yaml packaging/haskell/stack.yaml \
+  --system-ghc --no-install-ghc --lock-file error-on-write -j"$BUILD_JOBS" test hekate-packaging-tests
 python3 packaging/archives.py "$tag" "$work" "$out"
 python3 packaging/test_doclinks.py
 python3 packaging/test_archives.py
