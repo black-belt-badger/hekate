@@ -85,6 +85,13 @@ with process("http","nov") as p:
     assert s==200
     headers={"MCP-Protocol-Version":NOV,"Mcp-Session-Id":hs["mcp-session-id"]}
     assert post(port,ready,headers)[0]==202
+    for variant,fields,expected in [("active",headers,(200,-32601)),("fresh",{},(409,-32600))]:
+        status_code,hs,reply=post(port,rpc(2,"initialize",hello["params"]),fields)
+        assert (status_code,code(reply))==expected and reply["id"]==2
+        assert "result" not in reply and "mcp-session-id" not in hs
+        live,_,listing=post(port,rpc(3,"tools/list",{}),headers)
+        assert live==200 and listing["id"]==3 and listing["result"]["tools"]
+        log("November reinitialization",variant=variant,http=status_code,error=code(reply),listing=live)
     for name in ["valid","absent","unknown"]:
         h=dict(headers)
         if name=="absent":del h["Mcp-Session-Id"]
