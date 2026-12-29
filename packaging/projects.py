@@ -5,8 +5,6 @@ import os
 import subprocess
 import sys
 
-from archives import unpack
-
 
 shared, client, server = ("hekate-" + name for name in ("shared", "client", "server"))
 projects = {"shared": [shared], "client": [shared, client], "server": [shared, server],
@@ -19,7 +17,9 @@ def build(record, work, out, label):
     packages = projects[label]
     digests = {}
     for name in packages:
-        observed = unpack(record, name, root / name)
+        result = subprocess.check_output(
+            [Path(__file__).parent / "haskell/unpack", record, name, root / name])
+        observed = json.loads(result)
         expected = json.loads((record / f"{name}.inventory.json").read_text())
         assert observed == expected, name
         digests[name] = observed["sha256"]

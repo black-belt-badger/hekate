@@ -49,7 +49,6 @@
 {"category":"Manifest","count":1,"exception":null,"key":{"artifact":"git","caller":"package","invocation":"examples/red.py","path":"packages/hekate-server/hekate-server.cabal","phase":"manifest"},"locations":[24]}
 {"category":"Manifest","count":1,"exception":null,"key":{"artifact":"git","caller":"package","invocation":"examples/red.py","path":"packages/hekate-server/package.yaml","phase":"manifest"},"locations":[18]}
 {"category":"Source","count":1,"exception":null,"key":{"artifact":"git","caller":"file","invocation":".py","path":"packaging/api.py","phase":"source"},"locations":[1]}
-{"category":"Source","count":1,"exception":null,"key":{"artifact":"git","caller":"file","invocation":".py","path":"packaging/archives.py","phase":"source"},"locations":[1]}
 {"category":"Source","count":1,"exception":null,"key":{"artifact":"git","caller":"file","invocation":".py","path":"packaging/consumer/booking.py","phase":"source"},"locations":[1]}
 {"category":"Source","count":1,"exception":null,"key":{"artifact":"git","caller":"file","invocation":".py","path":"packaging/consumer/callback_results.py","phase":"source"},"locations":[1]}
 {"category":"Source","count":1,"exception":null,"key":{"artifact":"git","caller":"file","invocation":".py","path":"packaging/consumer/cancel_metadata.py","phase":"source"},"locations":[1]}
@@ -65,14 +64,11 @@
 {"category":"Source","count":1,"exception":null,"key":{"artifact":"git","caller":"file","invocation":".py","path":"packaging/doclinks.py","phase":"source"},"locations":[1]}
 {"category":"Mandatory","count":1,"exception":null,"key":{"artifact":"git","caller":"shell","invocation":"python3 -c 'import json,sys; print(json.load(sys.stdin)[\"compiler\"][\"store-path\"]+\"/package.db\")'","path":"packaging/package.sh","phase":"package"},"locations":[16]}
 {"category":"Mandatory","count":1,"exception":null,"key":{"artifact":"git","caller":"shell","invocation":"python3 packaging/api.py \"$tag\" \"$work\" \"$store\" \"$out\"","path":"packaging/package.sh","phase":"package"},"locations":[17]}
-{"category":"Mandatory","count":1,"exception":null,"key":{"artifact":"git","caller":"shell","invocation":"python3 packaging/archives.py \"$tag\" \"$work\" \"$out\"","path":"packaging/package.sh","phase":"package"},"locations":[11]}
 {"category":"Mandatory","count":1,"exception":null,"key":{"artifact":"git","caller":"shell","invocation":"python3 packaging/projects.py \"$out\" \"$work\" \"$out\" shared client server triage joint","path":"packaging/package.sh","phase":"package"},"locations":[14]}
 {"category":"Mandatory","count":1,"exception":null,"key":{"artifact":"git","caller":"shell","invocation":"python3 packaging/quickstart.py \"$work\" \"$out\"","path":"packaging/package.sh","phase":"package"},"locations":[18]}
-{"category":"Mandatory","count":1,"exception":null,"key":{"artifact":"git","caller":"shell","invocation":"python3 packaging/test_archives.py","path":"packaging/package.sh","phase":"package"},"locations":[13]}
 {"category":"Mandatory","count":1,"exception":null,"key":{"artifact":"git","caller":"shell","invocation":"python3 packaging/test_doclinks.py","path":"packaging/package.sh","phase":"package"},"locations":[12]}
 {"category":"Source","count":1,"exception":null,"key":{"artifact":"git","caller":"file","invocation":".py","path":"packaging/projects.py","phase":"source"},"locations":[1]}
 {"category":"Source","count":1,"exception":null,"key":{"artifact":"git","caller":"file","invocation":".py","path":"packaging/quickstart.py","phase":"source"},"locations":[1]}
-{"category":"Source","count":1,"exception":null,"key":{"artifact":"git","caller":"file","invocation":".py","path":"packaging/test_archives.py","phase":"source"},"locations":[1]}
 {"category":"Source","count":1,"exception":null,"key":{"artifact":"git","caller":"file","invocation":".py","path":"packaging/test_doclinks.py","phase":"source"},"locations":[1]}
 {"category":"Mandatory","count":1,"exception":null,"key":{"artifact":"git","caller":"shell","invocation":"python3 - \"$out/regression.jsonl\" <<'PY'","path":"test/integration/source.sh","phase":"verification"},"locations":[242]}
 {"category":"Mandatory","count":1,"exception":null,"key":{"artifact":"git","caller":"shell","invocation":"python3 -Bu test/integration/wire/methods.py \"$tmp/peer\" > \"$out/methods.jsonl\"","path":"test/integration/source.sh","phase":"verification"},"locations":[188]}

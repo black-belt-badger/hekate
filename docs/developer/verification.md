@@ -128,8 +128,10 @@ replay and restored logs.
 [Packaging](../../packaging/package.sh) creates one set of four archives.
 Compare the names and hashes in `archives.sha256`, byte sizes and sorted
 file hashes in `*.inventory.json` and the raw bytes in `pkg/`. The
-[reader](../../packaging/archives.py) rejects unexpected prefixes, duplicate
+[reader](../../packaging/haskell/Archive.hs) rejects unexpected prefixes, duplicate
 members, missing files, extra files and changed bytes before extraction.
+The Hspec mode control extracts Triage with non-executable `run.sh` and executable
+`peer.py`, checks permissions and runs the script through Bash.
 Each directory gets a standalone link check and `cabal check`. The
 [projects](../../packaging/projects.py) have separate roots and registration
 databases. For each of shared, client, server, triage and joint inspect
