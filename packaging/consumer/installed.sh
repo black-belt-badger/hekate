@@ -2,7 +2,7 @@
 set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 unset PYTHONOPTIMIZE
-out=$(realpath -m "${1:-$(mktemp -d)/installed}")
+out=$(realpath -m -- "${1:?supply a fresh output directory under existing package evidence}")
 cd "$(dirname "$0")/../.."
 case "$out/" in "$PWD/"*) echo "choose an external directory" >&2; exit 2;; esac
 mkdir -- "$out"
@@ -16,7 +16,7 @@ mkdir "$tmp"/{buyer-src,seller-src,probes}
 cp "$tmp"/joint/hekate-client/examples/{Buyer,Checkout}.hs "$tmp/buyer-src"
 cp "$tmp"/joint/hekate-server/examples/{Seller,SellerPolicy}.hs "$tmp/seller-src"
 cp "$tmp"/{buyer-src/Checkout,seller-src/SellerPolicy}.hs test/integration/public/*.hs \
-  test/integration/heap/{Retain,WorkerHeap,HistoryHeap,ReviewHeap,ChildHeap}.hs packaging/consumer/{Callbacks,Diagnostics}.hs "$tmp/probes"
+  test/integration/heap/{Retain,WorkerHeap,HistoryHeap,ReviewHeap,ChildHeap,HeapDelta}.hs packaging/consumer/{Callbacks,Diagnostics}.hs "$tmp/probes"
 cp packaging/consumer/*.{hs,py} "$tmp"
 cd "$tmp"
 args=(-v0 -XGHC2021 -Wall -Werror -hide-all-packages -package-db "$store" -package-db "$db"
@@ -95,6 +95,8 @@ for test in Callbacks Diagnostics; do
   sed "s/^/$test /" "$out/$test-1.log"
   echo "PASS regression $test"
 done
+ghc -v0 -XGHC2021 -Wall -Werror HeapDelta.hs -e \
+  'if map (liveDelta 10) [9, 10, 11] == [-1, 0, 1] then putStrLn "PASS signed heap deltas" else fail "invalid heap delta"'
 for opt in 0 1; do
   ghc "${args[@]}" -O"$opt" -outputdir "history$opt" -rtsopts HistoryHeap.hs -o histories
   for rev in July November; do

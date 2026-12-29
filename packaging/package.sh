@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # The imported archive is immutable. Every consumer gets private extracts.
 set -euo pipefail
-tag=$1 work=$2 out=$3
+tag=$(realpath -e -- "$1")
+work=$(realpath -m -- "$2")
+out=$(realpath -e -- "$3")
+export BUILD_JOBS=${BUILD_JOBS:-2}
 mkdir "$work" "$out/pkg"
 cabal sdist hekate-shared hekate-client hekate-server triage --output-directory="$out/pkg" --builddir="$work/sdist"
 (cd "$out/pkg"; sha256sum *.tar.gz | tee "$out/archives.sha256")
 python3 packaging/archives.py "$tag" "$work" "$out"
 python3 packaging/test_doclinks.py
+python3 packaging/test_archives.py
 python3 packaging/projects.py "$out" "$work" "$out" shared client server triage joint
 (cd "$tag"; cabal build --offline -j"$BUILD_JOBS" --builddir="$work/import" lib:mcp-fourteen)
 store=$(cabal path --output-format=json | python3 -c 'import json,sys; print(json.load(sys.stdin)["compiler"]["store-path"]+"/package.db")')

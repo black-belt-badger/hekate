@@ -10,7 +10,7 @@ import Data.Text (Text)
 import qualified Data.Text as T
 import Hekate.Shared
 import Hekate.Client hiding (Settings(..))
-import Hekate.Shape (integer, portable)
+import Hekate.Shape (Portable, integer, portable)
 import Queue
 import Supervisor
 import System.Environment (getArgs, lookupEnv)
@@ -102,34 +102,43 @@ keyed key result =
   let (label,extra) = readResult result
   in object ["key" .= key, "outcome" .= label, "details" .= detailsJSON extra]
 
-run :: Binding -> Client s -> [Text] -> IO Bool
+data Command = ShowOne Text | ShowPair Text Text | Check Text Text Text (Maybe (Portable, Text))
+             | Claim Bool Text Text Text
+
+parseCommand :: [Text] -> Maybe Command
+parseCommand args = case args of
+  ["show", key] -> Just (ShowOne key)
+  ["show", left, right] -> Just (ShowPair left right)
+  ["check", key, who, ref] -> Just (Check key who ref Nothing)
+  ["check", key, who, ref, original, name]
+    | Just n <- readMaybe (T.unpack original), n > 0, Right rev <- portable n ->
+        Just (Check key who ref (Just (rev, name)))
+  ["claim", key, who, ref] -> Just (Claim False key who ref)
+  ["claim-pinned", key, who, ref] -> Just (Claim True key who ref)
+  _ -> Nothing
+
+run :: Binding -> Client s -> Command -> IO Bool
 run binding client args = do
   end <- deadlineAfter 120000
   manager <- newSupervisor client
   let readOne step query = either (fail . T.unpack) (drive binding manager end LocalTerms step Nothing (const (pure Allow))) query
       showRead = uncurry finish . readResult
   case args of
-    ["show",left,right] -> do
+    ShowPair left right -> do
       let readTicket key = readOne key (inspect key)
       (x,y) <- pair (readTicket left) (readTicket right)
       case (x,y) of
         (Answer one, Answer two) -> finish "inspected" [("rows",toJSON [rowJSON one,rowJSON two])]
         _ -> finish "unresolved" [("results",toJSON [keyed left x,keyed right y])]
-    ["show",key] -> readOne "inspect" (inspect key) >>= showRead
-    ["check",key,who,ref] -> do
-      answer <- readOne "receipt" (receipt key who ref Nothing)
-      case answer of
-        Answer r -> found r
+    ShowOne key -> readOne "inspect" (inspect key) >>= showRead
+    Check key who ref approval -> do
+      answer <- readOne "receipt" (receipt key who ref approval)
+      case (answer,approval) of
+        (Answer r,Nothing) -> found r
+        (Answer r,Just _) -> finish "verified" [("row",rowJSON r),("checked",toJSON ("approval" :: Text)),
+                                               ("agreement",toJSON ("unknown" :: Text))]
         _ -> showRead answer
-    ["check",key,who,ref,original,name]
-      | Just n <- readMaybe (T.unpack original), n > 0, Right rev <- portable n -> do
-          answer <- readOne "receipt" (receipt key who ref (Just (rev,name)))
-          case answer of
-            Answer r -> finish "verified" [("row",rowJSON r),("checked",toJSON ("approval" :: Text)),
-                                           ("agreement",toJSON ("unknown" :: Text))]
-            _ -> showRead answer
-    [mode,key,who,ref] | mode `elem` ["claim","claim-pinned"] -> do
-      let pinned = mode == "claim-pinned"
+    Claim pinned key who ref -> do
       initial <- readOne "inspect" (inspect key)
       case initial of
         Answer r
@@ -152,7 +161,6 @@ run binding client args = do
                 Failure why ev -> failure "check-receipt" why ev
           where intent = Intent key (title r) (version r) who ref
         _ -> showRead initial
-    _ -> fail "expected show KEY [KEY], claim[-pinned] KEY WORKER OPERATION, or check KEY WORKER OPERATION [REVISION TITLE]"
 
 -- Match Python str.strip, including NEL and the information separators.
 blankArgument :: String -> Bool
@@ -165,7 +173,7 @@ main = do
   args <- getArgs
   -- Keep the old optional --RTS prefix before DATE. Never strip command data.
   case dropWhile (== "--RTS") args of
-    date:via:address:command | not (any blankArgument command) -> do
+    date:via:address:args' | not (any blankArgument args'), Just command <- parseCommand (map T.pack args') -> do
       rev <- case date of
         "2025-11-25" -> pure November2025
         "2026-07-28" -> pure July2026
@@ -176,7 +184,7 @@ main = do
         _ -> fail "expected stdio DB or http PORT"
       ((answer,final),status) <- withQueue rev binding address $ \link -> do
         (result,cleanup) <- withClient (standardSettings rev binding) link $ \client ->
-          run binding client (map T.pack command)
+          run binding client command
         settled <- awaitCleanup cleanup
         pure (result,settled)
       -- Report overall cleanup only after closing stdin and joining the peer.

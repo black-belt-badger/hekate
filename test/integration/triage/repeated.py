@@ -13,6 +13,34 @@ if not __debug__:
     sys.exit("Enable assertions")
 
 
+def check_content_length(port):
+    method = "tools/list"
+    params = {"_meta": {PREFIX+"protocolVersion": JUL, PREFIX+"clientCapabilities": {}}}
+    payload = encode(dict(jsonrpc="2.0", id=1, method=method, params=params))
+    length = str(len(payload))
+    for case, values, expected in (
+        ("length-space", [length+" "], 200),
+        ("length-tab", [length+"\t"], 200),
+        ("length-duplicate", [length, length], 400),
+        ("length-duplicate-padded", [length+" ", length+"\t"], 400),
+    ):
+        with closing(HTTPConnection("127.0.0.1", port, timeout=6)) as c:
+            c.putrequest("POST", "/mcp")
+            c.putheader("Content-Type", "application/json")
+            c.putheader("MCP-Protocol-Version", JUL)
+            c.putheader("Mcp-Method", method)
+            for value in values:
+                c.putheader("Content-Length", value)
+            c.endheaders(payload)
+            response = c.getresponse()
+            body = response.read()
+            assert response.status == expected, (case, expected, response.status)
+            if expected == 200:
+                answer = json.loads(body)
+                assert answer["id"] == 1 and answer["result"]["tools"]
+            print(json.dumps(dict(phase="content-length", case=case, status=response.status)), flush=True)
+
+
 def exercise(db, port):
     seq = 0
 
@@ -79,7 +107,9 @@ with tempfile.TemporaryDirectory() as work:
     sp.run([sys.executable, "peer.py", "add", db, "A", "Plan"], check=True, timeout=6)
     with sp.Popen([sys.executable, "peer.py", "http", JUL, db], stdout=sp.PIPE) as peer:
         try:
-            exercise(db, int(peer.stdout.readline()))
+            port = int(peer.stdout.readline())
+            check_content_length(port)
+            exercise(db, port)
         finally:
             peer.terminate()
             peer.wait(timeout=6)

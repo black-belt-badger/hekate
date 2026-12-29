@@ -12,7 +12,7 @@ def external(name, value, root):
     resolved = path.resolve()
     # Check lexical containment too. Following a link out of a legacy state
     # directory must not turn it into a supported location.
-    if resolved.is_relative_to(root) or path.is_relative_to(root):
+    if resolved.is_relative_to(root) or Path(os.path.normpath(path)).is_relative_to(root):
         raise ValueError(f"{name} must be outside the checkout")
     return resolved
 
@@ -29,8 +29,14 @@ def settings(root, env, evidence):
         xdg = external("XDG_CACHE_HOME", env.get("XDG_CACHE_HOME") or home / ".cache", root)
         cache = external("cache", xdg / "hekate", root)
     binary = external("tool directory", tools / "bin", root)
-    paths = [external("tool", binary / path, root) for path in
-             ("hekate-ghc/bin", "hekate-cabal", "hekate-stack", "hekate-node/bin")]
+    # Keep the public path in PATH. Bootstrap may publish a new target after
+    # these settings were calculated. Validate both the link and its referent.
+    paths = []
+    for path in ("hekate-pins/ghc/bin", "hekate-pins/cabal", "hekate-pins/stack",
+                 "hekate-pins/node/bin", "hekate-ghc/bin", "hekate-cabal", "hekate-stack",
+                 "hekate-node/bin"):
+        external("tool", binary / path, root)
+        paths.append(binary / path)
     for path in ("hekate-ghc", "hekate-ghcup", "hekate-node"):
         external("tool", binary / path, root)
     for path in ("cabal/config", "cabal/packages", "cabal/store", ".ghcup",

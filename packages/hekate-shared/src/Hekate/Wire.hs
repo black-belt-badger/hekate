@@ -151,6 +151,8 @@ validToken _ = False
 -- only. July gives the optional notification subscription ID a type.
 cancellation :: Revision -> Value -> Maybe Value
 cancellation rev v = do
+  if field "jsonrpc" v == Just (String "2.0") && field "method" v == Just (String "notifications/cancelled")
+     && field "id" v == Nothing then pure () else Nothing
   Object p <- field "params" v
   i <- KM.lookup "requestId" p
   let reason = case KM.lookup "reason" p of

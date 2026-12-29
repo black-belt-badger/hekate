@@ -84,7 +84,7 @@ triage	PASS regression metadata 56
 triage	PASS regression edges 46
 triage	PASS regression joint 12
 triage	PASS regression limits 43
-triage	PASS regression repeated headers 50
+triage	PASS regression repeated headers 54
 triage	PASS regression terminal refusals 20
 triage	PASS regression HTTP fields 32
 triage	PASS regression approved writes 6

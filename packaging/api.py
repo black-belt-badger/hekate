@@ -9,7 +9,7 @@ import sys
 
 from projects import projects
 
-tag, work, store, out = map(Path, sys.argv[1:])
+tag, work, store, out = (Path(arg).resolve() for arg in sys.argv[1:])
 version = subprocess.check_output(["ghc", "--numeric-version"], text=True).strip()
 settings = ["--interactive", "-ignore-dot-ghci", "-v0", "-i", "-hide-all-packages",
             "-dppr-cols=1000000", "-fprint-explicit-foralls", "-fprint-explicit-kinds"]

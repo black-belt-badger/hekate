@@ -128,9 +128,9 @@ from pathlib import Path
 import json, sys
 out = Path(sys.argv[1])
 repeated = list(map(json.loads, (out/"repeated.jsonl").read_text().splitlines()))
-assert len(repeated) == len({(r["phase"],r["case"]) for r in repeated}) == 50
-assert sum((r["status"],r["code"]) == (400,-32020) for r in repeated) == 45
-print("PASS regression repeated headers 50")
+assert len(repeated) == len({(r["phase"],r["case"]) for r in repeated}) == 54
+assert sum((r["status"],r.get("code")) == (400,-32020) for r in repeated) == 45
+print("PASS regression repeated headers 54")
 refusals = list(map(json.loads, (out/"refusals.jsonl").read_text().splitlines()))
 assert len(refusals) == len({(r["date"],r["via"],r["case"]) for r in refusals}) == 20
 assert all(len(set(r["terminal"])) == 2 for r in refusals)

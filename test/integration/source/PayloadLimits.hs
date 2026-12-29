@@ -108,7 +108,7 @@ main = do
             Left e -> not expire && fromException e==Just ThreadKilled && phase==Terminated Interrupted
             Right a -> expire && failure a==Just Deadline && phase==Terminated Deadline
       record ("primary and settled receipt "++show (broken,expire))
-        (primary && evidence row==PossiblyIssued && not (pending row) && cause row==Just Interrupted)
+        (primary && evidence row==PossiblyIssued && not (pending row) && cause row==Just (if expire then Deadline else Interrupted))
       if broken then record "failed cancellation observed separately" (fault==Just D.ControlWriteFailed)
         else do
           cancelled <- C.hGetLine down

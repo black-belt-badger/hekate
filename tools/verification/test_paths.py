@@ -19,6 +19,7 @@ def check(root, out):
     base.update(HOME=str(root.parent / "home with spaces"), ZEROSHOT_TOOLS=str(root.parent / "tools"))
     expected = Path(base["HOME"]) / ".cache/hekate"
     assert settings(root, base, "")["HEKATE_CACHE"] == expected
+    assert settings(root, base, root / ".." / "sibling")["out"] == root.parent / "sibling"
     command = ["/bin/bash", "tools/verify-release", "bootstrap"]
     for path in [never, alias / never.name]:
         for name in ("HEKATE_CACHE", "XDG_CACHE_HOME", "ZEROSHOT_TOOLS", "TMPDIR", "evidence"):

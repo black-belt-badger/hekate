@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from . import collect
+from .backend import groups, load_model, solve
 from .cases import inventory
 from .collect import validate
 
@@ -85,6 +86,50 @@ class IntakeWitness(unittest.TestCase):
 
 
 class FairnessWitness(unittest.TestCase):
+    def test_group_order(self):
+        by_id = {c["id"]: c for c in inventory()}
+        work = Path(self.enterContext(TemporaryDirectory()))
+        pairs = [("check/none", "check/success"), ("reviewed/none", "reviewed/first")]
+        cases = [by_id[key] for pair in pairs for key in pair]
+        ir, versions, errors = collect.typecheck(work, cases)
+        self.assertFalse(errors)
+        for group in groups(cases):
+            baseline, companion = group
+            with self.subTest(baseline=baseline["id"]):
+                first, _ = solve(group, ir)
+                later, seconds = solve([companion, baseline], ir)
+                self.assertEqual(first.summary, later.summary)
+                for case in group:
+                    result = collect.observation(case, later, seconds, versions)
+                    validate(case, result, later.model, later.hidden)
+        graph, seconds = solve([by_id["check/success"]], ir)
+        self.assertNotIn("withoutFairness", graph.summary)
+        case = by_id["check/success"]
+        validate(case, collect.observation(case, graph, seconds, versions), graph.model, graph.hidden)
+
+    def test_invalid_case_constants(self):
+        work = Path(self.enterContext(TemporaryDirectory()))
+        case = next(c for c in inventory() if c["id"] == "reviewed/none")
+        ir, _, errors = collect.typecheck(work, [case])
+        self.assertFalse(errors)
+        constants = case["obligations"]["constants"]
+        valid = dict(constants)
+        for key, value, message in (
+            ("MaxRetyr", 1, "unknown constants MaxRetyr"),
+            ("Reviewed", True, "runner supplies constants Reviewed"),
+            ("MaxRetry", None, "missing constants MaxRetry"),
+            ("MaxRetry", True, "constant MaxRetry requires int"),
+        ):
+            with self.subTest(message=message):
+                constants.clear()
+                constants.update(valid)
+                if value is None:
+                    del constants[key]
+                else:
+                    constants[key] = value
+                with self.assertRaisesRegex(ValueError, rf"reviewed/none \(Interaction\): {message}"):
+                    load_model(case, ir)
+
     def test_retained_control_requires_violation(self):
         work = Path(self.enterContext(TemporaryDirectory()))
         case = next(c for c in inventory() if c["id"] == "check/none")

@@ -29,7 +29,7 @@ def assertions(lines):
         if line.startswith("PASS "):
             yield re.sub(r"(?<=live bytes )\(\d+,\d+,\d+\)$", "(measurements)", line)
         elif re.match(r"^(history|offer|child|worker-heap)-[01] ", line):
-            yield re.sub(r"(,\d+){2,}\)$", ",measurements)", line)
+            yield re.sub(r"(,-?\d+){2,}\)$", ",measurements)", line)
 
 
 def catalog(out):

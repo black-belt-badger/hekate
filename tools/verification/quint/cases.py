@@ -7,6 +7,7 @@ import re
 TOTALS = dict(check=17, reviewed=31, admission=27, intake=14, delivery=14,
               owner=15, receipt=13, response=18, cleanup=11, history=50)
 PROGRESS = ["Claimed", "Sealed", "Leaving", "Returning"]
+FAIRNESS_BASELINES = {"check/none", "reviewed/none"}
 
 
 def properties(case):

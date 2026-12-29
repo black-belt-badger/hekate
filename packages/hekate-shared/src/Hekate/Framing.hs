@@ -2,6 +2,7 @@
 module Hekate.Framing (readFrame, readFrameUpTo, writeFrame) where
 
 import Control.Concurrent (threadDelay)
+import Control.Exception (onException)
 import Control.Monad (when)
 import qualified Data.ByteString as B
 import Data.IORef
@@ -14,7 +15,7 @@ readFrame = readFrameUpTo maxFrame
 
 readFrameUpTo :: Int -> Handle -> IO (IO (Maybe B.ByteString))
 readFrameUpTo limit h = do
-  buffer <- newIORef B.empty
+  buffer <- newIORef (Just B.empty)
   let next n chunks chunk = do
         let (prefix,rest) = B.break (==10) chunk
             size = n + B.length prefix
@@ -24,9 +25,13 @@ readFrameUpTo limit h = do
           if B.null more then if size == 0 then pure Nothing else fail "partial frame"
           else next size (prefix:chunks) more
         else do
-          writeIORef buffer (B.tail rest)
+          writeIORef buffer (Just (B.tail rest))
           pure (Just (B.concat (reverse (prefix:chunks))))
-  pure (readIORef buffer >>= next 0 [])
+  pure $ do
+    buffered <- readIORef buffer
+    case buffered of
+      Nothing -> fail "frame reader closed after error"
+      Just chunk -> next 0 [] chunk `onException` writeIORef buffer Nothing
 
 writeFrame :: Handle -> B.ByteString -> IO ()
 writeFrame h b = pump (b <> "\n")

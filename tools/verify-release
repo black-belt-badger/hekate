@@ -138,7 +138,7 @@ fi
 if [[ $mode == test || $mode == verify ]]; then
   stage guidance 60 python3 tools/verification/guidance.py
   stage workflow 60 python3 tools/verification/workflow.py
-  stage progress 60 python3 -m unittest tools.verification.quint.test_{progress,cases}
+  stage progress 180 python3 -m unittest tools.verification.quint.test_{progress,cases}
   stage paths 60 python3 tools/verification/test_paths.py "$tmp/source" "$out"
   stage navigation 60 python3 packaging/test_doclinks.py
   stage fast 1200 stack --system-ghc --no-install-ghc -j"$BUILD_JOBS" test

@@ -7,6 +7,7 @@ import qualified Data.ByteString as B
 import Data.IORef
 import qualified Data.Text as T
 import Main (Kept(Pick),live,inspect)
+import HeapDelta (liveDelta)
 import Hekate.Shared
 import Hekate.Client hiding (Settings(..))
 import Hekate.Shape (textField)
@@ -69,5 +70,5 @@ main = do
   forM_ kept inspect
   after <- live
   forM_ kept inspect
-  print (July2026,via,mode,source,storage,before-start,after-start)
+  print (July2026,via,mode,source,storage,liveDelta start before,liveDelta start after)
   unless (before < start+5000000 && after < start+5000000) (fail "retained review buffer")

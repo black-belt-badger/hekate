@@ -124,11 +124,26 @@ def weak_fairness(decls, reviewed):
     return "AdvanceR" if reviewed else "Advance"
 
 
-def compile_model(path, constants):
+def compile_model(path, constants, case_id):
     ir = json.loads(path.read_text())
     assert ir["stage"] == "typechecking" and not ir.get("errors")
     module, = ir["modules"]
     decls = module["declarations"]
+    context = f"{case_id} ({module['name']})"
+    declared = {d["name"]: d["typeAnnotation"]["kind"] for d in decls if d["kind"] == "const"}
+    unknown = constants.keys() - declared.keys()
+    missing = declared.keys() - constants.keys()
+    problems = []
+    if unknown:
+        problems.append(f"unknown constants {', '.join(sorted(unknown))}")
+    if missing:
+        problems.append(f"missing constants {', '.join(sorted(missing))}")
+    if problems:
+        raise ValueError(f"{context}: {', '.join(problems)}")
+    scalar_types = {"int": int, "bool": bool, "str": str}
+    for name, kind in declared.items():
+        if type(constants[name]) is not scalar_types.get(kind):
+            raise ValueError(f"{context}: constant {name} requires {kind}")
     types = {d["name"]: d["type"] for d in decls if d["kind"] == "typedef"}
     fields = [field["fieldName"] for field in types["S"]["fields"]["fields"]]
     scope = dict(State=namedtuple("State", fields), at=at, replace=replace, reduce=reduce)
@@ -152,9 +167,7 @@ def compile_model(path, constants):
                 p, q = (expression(arg, functions) for arg in expr["args"])
                 lines[name] = f"def q_{name}(q_machine): return ({p}, {q})"
         elif decl["kind"] == "const":
-            value = constants[name]
-            assert type(value) is {"int": int, "bool": bool, "str": str}[decl["typeAnnotation"]["kind"]]
-            scope["q_"+name] = value
+            scope["q_"+name] = constants[name]
             bindings[name] = f'const {name}: {decl["typeAnnotation"]["kind"]}'
         elif decl["kind"] == "def":
             node = decl["expr"]
