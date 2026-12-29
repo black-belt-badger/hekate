@@ -19,6 +19,7 @@ test-suite hekate-test
   main-is: Spec.hs
   other-modules:
       InteractionSpec
+      MirrorsSpec
       ShapeSpec
       Paths_hekate_tests
   autogen-modules:

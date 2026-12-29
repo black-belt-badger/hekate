@@ -7,9 +7,11 @@ and checks the tag commit. See `summary.txt`, `run.log` and `source.sha256`
 in the printed external directory. The default worker counts are
 `BUILD_JOBS=2 EXEC_JOBS=2`. Each may be 1. Models run before executable tests.
 Each executable runner has one hour, with shorter per-probe limits in the scripts.
-Bootstrap has 90 minutes, the model stage 60 minutes, fast tests 20 minutes,
+Bootstrap has 90 minutes, metadata checks 10 minutes, fast tests 20 minutes,
 controls and package checks 30 minutes each and the executable pool 180 minutes.
-The outer CI job deadline is 300 minutes. Timeouts fail the run.
+The model suite has 60 minutes. Its wrapper allows one extra minute for startup
+and cleanup. The 300-minute CI deadline covers the entire job and can expire
+before an individual stage reaches its limit. Timeouts fail the run.
 
 [The Linux deadline supervisor](../../tools/verification/deadline.py) gives each stage
 and mutation trial a separate session and temporary directory.
@@ -51,7 +53,8 @@ Run `python3 -B tools/verification/evidence.py DIRECTORY verify` from the root.
 The audit typechecks the checkout's Quint sources in a temporary directory.
 It replays the saved safety traces and fairness-control prefixes with each
 case's parameters, checking initial states, labelled steps and endpoints.
-The saved compiler output is for inspection.
+Every saved `withoutFairness` control must report `violated` and show a
+replayable stuttering counterexample. The saved compiler output is for inspection.
 
 ## Executable correspondence
 

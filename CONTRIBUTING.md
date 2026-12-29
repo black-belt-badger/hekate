@@ -48,7 +48,7 @@ location or use the printed temporary directory.
 
 | Command from the root | Purpose |
 | --- | --- |
-| `./tools/verify-release bootstrap` | Check prerequisites, fetch missing tools, prepare both dependency stores |
+| `./tools/verify-release bootstrap` | Check prerequisites, fetch missing tools, prepare both dependency stores and verify generated Cabal files and the Stack lock |
 | `./tools/verify-release test` | Validate guidance, run Stack test, exercise discovery and replay in a disposable copy |
 | `./tools/verify-release package` | Check archives, plans, installed API and isolated consumers |
 | `./tools/verify-release verify` | Run all Quint cases before fast checks, packaging and every imported runner |
