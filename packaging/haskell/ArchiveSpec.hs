@@ -9,9 +9,9 @@ import Control.Monad (forM_, void)
 import Data.Bits ((.&.))
 import qualified Data.ByteString.Lazy as L
 import Data.List (isInfixOf)
-import System.Directory (createDirectory, doesDirectoryExist)
+import System.Directory (copyFile, createDirectory, createDirectoryIfMissing, doesDirectoryExist)
 import System.Environment (getEnv, getEnvironment)
-import System.FilePath ((</>))
+import System.FilePath ((</>), takeDirectory)
 import System.IO.Error (ioeGetErrorString)
 import System.IO.Temp (withSystemTempDirectory)
 import System.Posix.Files (fileMode, getFileStatus, setFileMode)
@@ -62,7 +62,18 @@ main = do
         fixture work $ map (\e -> if named run e then e {Entry.entryPermissions = 0o644}
                                   else if named peer e then e {Entry.entryPermissions = 0o2011} else e)
         let dest = work </> "triage"
-        _ <- unpack root work "triage" dest
+        let source = work </> "checkout"
+            inventory = "packaging/inventory/triage.txt"
+            triage = "examples/triage"
+        createDirectoryIfMissing True (takeDirectory (source </> inventory))
+        copyFile (root </> inventory) (source </> inventory)
+        paths <- lines <$> readFile (root </> inventory)
+        forM_ paths $ \path -> do
+          let src = source </> triage </> path
+          createDirectoryIfMissing True (takeDirectory src)
+          copyFile (root </> triage </> path) src
+          setFileMode src (if path == "run.sh" then 0o755 else 0o644)
+        _ <- unpack source work "triage" dest
         forM_ [("run.sh", 0o600), ("peer.py", 0o700)] $ \(name, mode) -> do
           actual <- getFileStatus (dest </> name)
           fileMode actual .&. 0o7777 `shouldBe` mode
