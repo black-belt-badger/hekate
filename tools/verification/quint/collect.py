@@ -10,7 +10,7 @@ import sys
 import traceback
 
 from .backend import groups, load_model, parameters, solve
-from .cases import PROGRESS, inventory, properties
+from .cases import FAIRNESS_BASELINES, PROGRESS, inventory, properties
 from .replay import publication, replay
 
 
@@ -74,7 +74,7 @@ def validate(case, result, model=None, hidden=()):
             replay(case, model, hidden, path, name)
             if case["model"].startswith("Shutdown"):
                 publication(case, path, name)
-    if key in ("check/none", "reviewed/none") or "withoutFairness" in stats:
+    if key in FAIRNESS_BASELINES or "withoutFairness" in stats:
         control = stats.get("withoutFairness", {})
         outcome = control.get("result", "missing")
         if outcome != "violated":

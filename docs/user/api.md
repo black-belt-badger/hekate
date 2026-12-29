@@ -184,6 +184,8 @@ engine authors. Its definition patterns are read-only and its key accessor
 cannot manufacture a key. Construct values with `structured`, `display` and
 `vendorKey`.
 
+### HTTP session cleanup
+
 For November HTTP adapters, `httpSessionConnection` accepts a disposal action
 of type `Maybe Text -> IO ()`. The client retains the accepted session ID
 before sending readiness and clears it on a session-expiring 404. Disposal can

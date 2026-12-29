@@ -5,7 +5,7 @@ from time import monotonic
 
 from .explore import Graph, project, signature
 from .ir import compile_model
-from .cases import PROGRESS
+from .cases import FAIRNESS_BASELINES, PROGRESS
 from .safety import shutdown
 
 EXTRA = "remote bound seen outcome settled bad receipt".split()
@@ -16,11 +16,21 @@ ENVIRONMENT = {"Grant", "Start", "Discard", "Leave", "Rotate", "Refuse"}
 
 def parameters(case):
     model = case["model"]
-    constants = dict(case["obligations"]["constants"], Mutation=case["mutation"] or "")
-    constants.update(Reviewed=model == "Reviewed", Owner=model == "Owner")
+    name = MODELS.get(model, model)
+    supplied = case["obligations"]["constants"]
+    injected = {}
+    if name in {"Admission", "Cleanup", "Interaction", "Receipt", "Response", "Shutdown"} or case["mutation"]:
+        injected["Mutation"] = case["mutation"]
+    if name == "Interaction":
+        injected["Reviewed"] = model == "Reviewed"
+    if name == "Delivery":
+        injected["Owner"] = model == "Owner"
     if model == "Shutdown":
-        constants.update(StopFirst=False, ReleaseResult="", StopResult="", DisposeResult="")
-    return MODELS.get(model, model), constants
+        injected.update(StopFirst=False, ReleaseResult="", StopResult="", DisposeResult="")
+    conflicts = supplied.keys() & injected.keys()
+    if conflicts:
+        raise ValueError(f"{case['id']} ({name}): runner supplies constants {', '.join(sorted(conflicts))}")
+    return name, supplied | injected
 
 
 def groups(cases):
@@ -41,7 +51,7 @@ PREDICATES = {
 }
 
 
-def fairness(g, key, checks):
+def fairness(g, key, checks, baseline):
     """Match both enabledness and occurrence of the whole nonstuttering action."""
     relation = checks["fairness"]
     assert g.model["Fair"] == relation, (key, relation)
@@ -55,7 +65,7 @@ def fairness(g, key, checks):
     assert clauses == checks["temporal"], (key, "expected", checks["temporal"], "observed", clauses)
     for clause in clauses:
         g.progress(clause, expected=PREDICATES[clause])
-    if key in ("check/none", "reviewed/none"):
+    if baseline:
         # Fairness filters infinite paths, never initial states or successors.
         # Solve the *same* graph again with only that suffix constraint removed.
         control = g.progress(PROGRESS[0], fairness=False)
@@ -65,7 +75,7 @@ def fairness(g, key, checks):
 
 def load_model(case, directory):
     name, constants = parameters(case)
-    model = compile_model(directory / (name+".json"), constants)
+    model = compile_model(directory / (name+".json"), constants, case["id"])
     hidden = {"Interaction": EXTRA, "Delivery": OWNER}.get(case["model"], ())
     return model, hidden
 
@@ -82,7 +92,8 @@ def solve(cases, directory):
         for case in cases:
             shutdown(case, model)
     if checks["fairness"]:
-        fairness(g, first["id"], checks)
+        baseline = any(case["id"] in FAIRNESS_BASELINES for case in cases)
+        fairness(g, first["id"], checks, baseline)
     assert len(g.edges) == len(g.states)
     g.summary["sha256"] = signature((project(s) for s in g.states), g.initial, g.edges)
     seconds = monotonic()-start

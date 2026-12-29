@@ -40,7 +40,7 @@ def inspect(archive, name):
         source = roots[name] / entry
         data = archive.extractfile(member).read()
         assert not source.is_symlink() and data == source.read_bytes(), raw
-        verified[entry] = data
+        verified[entry] = data, 0o700 if member.mode & 0o111 else 0o600
     assert sorted(verified) == expected, (name, set(expected) - verified.keys())
     return verified
 
@@ -55,12 +55,11 @@ def unpack(record, name, directory):
         verified = inspect(archive, name)
     directory.mkdir()
     inventory = []
-    for entry, content in sorted(verified.items()):
+    for entry, (content, mode) in sorted(verified.items()):
         target = directory / entry
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
-        if (roots[name] / entry).stat().st_mode & 0o111:
-            target.chmod(0o700)
+        target.chmod(mode)
         inventory.append(dict(path=entry, bytes=len(content), sha256=sha256(content).hexdigest()))
     return dict(archive=path.name, bytes=len(data), sha256=digest, inventory=inventory)
 

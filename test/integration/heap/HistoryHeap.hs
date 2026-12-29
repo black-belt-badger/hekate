@@ -10,6 +10,7 @@ import Data.Word (Word64)
 import GHC.Stats
 import System.Environment (getArgs)
 import System.Mem (performMajorGC)
+import HeapDelta (liveDelta)
 import Hekate.Shared
 import Hekate.Client hiding (Settings(..))
 import Hekate.Shape (noArguments,textField)
@@ -66,5 +67,5 @@ main = do
   forM_ kept (inspect missing)
   after <- live
   forM_ kept (inspect missing)
-  print (rev,via,kind,storage,start,before,after,before-start,after-start)
+  print (rev,via,kind,storage,start,before,after,liveDelta start before,liveDelta start after)
   unless (before < start+5000000 && after < start+5000000) (fail "retained schema buffers")
