@@ -1,0 +1,101 @@
+path	phase	role	caller	inputs	outputs	failure	destination	owner
+examples/triage/peer.py	installed	runtime peer	Transport.hs stdio, Triage guide and verify.sh harness	date, binding, queue, JSON requests	stdio replies, HTTP responses and SQLite rows	protocol refusal or inconsistent durable assignment	Triage #59	Triage
+examples/triage/post.py	installed	runtime helper	Transport.hs POST and DELETE	port, request or session ID	status and response bytes	missing status or malformed HTTP entity	Triage #59	Triage
+packages/hekate-server/examples/red.py	package	peer	packaging/quickstart.py via root/client guide and server guide	Red executable, both protocol dates	quick-start.log	wrong colour, refusal, invalid params or unclean EOF	Red #52 and wire #58	Server
+packaging/api.py	package	driver	packaging/package.sh	installed projects, import tag and package database	API dumps, diffs and purchase.log	public module, instance or type drift	installed #57	Packaging
+packaging/archives.py	package	driver	packaging/package.sh	four tarballs, inventories and import tag	inventory JSON and extracted trees	unsafe member, changed contents, modes or links	sdist #56	Packaging
+packaging/consumer/booking.py	verify	driver	packaging/consumer/installed.sh	Booking at N1 and N4	booking-{1,4}.jsonl	second signal interrupts handler cleanup	installed #57	Consumers
+packaging/consumer/callback_results.py	verify	driver	packaging/consumer/installed.sh	Decisions-0-1.log	Decisions verdict	wrong callback outcome or ordering	installed #57	Consumers
+packaging/consumer/cancel_metadata.py	verify	driver	packaging/consumer/installed.sh	CancelHost at N1 and N4	cancel_metadata-{1,4}.jsonl	incorrect cancellation metadata or release order	installed #57	Consumers
+packaging/consumer/conversations.py	package/verify	driver	api.py and installed.sh	Buyer and Seller processes	purchase.log and installed.log	mismatched buyer and seller frames or outcome	installed #57	Consumers
+packaging/consumer/owner_scope.py	verify	driver	packaging/consumer/installed.sh	OwnerScope pipes	owner.jsonl	incorrect nested cleanup order	installed #57	Consumers
+packaging/consumer/readiness.py	verify	driver	packaging/consumer/installed.sh	ReadyHost at N1 and N4	readiness-{1,4}.jsonl	premature November admission	installed #57	Consumers
+packaging/doclinks.py	test/package	module	archives.py, guidance.py and test_doclinks.py	rendered Markdown, source and archive paths	resolved targets or assertion	broken local link or anchor	sdist #56	Packaging
+packaging/projects.py	package/verify	driver	package.sh, installed.sh, triage/verify.sh and api.py	archive set and requested project names	isolated builds, roots, inputs and plans	wrong installed closure or package origin	sdist #56	Packaging
+packaging/quickstart.py	package	driver	packaging/package.sh	root guide and extracted client, server and Triage	quick-start.log, try.log and dated stdio traces	guide divergence, wrong receipt or stored row	installed #57	Packaging
+packaging/test_archives.py	package	driver	packaging/package.sh	synthetic archive variants	archive control verdict	acceptance of invalid modes or shell entry	sdist #56	Packaging
+packaging/test_doclinks.py	test/package	driver	verify-release and packaging/package.sh	synthetic guides and archive links	navigation control verdict	missed guide, link or bundled example fault	sdist #56	Packaging
+test/integration/source/fixtures/public.py	verify	fixture	test/integration/source.sh	legacy public client and server	legacy.log	wrong correlation, effect count or reconciliation	wire #58	Wire
+test/integration/triage/admission.py	verify	driver	test/integration/triage/verify.sh	dated queue endpoints and raw messages	admission.jsonl	invalid message changes durable state	Triage #59	Triage
+test/integration/triage/arguments.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	arguments.jsonl	literal arguments misparsed as runtime options	Triage #59	Triage
+test/integration/triage/controlled_peer.py	verify	fixture	probe.py	packaged Peer and selected fault	controlled replies and trace	wrong handling of perturbed peer results	Triage #59	Triage
+test/integration/triage/diagnostics.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	diagnostics.jsonl	ambiguous partial read or refusal	Triage #59	Triage
+test/integration/triage/exercise.py	verify	driver	verify.sh and contributor replay	extracted queue and installed CLI	results.jsonl and traces	wrong claim, recovery or approval state	Triage #59	Triage
+test/integration/triage/expiry.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	expiry.jsonl	first expiry masks sibling result	Triage #59	Triage
+test/integration/triage/lifetime.py	verify	driver	test/integration/triage/verify.sh	peer, CLI and abandoned handshakes	lifetime.jsonl	leaked or misused HTTP session	Triage #59	Triage
+test/integration/triage/limits.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	limits.jsonl	incorrect row bound or argv interpretation	Triage #59	Triage
+test/integration/triage/lookup.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	lookup.jsonl and joint.jsonl	joint read, version or mixed-writer disagreement	Triage #59	Triage
+test/integration/triage/negotiation.py	verify	driver	test/integration/triage/verify.sh	peer, dates and raw requests	negotiation.jsonl	invalid protocol negotiation accepted	Triage #59	Triage
+test/integration/triage/offer_clock.py	verify	driver	test/integration/triage/verify.sh	Peer and controlled clock	offer-clock.jsonl	offer expiry depends on subsecond phase	Triage #59	Triage
+test/integration/triage/padding.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	padding.jsonl	response padding changes the verdict	Triage #59	Triage
+test/integration/triage/probe.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	controls.jsonl	incorrect consent or duplicate operation	Triage #59	Triage
+test/integration/triage/queueops.py	verify	module	diagnostics, expiry, padding, relay and retirement modules	extracted queue and installed CLI	seeded queue, managed endpoint and decoded records	setup or endpoint failure	Triage #59	Triage
+test/integration/triage/receipt.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	receipts.jsonl	receipt disagrees with approved intent	Triage #59	Triage
+test/integration/triage/receipt_peer.py	verify	fixture	receipt.py	packaged Peer and receipt scenario	altered or traced replies	acceptance of altered assignments	Triage #59	Triage
+test/integration/triage/refusals.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	refusals.jsonl	different terminal and redirected decisions	Triage #59	Triage
+test/integration/triage/relay.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	relay.jsonl	final CLI request alters field semantics	Triage #59	Triage
+test/integration/triage/repeated.py	verify	driver	test/integration/triage/verify.sh	live HTTP queue and repeated fields	repeated.jsonl	duplicate required fields accepted	Triage #59	Triage
+test/integration/triage/restart.py	verify	driver	verify.sh and contributor replay	extracted queue and installed CLI	restart.jsonl	lost reply causes duplicate write	Triage #59	Triage
+test/integration/triage/retirement.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	retirement.jsonl	eviction disrupts pending handshakes	Triage #59	Triage
+test/integration/triage/roundtrip.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	roundtrip.jsonl	stored row differs from approved intent	Triage #59	Triage
+test/integration/triage/scenarios.py	verify	fixture	exercise, diagnostics, refusals, roundtrip and restart modules	packaged Peer and selected scenario	fault responses and trace	missed interrupt, refusal or lost reply	Triage #59	Triage
+test/integration/triage/wire.py	verify	driver	test/integration/triage/verify.sh	raw pipe and HTTP traffic to packaged queue	wire.jsonl	wrong notification, status or protocol response	Triage #59	Triage
+test/integration/wire/agreement_release.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	agreement_release.jsonl	agreement release or acknowledgement error	wire #58	Wire
+test/integration/wire/boundaries.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	boundaries.jsonl	HTTP framing error at socket boundary	wire #58	Wire
+test/integration/wire/cache_lifetime.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	cache_lifetime.jsonl	stale cache, writer or cancellation state	wire #58	Wire
+test/integration/wire/capacity.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	capacity.jsonl	incorrect refusal above capacity	wire #58	Wire
+test/integration/wire/generation_progress.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	generation_progress.jsonl	generation, tariff or progress token mismatch	wire #58	Wire
+test/integration/wire/heads.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	heads.jsonl	wrong HTTP head handling by relay or client	wire #58	Wire
+test/integration/wire/http_cases.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	http_cases.jsonl	wrong HTTP request or response routing	wire #58	Wire
+test/integration/wire/methods.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	methods.jsonl	GET or DELETE corrupts following list	wire #58	Wire
+test/integration/wire/operation_lifecycle.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	operation_lifecycle.jsonl	incorrect operation transition or cleanup	wire #58	Wire
+test/integration/wire/owner_handoff.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	roots.jsonl and owner_handoff.jsonl	root or terminal handoff disagreement	wire #58	Wire
+test/integration/wire/payload_limits.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	payload_limits.jsonl	size, depth or priority bound ignored	wire #58	Wire
+test/integration/wire/peer.py	verify	peer	test/integration/source.sh	compiled quote peer and synthetic frames	peer.jsonl	independent protocol transcript mismatch	wire #58	Wire
+test/integration/wire/relay.py	verify	module	peer.py, boundaries.py, heads.py, http_cases.py and stream.py	Haskell client and synthetic HTTP replies	loopback exchange	bad request forwarding or response framing	wire #58	Wire
+test/integration/wire/reverse.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	reverse.jsonl	ping while awaiting reply misrouted	wire #58	Wire
+test/integration/wire/shared/edges.py	verify	driver	source.sh and triage/verify.sh	quote and queue services	edges.jsonl	readiness or ordering fault	wire #58	Wire
+test/integration/wire/shared/fields.py	verify	driver	source.sh and triage/verify.sh	both services and raw headers	fields.jsonl	field-line interpretation mismatch	wire #58	Wire
+test/integration/wire/shared/http_fields.py	verify	driver	source.sh and triage/verify.sh	both services and relay	http-fields.jsonl	HTTP relay and server disagree	wire #58	Wire
+test/integration/wire/shared/metadata.py	verify	driver	source.sh and triage/verify.sh	both services and request metadata	metadata.jsonl	bad metadata accepted or write lost	wire #58	Wire
+test/integration/wire/shared/versions.py	verify	driver	source.sh and triage/verify.sh	both services and synthetic clients	versions.jsonl	invalid date negotiation	wire #58	Wire
+test/integration/wire/stdio_cases.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	stdio_cases.jsonl	ID collision with outstanding call	wire #58	Wire
+test/integration/wire/stream.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	stream.jsonl	stream event parsing or forwarding error	wire #58	Wire
+test/integration/wire/wire.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	regression.jsonl	incorrect synthetic peer exchange	wire #58	Wire
+test/integration/wire/wire_cases.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	wire_cases.jsonl	bad notification or cancellation behavior	wire #58	Wire
+test/integration/wire/wire_helpers.py	verify	driver/module	source.sh and importing wire probes	compiled quote peer and synthetic frames	wire_helpers.jsonl	framing or stdio/HTTP regression	wire #58	Wire
+test/integration/wire/work_retention.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	work_retention.jsonl	wrong retention or one-use behavior	wire #58	Wire
+test/mutations/mutate-agreement-release.py	verify	driver	tools/verification/runners.py	private source, mutation and passing control	mutate-agreement-release/executions.jsonl and numbered logs	agreement or child release survives (4)	mutation #60	Mutation
+test/mutations/mutate-approval-binding.py	verify	driver	tools/verification/runners.py	private source, mutation and passing control	mutate-approval-binding/executions.jsonl and numbered logs	approval or preparation fault survives (6)	mutation #60	Mutation
+test/mutations/mutate-cache-lifetime.py	verify	driver	tools/verification/runners.py	private source, mutation and passing control	mutate-cache-lifetime/executions.jsonl and numbered logs	cache or cancellation fault survives (8)	mutation #60	Mutation
+test/mutations/mutate-cleanup-catalogue.py	verify	driver	tools/verification/runners.py	private source, mutation and passing control	mutate-cleanup-catalogue/executions.jsonl and numbered logs	catalogue or notification fault survives (5)	mutation #60	Mutation
+test/mutations/mutate-cleanup.py	verify	driver	tools/verification/runners.py	private source, mutation and passing control	mutate-cleanup/executions.jsonl and numbered logs	cleanup or disposal fault survives (4)	mutation #60	Mutation
+test/mutations/mutate-client.py	verify	driver	tools/verification/runners.py	private source, mutation and passing control	mutate-client/executions.jsonl and numbered logs	correlation, deadline or grant fault survives (8)	mutation #60	Mutation
+test/mutations/mutate-generation-progress.py	verify	driver	tools/verification/runners.py	private source, mutation and passing control	mutate-generation-progress/executions.jsonl and numbered logs	generation or progress fault survives (3)	mutation #60	Mutation
+test/mutations/mutate-handoff-release.py	verify	driver	tools/verification/runners.py	private source, mutation and passing control	mutate-handoff-release/executions.jsonl and numbered logs	handoff or promotion fault survives (3)	mutation #60	Mutation
+test/mutations/mutate-nested-cleanup.py	verify	driver	tools/verification/runners.py	private source, mutation and passing control	mutate-nested-cleanup/executions.jsonl and numbered logs	depth-two cleanup fault survives (1)	mutation #60	Mutation
+test/mutations/mutate-payload-limits.py	verify	driver	tools/verification/runners.py	private source, mutation and passing control	mutate-payload-limits/executions.jsonl and numbered logs	payload or result bound fault survives (5)	mutation #60	Mutation
+test/mutations/mutate-terms-metadata.py	verify	driver	tools/verification/runners.py	private source, mutation and passing control	mutate-terms-metadata/executions.jsonl and numbered logs	terms or clock fault survives (4)	mutation #60	Mutation
+test/mutations/mutate-wire.py	verify	driver	tools/verification/runners.py	private source, mutation and passing control	mutate-wire/executions.jsonl and numbered logs	router or wire fault survives (3)	mutation #60	Mutation
+test/mutations/mutate-work-retention.py	verify	driver	tools/verification/runners.py	private source, mutation and passing control	mutate-work-retention/executions.jsonl and numbered logs	one-use or retention fault survives (4)	mutation #60	Mutation
+test/mutations/mutate.py	verify	driver	tools/verification/runners.py	private source, mutation and passing control	mutate/executions.jsonl and numbered logs	runtime transition fault survives (13)	mutation #60	Mutation
+test/mutations/trial.py	test/verify	module	14 mutation drivers and runner_controls.py	compiler and witness commands	executions.jsonl and trial logs	compile error or timeout credited as detection	mutation #60	Mutation
+tools/verification/cases.py	verify	module	runners.py	runner records and expected identities	digest verdict	missing, duplicated or changed case identity	release #62	Verification
+tools/verification/deadline.py	all	supervisor	verify-release, models, runners.py, trial.py and runner_controls.py	timeout and child command	bounded exit and cleanup	hung stage or surviving descendant	release #62	Verification
+tools/verification/evidence.py	all	driver	tools/verify-release	source snapshot and release evidence	final evidence verdict	missing, empty or inconsistent artifacts	release #62	Verification
+tools/verification/graphs.py	all	driver	metadata.sh	Stack and Cabal plans	graph verdict	forbidden dependency or package closure	release #62	Verification
+tools/verification/guidance.py	test/verify	driver	verify-release and .agents/commands/check-patch.sh	local instructions, links and workflow	guidance.log	invalid agent entry, workflow or navigation	release #62	Verification
+tools/verification/paths.py	all	driver/module	verify-release, models, contributor setup and test_paths.py	environment, root and evidence path	quoted shell settings	unsafe external storage or tool path	release #62	Verification
+tools/verification/quint/backend.py	test/verify	module	collect.py and test_cases.py	typed Quint IR and cases	grouped solutions	unexpected safety or progress verdict	models #61	Models
+tools/verification/quint/cases.py	test/verify	module	collect.py and backend.py	cases.tsv and expected baselines	property inventory	unexpected configuration or witness set	models #61	Models
+tools/verification/quint/collect.py	test/verify	driver/module	tools/models, evidence.py and test_cases.py	Quint sources and case list	IR, results and versions	missing result or inconsistent model evidence	models #61	Models
+tools/verification/quint/explore.py	test/verify	module	backend.py, replay.py and test_progress.py	successors and initial states	labelled graph and traces	reachable violation or failed progress	models #61	Models
+tools/verification/quint/ir.py	test/verify	module	backend.py	typechecked IR	executable model	unsupported operator or incorrect model evaluation	models #61	Models
+tools/verification/quint/replay.py	test/verify	module	collect.py	saved paths and operators	replay verdict	invalid witness or publication path	models #61	Models
+tools/verification/quint/safety.py	test/verify	module	backend.py and explore.py	executed properties and states	fingerprint and shutdown verdict	missing check or shutdown violation	models #61	Models
+tools/verification/quint/test_cases.py	test/verify	control	verify-release unittest	mutated cases and results	progress.log	collector accepts invalid evidence	models #61	Models
+tools/verification/quint/test_progress.py	test/verify	control	verify-release unittest	small graphs	progress.log	incorrect liveness or fairness result	models #61	Models
+tools/verification/runner_controls.py	test/verify	driver	controls.sh	temporary stubs and real driver	runner-controls and controls.log	false compiler evidence, leaked child or swallowed error	release #62	Verification
+tools/verification/runners.py	verify	driver	tools/verify-release	private copies and expected markers	results.json, mutations.tsv and runner logs	wrong markers, counts, hashes or missed mutants	release #62	Verification
+tools/verification/test_paths.py	test/verify	driver	tools/verify-release	temporary paths and launchers	paths.log	accepted nested paths or symlink aliases	release #62	Verification
+tools/verification/workflow.py	test/verify	driver/module	verify-release and guidance.py	Linux YAML and mutated copies	workflow.log	broken checkout, execution or artifact contract	release #62	Verification

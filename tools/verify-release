@@ -136,6 +136,9 @@ if [[ $mode == verify ]]; then
   cd - >/dev/null
 fi
 if [[ $mode == test || $mode == verify ]]; then
+  if [[ $mode == test ]]; then
+    stage python-guard 1500 ./tools/python-guard/check
+  fi
   stage guidance 60 python3 tools/verification/guidance.py
   stage workflow 60 python3 tools/verification/workflow.py
   stage progress 180 python3 -m unittest tools.verification.quint.test_{progress,cases}
@@ -150,6 +153,7 @@ if [[ $mode == package || $mode == verify ]]; then
   cd - >/dev/null
 fi
 if [[ $mode == verify ]]; then
+  stage python-guard 1500 ./tools/python-guard/check "$out/pkg"
   stage runners 10800 python3 -u tools/verification/runners.py "$tmp/source" "$out"
 fi
 manifest | cmp - "$tmp/files"

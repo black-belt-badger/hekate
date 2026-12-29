@@ -96,6 +96,23 @@ for intentional distribution changes. Follow the [verification guide](docs/devel
 for deadlines and evidence and the [review procedure](.agents/agents/reviewer.md)
 for hosted acceptance. Only the owner decides merge or release.
 
+## Check the Python inventory
+
+After bootstrap, use the prepared shell above. Stage the intended tree and
+run the [guard](tools/python-guard/check) against the full target commit.
+Use a clean checkout for release evidence.
+
+```bash
+PYTHON_GUARD_BASE=$(git rev-parse origin/main) timeout 1500 ./tools/python-guard/check
+```
+
+Local runs default to HEAD. CI supplies the PR base or the previous main
+commit. Both test and verify run the guard and record the result in
+`python-guard.log`. The first run needs HTTPS access to GitHub for the
+[tools-only Stack pin](tools/python-guard/stack.yaml). No sibling clone is used.
+The [verification map](docs/developer/verification.md#python-inventory)
+explains the staged policy, exceptions and removal procedure.
+
 ## Replay Triage against the independent queue
 
 After bootstrap, use the prepared shell above. From the repository root, build
