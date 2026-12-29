@@ -407,14 +407,15 @@ def serve(peer):
 
         def do_POST(self):
             try:
-                lengths = self.headers.get_all("Content-Length", [])
+                headers = self.parsed_fields()
+                lengths = headers.get_all("Content-Length", [])
                 if len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdecimal():
                     return self.send_error(400)
                 n = int(lengths[0])
                 if self.path != "/mcp" or not 0 < n <= 1048576 or self.headers.get("Origin"):
                     return self.send_error(400)
                 req = decode(self.rfile.read(n))
-                status, extra, answer = peer.handle(req, self.parsed_fields())
+                status, extra, answer = peer.handle(req, headers)
             except Disconnected:
                 self.close_connection = True
                 return

@@ -205,7 +205,7 @@ The expected count is 31 November stdio, 32 November HTTP, 36 July stdio and 38 
 
 ## Repeated headers and terminal refusals
 
-- [Repeated fields](../../test/integration/triage/repeated.py) checks all three required July headers on read, offer, assignment, prompt and resource requests. Every refusal preserves the stored row and all outstanding offers. An ordinary follow-up then spends the offer once.
+- [Repeated fields](../../test/integration/triage/repeated.py) checks all three required July headers on read, offer, assignment, prompt and resource requests. Every refusal preserves the stored row and all outstanding offers. An ordinary follow-up then spends the offer once. The same runner accepts a single Content-Length with trailing space or tab and rejects duplicate lengths, including padded duplicates.
 - [Terminal refusals](../../test/integration/triage/refusals.py) changes only the title on each disallowed declaration, including a quoted name and embedded newline. Check the first terminal line and structured refusal, reject any prompt and observe only reads.
 
 ## Argument and storage bounds
