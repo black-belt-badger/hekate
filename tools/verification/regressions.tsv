@@ -76,7 +76,7 @@ triage	PASS regression argument and expiry checks
 triage	PASS regression controls 42
 triage	PASS regression receipts 24
 triage	PASS regression restart 2
-triage	PASS regression wire 38
+triage	PASS regression wire 50
 triage	PASS regression admission 154
 triage	PASS regression roundtrip 36
 triage	PASS regression lookup 56

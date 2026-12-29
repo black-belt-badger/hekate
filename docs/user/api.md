@@ -141,6 +141,8 @@ data Decision o = Finish (Reply o) | AskAgain Text
 
 `H.publish revision binding ttl definition mirror handler` accepts `i -> IO (Reply o)` on both dates. `H.publishInteractive binding ttl definition mirror handler` selects July and accepts `Maybe Text -> i -> IO (Decision o)`. `H.publishChecked key terms verify` takes the same remaining arguments and selects July. Its predicate checks the request metadata against decoded input. An unsupported November interaction cannot reach handler IO through this API.
 
+Only July HTTP uses `mirror`. For example, `Just ("region", "Region")` adds `x-mcp-header` to the `region` input property and makes the server check the corresponding `Mcp-Param-Region` header against the argument. Publication fails if the named input property is missing. Pass `Nothing` to omit the annotation. November HTTP and stdio on both dates ignore `mirror`.
+
 ## Compatibility and recovery
 
 For a November tool with an output schema, the root must declare an object.
