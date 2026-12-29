@@ -183,3 +183,10 @@ application code. [Protocol support](../../packaging/protocol.tsv) is for
 engine authors. Its definition patterns are read-only and its key accessor
 cannot manufacture a key. Construct values with `structured`, `display` and
 `vendorKey`.
+
+For November HTTP adapters, `httpSessionConnection` accepts a disposal action
+of type `Maybe Text -> IO ()`. The client retains the accepted session ID
+before sending readiness and clears it on a session-expiring 404. Disposal can
+use the ID for a best-effort DELETE even when readiness was interrupted.
+July and sessionless connections supply `Nothing`. Existing adapters can
+continue to use `httpConnection`.

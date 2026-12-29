@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings, GADTs, PatternSynonyms, RankNTypes, RoleAnnotations #-}
 -- The whole application-facing client. No continuation leaves the owner.
 module Hekate.Client
-  ( Settings(..), standardSettings, defaults, connection, fixture, httpConnection
+  ( Settings(..), standardSettings, defaults, connection, fixture, httpSessionConnection, httpConnection
   , Incoming(..), ControlPost(..), BodyFailure(..)
   , stdio, stdioObserved, Monitor, awaitReader, controlFailure, ControlFailure(..)
   , Client, Connection, withClient, Cleanup(..), Ticket, completion, awaitCompletion, awaitCleanup
@@ -27,7 +27,7 @@ import Hekate.Shared.Protocol (pattern Product, pattern Display, guardIO)
 import qualified Hekate.Shared.Protocol as Contract
 import Hekate.Client.Stdio (stdio, stdioObserved, Monitor, awaitReader, controlFailure, ControlFailure(..))
 import Hekate.Client.Attempt (Client(..),Owner(..),Settings(..),Context,rotate,newContext,
-  withClient, standardSettings, defaults, connection, fixture, httpConnection,
+  withClient, standardSettings, defaults, connection, fixture, httpSessionConnection, httpConnection,
   Incoming(..), ControlPost(..), BodyFailure(..), Cleanup(..),Ticket,completion,awaitCompletion,awaitCleanup,
   Connection,History(..),Phase(..),Cause(..),SchemaSide(..),Receipt(..),Purpose(..),Control(..),Release(..),Recovery(..))
 import Hekate.Client.Engine (Evidence(..),Offer(..),Outcome(..),effectEvidence)

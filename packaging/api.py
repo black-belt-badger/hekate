@@ -51,6 +51,7 @@ def public_map():
         # covers both in the combined client surface.
         if (origin, export) != ("Hekate", "Settings"):
             new[destination].append(export)
+    new["Hekate.Client"].append("httpSessionConnection")
     new[protocol] = [row.split("\t")[0] for row in Path("packaging/protocol.tsv").read_text().splitlines()]
     return old, new
 
@@ -224,7 +225,10 @@ def external_probes():
 old, new = public_map()
 before, instances = inspect("import", old)
 after, observed = inspect("joint", new)
-diff("api", {normalize(x) for x in before}, {normalize(x) for x in after})
+# The session-aware disposer is the one additive client API. Its full type
+# is also exercised by the installed consumer and the Triage application.
+session_api, = [line for line in after if ".httpSessionConnection :: " in line]
+diff("api", {normalize(x) for x in before}, {normalize(x) for x in after - {session_api}})
 diff("instances", list(map(normalize, instances)), list(map(normalize, observed)))
 print("PASS mapped exports, constructors, signatures, roles and instances")
 external_probes()

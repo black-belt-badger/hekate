@@ -9,13 +9,44 @@ import qualified Data.ByteString as B
 import Data.IORef
 import Hekate.Shared
 import Hekate.Client hiding (Settings(..))
+import qualified Hekate.Client as Client
 import Hekate.Shape (textField)
 import qualified Hekate.Server as Server
 
 data Mode = Normal | Short | Clock | Raised | Cancel deriving (Eq,Show,Enum,Bounded)
 
 main :: IO ()
-main = forM_ [minBound..maxBound] run
+main = do
+  forM_ [True,False] interruptedReadiness
+  forM_ [minBound..maxBound] run
+
+-- The Ready hook runs after initialization validation and before transport dispatch.
+interruptedReadiness :: Bool -> IO ()
+interruptedReadiness valid = do
+  let fields = textField "mode"
+  Right tool <- pure (display "assign" "assign" fields)
+  Right req <- pure (readText "assign" fields "go")
+  Right svc <- Server.publish November2025 Http 0 tool Nothing (const (pure (Server.Return ["accepted"])))
+  sent <- newIORef (0 :: Int)
+  retired <- newIORef []
+  let open _ frame = do
+        modifyIORef' sent (+1)
+        Response code hs body <- Server.exchange svc frame
+        pure (Incoming code hs (pure (Right (if valid then body else "{}"))) (pure ()))
+      cfg = (defaults November2025 Http (pure 0))
+        { Client.beforeIssue = \purpose' -> when (purpose' == Ready) (throwIO ThreadKilled) }
+  link <- httpSessionConnection November2025 open (pure ()) (\sid -> modifyIORef' retired (sid:))
+  outcome <- try @AsyncException $ withClient cfg link $ \client -> do
+    supervisor <- newSupervisor client
+    _ <- supervise supervisor 10000 RemoteTerms req (const (pure ApproveOnce)) (\_ _ -> pure ())
+    pure ()
+  Clean <- awaitCompletion (completion link)
+  requests <- readIORef sent
+  sessions <- readIORef retired
+  let interrupted = case outcome of Left ThreadKilled -> True; _ -> False
+  unless (interrupted == valid && requests == 1 &&
+          sessions == [if valid then Just "prototype-1" else Nothing]) $
+    fail (show (outcome, requests, sessions))
 
 run :: Mode -> IO ()
 run mode = do
@@ -60,7 +91,8 @@ run mode = do
                   _ <- forkFinally (takeMVar start >> killThread here) (putMVar done)
                   (putMVar start () >> takeMVar stalled) `finally` takeMVar done
         pure (Incoming c h body (logHead False))
-  link <- httpConnection November2025 acquire (pure ()) (pure ())
+  retired <- newIORef []
+  link <- httpSessionConnection November2025 acquire (pure ()) (\sid -> modifyIORef' retired (sid:))
   ((),Clean) <- withClient (defaults November2025 Http clock) link $ \client -> do
     s <- newSupervisor client
     let ask t = writeIORef retained (Just (retainedWatch t)) >> pure ApproveOnce
@@ -88,4 +120,5 @@ run mode = do
         wanted = [(opened,i,label) | (i,label) <- zip [1..] requests, opened <- [True,False]]
     unless (actual == wanted && all ((==Just Released) . exchangeRelease) rows) (fail (show (actual, rows)))
     print (mode,phase,trace,actual)
-  pure ()
+  sessions <- readIORef retired
+  unless (sessions == [Nothing]) (fail (show sessions))
