@@ -81,10 +81,15 @@ for rev in ["nov","jul"]:
         assert decision==({"plain":"accepted","null-state":-32602,"inputs":-32602,"state":"refused" if rev=="jul" else -32602}[variant])
 with process("http","nov") as p:
     port=read(p)
+    bad, _, error = post(port, hello, {"Mcp-Session-Id": "one", "mcp-session-id": "two"})
+    assert bad == 400 and code(error) == -32602
     s,hs,_=post(port,hello,{})
     assert s==200
     headers={"MCP-Protocol-Version":NOV,"Mcp-Session-Id":hs["mcp-session-id"]}
-    assert post(port,ready,headers)[0]==202
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        replies = list(workers.map(lambda _: post(port, ready, headers)[0], range(2)))
+    assert sorted(replies) == [202, 409]
     for variant,fields,expected in [("active",headers,(200,-32601)),("fresh",{},(409,-32600))]:
         init_id,listing_id="init-"+variant,"list-"+variant
         status_code,hs,reply=post(port,rpc(init_id,"initialize",hello["params"]),fields)

@@ -1,4 +1,4 @@
-"""Portable acceptance observations. Run python3 -B observe.py TRIAGE_DIR EXE."""
+"""Portable acceptance observations. Run python3 -B arguments.py TRIAGE_DIR EXE."""
 import contextlib, json, os, sqlite3, subprocess, sys, tempfile
 from pathlib import Path
 assert __debug__
@@ -38,6 +38,9 @@ def run(date,via):
         assert cli.returncode==int(result["outcome"] not in ["claimed","inspected","verified"])
         return dict(**result,prompts=len(prompts),exit=cli.returncode,
                     issued=sum(e["methods"].count('tools/call') for e in events if e.get("watch") and e["watch"]!="handoff"))
+    if via == "stdio":
+        for args in (["unknown"], ["check", "A", "Ada", "op", "oops", "Dispatch"]):
+            assert call(*args)["outcome"] == "usage" and not db.exists()
     add('A','Dispatch')
     pristine=rows()
     normal=call("claim","A","Ada"," ")

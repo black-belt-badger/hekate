@@ -30,7 +30,7 @@ for name, count in (("CleanupBoundary", 70), ("ReplyScope", 23)):
         raise RuntimeError(base.stdout + base.stderr)
 for name, old, new, witness in cases:
     with tempfile.TemporaryDirectory() as tmp:
-        path = shutil.copytree(root, Path(tmp)/"trial", ignore=shutil.ignore_patterns("dist-newstyle"))
+        path = shutil.copytree(root, Path(tmp)/"trial", ignore=shutil.ignore_patterns("dist-newstyle", ".git"))
         target = trial.target(path, "Attempt")
         original = target.read_text()
         if original.count(old) != 1:

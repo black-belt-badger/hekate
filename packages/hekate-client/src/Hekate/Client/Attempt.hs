@@ -8,7 +8,7 @@ import Control.Applicative ((<|>))
 import Control.Concurrent.MVar
 import Control.Concurrent (forkIOWithUnmask,myThreadId,threadDelay,killThread)
 import Data.Unique (Unique,newUnique)
-import Control.Exception (Exception(..),asyncExceptionFromException,asyncExceptionToException,throwTo,catchJust)
+import Control.Exception (Exception(..),asyncExceptionFromException,asyncExceptionToException,throwTo,catch,catchJust)
 import Control.Exception (SomeException, SomeAsyncException, throwIO, evaluate, try, finally, mask, onException, uninterruptibleMask_)
 import Control.DeepSeq (NFData,force,deepseq)
 import Data.Scientific (Scientific)
@@ -404,7 +404,7 @@ segment (Operation (Owner cfg _ lane live _ _ res) _ ref _ interaction) expected
           writeIORef (clockFault res) False
           won <- atomicModifyIORef' ref $ \b@(Book p n rs) ->
             if open && quarantine==Nothing && p == expected then (Book Resolving n rs,True) else (b,False)
-          if not won then pure (Left (if not open then ClosedScope else if quarantine/=Nothing then ReconnectRequired else AlreadyUsed)) else do
+          if not won then pure (Left (if quarantine/=Nothing then ReconnectRequired else if not open then ClosedScope else AlreadyUsed)) else do
             let timed = do
                   sample <- timeout (sampleGraceUs cfg) (sampleClock cfg res)
                   case sample of
@@ -755,7 +755,9 @@ send (Operation (Owner cfg (Endpoint dispatch _ _) _ open counter sess res) _ le
                 pure (if won then Right () else Left Budget)
         case decision of
           Left e -> pure (Bad e Nothing)
-          Right () -> publish `onException` settle PossiblyIssued Nothing (Just Interrupted)
+          Right () -> publish `catch` \err -> do
+            settle PossiblyIssued Nothing (Just (if ownCutoff res err then Deadline else Interrupted))
+            throwIO err
 
   t <- sampleClock cfg res
   let account = frameSize (standard ++ extra) raw

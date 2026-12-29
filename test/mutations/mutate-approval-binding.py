@@ -25,7 +25,7 @@ if base.returncode or base.stdout.count("PASS supervisor-review ") != 7 or base.
     raise RuntimeError(base.stdout + base.stderr)
 for module, before, after, witness in cases:
     with tempfile.TemporaryDirectory() as tmp:
-        path = shutil.copytree(source, Path(tmp)/"trial", ignore=shutil.ignore_patterns("dist-newstyle"))
+        path = shutil.copytree(source, Path(tmp)/"trial", ignore=shutil.ignore_patterns("dist-newstyle", ".git"))
         file = trial.target(path, module, before)
         original = file.read_text()
         if original.count(before) != 1:

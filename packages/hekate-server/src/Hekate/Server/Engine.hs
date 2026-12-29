@@ -172,7 +172,7 @@ assemble extension rev binding ttl key desc inputs outputSchema render mirror ha
                         (Just "tools/call",_) | Just original <- intake,
                           original /= phase -> fault 409 (-32600) "Not ready"
                         (Just "initialize",_) | not validHello || (http && not validInitialVersion) -> malformed
-                        (Just "initialize",_) | sid == Nothing -> do
+                        (Just "initialize",_) | not http || all ((/= "mcp-session-id") . T.toLower . fst) hs -> do
                           modifyMVar session $ \cur@(n,phaseNow) -> case phaseNow of
                             Cold -> do
                               let token = "prototype-" <> T.pack (show (n+1))
@@ -182,14 +182,10 @@ assemble extension rev binding ttl key desc inputs outputSchema render mirror ha
                               if B.length body <= maxFrame then pure ((n+1,Starting token),success)
                               else (cur,) <$> fault 500 (-32603) "Internal error"
                             _ -> (cur,) <$> fault 409 (-32600) "Service already in use"
+                        (Just "initialize",_) | http && sid == Nothing -> malformed
                         _ | http && header "MCP-Protocol-Version" hs /= Just (date rev) -> malformed
                         (Just "ping",_) | not (validPing request) -> malformed
                         (Just "ping",Starting t) | sessionMatches t -> route
-                        (Just "notifications/initialized",Starting t) | sessionMatches t -> do
-                          accepted <- modifyMVar session $ \cur@(n,current) ->
-                            pure (if current == Starting t then ((n,Active t),True) else (cur,False))
-                          pure (Response (if accepted then 202 else 404) [] B.empty)
-                        (Just "notifications/initialized",Active t) | sessionMatches t -> pure (Response 409 [] B.empty)
                         _ -> case pairingStatus phase of
                           409 -> fault 409 (-32600) "Not ready"
                           202 -> route
@@ -220,9 +216,10 @@ assemble extension rev binding ttl key desc inputs outputSchema render mirror ha
                       | method /= Just "notifications/initialized" = do
                           (_,pairing) <- readMVar session
                           pure (Response (pairingStatus pairing) [] B.empty)
-                      | otherwise = do
-                          Response status _ _ <- legacy
-                          pure (Response status [] B.empty)
+                      | otherwise = modifyMVar session $ \cur@(n,phase) -> pure $ case phase of
+                          Starting t | sessionMatches t -> ((n,Active t), Response 202 [] B.empty)
+                          Active t | sessionMatches t -> (cur, Response 409 [] B.empty)
+                          _ -> (cur, Response (pairingStatus phase) [] B.empty)
                     process
                       | field "jsonrpc" request /= Just (String "2.0") || method == Nothing =
                           fault 400 (-32600) "Invalid request"
