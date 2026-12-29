@@ -4,7 +4,8 @@ from .explore import encode, project
 
 def replay(case, model, hidden, path, prop):
     key = case["id"]
-    assert path and path[0]["action"] == "Init", key
+    if not path or path[0]["action"] != "Init":
+        raise ValueError(f"{key} {prop} expected Init at step 0")
     states = []
     for pos, entry in enumerate(path):
         observation = entry["state"]
@@ -27,6 +28,15 @@ def replay(case, model, hidden, path, prop):
             assert not test(last), (key, prop)
         else:
             assert not test(last, frozenset(t for _, t in model["Next"](last))), (key, prop)
+    if key == "intake/lost" and prop == "NoLateCancel":
+        # Check the promised scenario independently of the exclusion predicate.
+        if not (len(states) >= 2 and path[-1]["action"] == "Cancel"
+                and states[-2].date == states[-1].date == "jul"
+                and states[-2].job == "running" and states[-2].notice == "-"
+                and states[-2].effect and states[-1].effect
+                and states[-1].notice == "opaqueToken" and states[-1].job == "suppressed"):
+            raise ValueError(f"{key} {prop} expected July opaque cancellation after effect "
+                             f"and before commitment, observed {path[-2:]}")
     return states
 
 

@@ -1,6 +1,12 @@
 """Small controls for the same validator used by the full suite."""
+from contextlib import chdir
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
+from . import collect
 from .cases import inventory
 from .collect import validate
 
@@ -41,3 +47,38 @@ class Cases(unittest.TestCase):
         self.assertEqual([c["id"] for c in schedules if not c["violations"]],
                          ["history/schedules-control/TRUE-ok-failed-ok",
                           "history/schedules-control/TRUE-ok-failed-failed"])
+
+
+class IntakeWitness(unittest.TestCase):
+    def setUp(self):
+        self.work = Path(self.enterContext(TemporaryDirectory()))
+        self.case = next(c for c in inventory() if c["id"] == "intake/lost")
+        self.enterContext(patch.object(collect, "inventory", return_value=[self.case]))
+
+    def test_november_does_not_cover_july(self):
+        source = Path("docs/developer/formal/quint/Intake.qnt")
+        prefix, predicate = source.read_text().split("def NoLateCancel(", 1)
+        changed = predicate.replace('"jul"', '"nov"', 1)
+        self.assertNotEqual(changed, predicate)
+        target = self.work/source
+        target.parent.mkdir(parents=True)
+        target.write_text(prefix + "def NoLateCancel(" + changed)
+        with chdir(self.work), self.assertRaisesRegex(SystemExit, "NoLateCancel expected July"):
+            collect.collect(self.work/"evidence")
+
+    def test_retained_trace(self):
+        collect.collect(self.work)
+        collect.audit(self.work)
+        path = self.work/"quint/results/intake/lost.json"
+        original = path.read_text()
+        for index, message in [(0, "expected Init"), (2, "illegal step")]:
+            with self.subTest(step=index):
+                result = json.loads(original)
+                trace = result["checks"]["NoLateCancel"]["trace"]
+                if index == 0:
+                    trace[0] = {"action": "Impossible", "state": {}}
+                else:
+                    trace[index]["action"] = "Impossible"
+                collect.write(path, result)
+                with self.assertRaisesRegex((ValueError, AssertionError), message):
+                    collect.audit(self.work)
