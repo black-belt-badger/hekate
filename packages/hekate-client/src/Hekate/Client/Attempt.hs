@@ -250,17 +250,18 @@ withClient cfg (Connection available kind acquire (Ticket done)) use
         lane <- newMVar ()
         live <- newMVar True
         closing <- newEmptyMVar
-        endpoint@(Endpoint _ stop dispose) <- acquire `onException` putMVar done AcquisitionFailed
+        endpoint@(Endpoint _ stop disposeSession) <- acquire `onException` putMVar done AcquisitionFailed
         resources <- Resources <$> newIORef 0 <*> newIORef Nothing <*> newIORef Nothing <*> newIORef False <*> newUnique <*> newIORef Nothing
         owner <- Owner cfg endpoint lane live <$> newIORef 0 <*> newIORef (0,Nothing,Cold) <*> pure resources
-        let supervise unmask = do
+        let dispose = readIORef (retirementSession resources) >>= disposeSession
+            supervise unmask = do
               -- An adapter can return a deferred close status. Demand it
               -- before leaving each handler so the ticket always has a writer.
               let attempt action = try (unmask (action >>= evaluate)) :: IO (Either SomeException ())
               takeMVar closing
               stopped <- attempt stop
               readMVar lane
-              disposed <- attempt (readIORef (retirementSession resources) >>= dispose)
+              disposed <- attempt dispose
               fault <- readIORef (poisoned resources)
               putMVar done $! maybe id Quarantined fault $ case (stopped,disposed) of
                 (Right (),Right ()) -> Clean
@@ -274,7 +275,7 @@ withClient cfg (Connection available kind acquire (Ticket done)) use
                 _ <- swapMVar live False
                 putMVar closing ()
               maybe (Pending (Ticket done)) id <$> timeout (closeGraceUs cfg) (readMVar done)
-        _ <- forkIOWithUnmask (\unmask -> supervise unmask) `onException` ((stop `finally` dispose Nothing) `finally` putMVar done AcquisitionFailed)
+        _ <- forkIOWithUnmask (\unmask -> supervise unmask) `onException` ((stop `finally` dispose) `finally` putMVar done AcquisitionFailed)
         answer <- restore (use (Client owner)) `onException` close
         release <- close
         pure (answer,release)

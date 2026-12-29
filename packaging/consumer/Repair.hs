@@ -91,7 +91,8 @@ run mode = do
                   _ <- forkFinally (takeMVar start >> killThread here) (putMVar done)
                   (putMVar start () >> takeMVar stalled) `finally` takeMVar done
         pure (Incoming c h body (logHead False))
-  link <- httpConnection November2025 acquire (pure ()) (pure ())
+  retired <- newIORef []
+  link <- httpSessionConnection November2025 acquire (pure ()) (\sid -> modifyIORef' retired (sid:))
   ((),Clean) <- withClient (defaults November2025 Http clock) link $ \client -> do
     s <- newSupervisor client
     let ask t = writeIORef retained (Just (retainedWatch t)) >> pure ApproveOnce
@@ -119,4 +120,5 @@ run mode = do
         wanted = [(opened,i,label) | (i,label) <- zip [1..] requests, opened <- [True,False]]
     unless (actual == wanted && all ((==Just Released) . exchangeRelease) rows) (fail (show (actual, rows)))
     print (mode,phase,trace,actual)
-  pure ()
+  sessions <- readIORef retired
+  unless (sessions == [Nothing]) (fail (show sessions))
