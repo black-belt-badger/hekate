@@ -107,4 +107,4 @@ def verify(tag, work, record):
 
 
 if __name__ == "__main__":
-    verify(*map(Path, sys.argv[1:]))
+    verify(*(Path(arg).resolve() for arg in sys.argv[1:]))

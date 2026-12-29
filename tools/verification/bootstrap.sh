@@ -22,22 +22,22 @@ source tools/verification/download.sh
 
 # Reuse matching system tools. Isolate downloads from the user's default GHCup.
 haskell_tool() {
-  local name=$1 version=$2 dest=$3
+  local name=$1 version=$2
   if [[ $("$name" --numeric-version 2>/dev/null || true) != "$version" ]]; then
     local ghcup="$bin/hekate-ghcup"
     download https://downloads.haskell.org/~ghcup/0.2.6.2/x86_64-linux-ghcup-0.2.6.2 "$ghcup" \
       9ed5da5449b48043a0d17e767c05d2ef585e25a639bb934329496c6d2fad9cf8
     chmod +x "$ghcup"
-    GHCUP_INSTALL_BASE_PREFIX="$cache" "$ghcup" install "$name" "$version" --isolate "$dest"
+    GHCUP_INSTALL_BASE_PREFIX="$cache" install_tool "$name" "$ghcup" install "$name" "$version" --isolate
     hash -r
   fi
   "$name" --version
   test "$("$name" --numeric-version)" = "$version"
 }
-haskell_tool ghc 9.10.3 "$bin/hekate-ghc"
+haskell_tool ghc 9.10.3
 # GHCup requires an empty destination for each isolated install.
-haskell_tool cabal 3.16.1.0 "$bin/hekate-cabal"
-haskell_tool stack 3.11.1 "$bin/hekate-stack"
+haskell_tool cabal 3.16.1.0
+haskell_tool stack 3.11.1
 stack --version | grep -F 'hpack-0.39.6'
 
 ./tools/models install

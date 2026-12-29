@@ -30,7 +30,7 @@ def build(record, work, out, label):
         project += f"\npackage {name}\n  ghc-options: -Wall -Werror\n"
     (root / "cabal.project").write_text(project)
     subprocess.run(["cabal", "build", "--offline", "--project-file=cabal.project",
-                    "-j" + os.environ["BUILD_JOBS"], "all"], cwd=root, check=True)
+                    "-j" + os.environ.get("BUILD_JOBS", "2"), "all"], cwd=root, check=True)
     raw = (root / "dist-newstyle/cache/plan.json").read_bytes()
     (out / f"{label}-plan.json").write_bytes(raw)
     units = json.loads(raw)["install-plan"]
@@ -50,6 +50,6 @@ def build(record, work, out, label):
 
 
 if __name__ == "__main__":
-    record, work, out = map(Path, sys.argv[1:4])
+    record, work, out = (Path(arg).resolve() for arg in sys.argv[1:4])
     for project in sys.argv[4:]:
         build(record, work, out, project)

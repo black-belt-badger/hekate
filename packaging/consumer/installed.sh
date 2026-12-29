@@ -2,7 +2,7 @@
 set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 unset PYTHONOPTIMIZE
-out=$(realpath -m "${1:-$(mktemp -d)/installed}")
+out=$(realpath -m -- "${1:?supply a fresh output directory under existing package evidence}")
 cd "$(dirname "$0")/../.."
 case "$out/" in "$PWD/"*) echo "choose an external directory" >&2; exit 2;; esac
 mkdir -- "$out"

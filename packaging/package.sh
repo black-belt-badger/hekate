@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # The imported archive is immutable. Every consumer gets private extracts.
 set -euo pipefail
-tag=$1 work=$2 out=$3
+tag=$(realpath -e -- "$1")
+work=$(realpath -m -- "$2")
+out=$(realpath -e -- "$3")
+export BUILD_JOBS=${BUILD_JOBS:-2}
 mkdir "$work" "$out/pkg"
 cabal sdist hekate-shared hekate-client hekate-server triage --output-directory="$out/pkg" --builddir="$work/sdist"
 (cd "$out/pkg"; sha256sum *.tar.gz | tee "$out/archives.sha256")

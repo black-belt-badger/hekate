@@ -66,6 +66,7 @@ def targets(root, path):
 
 
 def check_guides(root):
+    root = root.resolve()
     index = root / "docs/README.md"
     routes = targets(root, index)
     for name in ["user/README.md", "developer/README.md", "developer/architecture/README.md", "agents.md"]:
@@ -76,6 +77,7 @@ def check_guides(root):
 
 
 def check_archive(root):
+    root = root.resolve()
     for path in sorted(root.rglob("*.md")):
         targets(root, path)
 

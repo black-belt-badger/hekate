@@ -73,7 +73,7 @@ def run(name):
         result["assertions"]=[line[9:] for line in lines if line.startswith("DETECTED ")]
         if len(list((out/name).glob("*.log"))) != trials[name]:
             result["exit"] = 1
-    if name=="suite":
+    if name=="suite" and rc==0:
         result["scenarios"]={p.name:len([json.loads(line) for line in p.open()]) for p in sorted(out.glob("*.jsonl"))}
         required={"methods.jsonl":8,"http-fields.jsonl":62,"fields.jsonl":37,"work_retention.jsonl":107,"owner_handoff.jsonl":126,"roots.jsonl":44,"metadata.jsonl":56,"reverse.jsonl":48,"edges.jsonl":46}
         if any(result["scenarios"].get(k)!=n for k,n in required.items()):
@@ -86,10 +86,19 @@ def run(name):
                          "wrong status":2,"wrong terminal cause":4,"missing terminal cause":4}:
                 result["exit"]=1
     if name=="installed" and sum(line.startswith('{"mode":') for line in lines)!=11: result["exit"]=1
+    if rc:
+        result["exit"] = rc
     print(json.dumps(result),flush=True)
     return result
+def checked_run(name):
+    try:
+        return run(name)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return dict(runner=name, exit=1, hashCheck=1, detected=0, expected=trials.get(name, 0),
+                    error=str(error))
+
 with ThreadPoolExecutor(max_workers=int(os.environ["EXEC_JOBS"])) as pool:
-    results=list(pool.map(run,commands))
+    results=list(pool.map(checked_run,commands))
 (out/"results.json").write_text(json.dumps(results,indent=2)+"\n")
 with (out/"mutations.tsv").open("w") as table:
     for result in results:

@@ -17,7 +17,7 @@ def read_log(file):
     return [json.loads(line) for line in file.read_text().splitlines()]
 
 
-work, out = map(Path, sys.argv[1:])
+work, out = (Path(arg).resolve() for arg in sys.argv[1:])
 dates = ["2025-11-25", "2026-07-28"]
 external = work / "quick-start"
 external.mkdir()
