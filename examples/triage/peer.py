@@ -263,9 +263,10 @@ class Peer:
         if not notification and not valid_request_meta(meta, self.july):
             return error(-32602, "Invalid request metadata", 400)
         if self.july:
-            if (not isinstance(meta, dict)
-                    or not isinstance(meta.get(PREFIX + "protocolVersion"), str)
-                    or not capabilities(meta.get(PREFIX + "clientCapabilities"))
+            if not isinstance(meta, dict) or not isinstance(meta.get(PREFIX + "protocolVersion"), str):
+                return error(-32602, "Invalid profile metadata", 400)
+            if not notification and (
+                    not capabilities(meta.get(PREFIX + "clientCapabilities"))
                     or (PREFIX + "clientInfo" in meta and not implementation(meta[PREFIX + "clientInfo"]))):
                 return error(-32602, "Invalid profile metadata", 400)
             requested = meta[PREFIX + "protocolVersion"]

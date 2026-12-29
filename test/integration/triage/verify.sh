@@ -65,7 +65,7 @@ timeout 45 python3 "$harness/wire.py" >"$out/wire.jsonl"
 python3 - "$out" <<'PY'
 import json, sys
 from pathlib import Path
-for name,count in (("receipts",24),("controls",42),("restart",2),("wire",43)):
+for name,count in (("receipts",24),("controls",42),("restart",2),("wire",50)):
     rows=list(map(json.loads,(Path(sys.argv[1])/(name+".jsonl")).read_text().splitlines()))
     keys={(r["date"],r["via"],r["case"]) if name!="restart" else r["profile"] for r in rows}
     assert len(rows)==len(keys)==count,(name,len(rows),len(keys))
