@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Check the same package set in both builders, including archives with zero hits.
+set -euo pipefail
+guard=$(realpath -e "${1:?expected guard executable and target SHA}")
+base=${2:?expected target SHA}
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+[[ $base =~ ^[0-9a-f]{40}$ ]]
+git --no-replace-objects cat-file -e "$base^{commit}"
+git diff --quiet -- || { echo "Stage tracked changes before building archives" >&2; exit 1; }
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+archives=()
+for dir in packages/hekate-{shared,client,server} examples/triage; do
+  for builder in cabal stack; do
+    label="$builder-${dir##*/}"
+    output="$scratch/$label"
+    mkdir "$output"
+    if [[ $builder == cabal ]]; then
+      (cd "$dir" && cabal sdist --output-directory="$output") >&2
+    else
+      (cd "$dir" && stack --lock-file error-on-write sdist --tar-dir "$output" .) >&2
+    fi
+    files=("$output"/*.tar.gz)
+    [[ ${#files[@]} == 1 && -f ${files[0]} ]]
+    archives+=(--archive "$label" "${files[0]}")
+  done
+done
+# Only the pre-adoption commit can bootstrap, with the reviewed policy bytes.
+if [[ $base == b45c749f5b9c18e4f03d74bfe86180056cdfd41f ]]; then
+  [[ $(git rev-parse :.python-guard.jsonl) == 1f4227d1c2fe788d259cd75b0d005485f05d6578 ]]
+  "$guard" validate "$root" "${archives[@]}"
+else
+  "$guard" check "$root" "$base" "${archives[@]}"
+fi

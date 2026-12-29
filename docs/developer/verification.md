@@ -242,3 +242,5 @@ The queue has no [November task support](https://modelcontextprotocol.io/specifi
 - [July request metadata](https://modelcontextprotocol.io/specification/2026-07-28/basic) requires version and capabilities. An omitted identity is valid. An invalid supplied identity is rejected. A matching unsupported version produces `-32022` with requested and supported values under [version negotiation](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning). [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) carries that failure as 400. A conflicting version header produces `-32020`.
 
 The simple peer supports these local tool workflows. It uses no real accounts and does not model a remote peer changing its behavior without changing its declaration. Liveness, authenticated users, arbitrary schemas, streaming HTTP and production durability remain outside the experiment.
+
+See the [Python dependency inventory](../../tools/python-guard/README.md) for the caller map, exception policy and CI reproduction.

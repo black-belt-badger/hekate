@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# A disposable tracked caller exercises the same binary and base-policy comparison as CI.
+set -euo pipefail
+guard=$(realpath -e "${1:?expected guard executable}")
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+cd "$scratch"
+git init -q
+printf '%s\n' '#!/bin/sh' 'python3 --version' 'python3 --version' > run.sh
+git add run.sh
+"$guard" inventory "$PWD" > .python-guard.jsonl
+git add .python-guard.jsonl
+git -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm baseline
+base=$(git rev-parse HEAD)
+check() { "$guard" check "$PWD" "$base" > observed; }
+reject() {
+  if check 2>diagnostic; then echo "Unexpected acceptance: $1" >&2; exit 1; fi
+  grep -F "$1" diagnostic
+}
+check
+touch added.py
+git add added.py
+reject 'added (expected 0, found 1)'
+git reset -q --hard "$base"
+printf '%s\n' 'python3 -c "print(1)"' >> run.sh
+git add run.sh
+reject 'added (expected 0, found 1)'
+git reset -q --hard "$base"
+sed -i '$d' run.sh
+git add run.sh
+reject 'expected 2, found 1'
+"$guard" inventory "$PWD" > .python-guard.jsonl
+git add .python-guard.jsonl
+check
+# A PR cannot authorize a larger count by regenerating its own policy.
+printf '%s\n' 'python3 --version' 'python3 --version' >> run.sh
+git add run.sh
+"$guard" inventory "$PWD" > .python-guard.jsonl
+git add .python-guard.jsonl
+reject 'not approved by target'
