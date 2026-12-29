@@ -1,5 +1,6 @@
 """Check every configured property and retain counterexamples."""
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import monotonic
 import json
 import os
@@ -8,8 +9,8 @@ import subprocess
 import sys
 import traceback
 
-from .backend import groups, parameters, solve
-from .cases import inventory, properties
+from .backend import groups, load_model, parameters, solve
+from .cases import PROGRESS, inventory, properties
 from .replay import publication, replay
 
 
@@ -29,15 +30,16 @@ def typecheck(out, cases):
     folder = out / "quint"
     ir = folder / "ir"
     ir.mkdir(parents=True)
+    quint = os.environ.get("QUINT", "quint")
     versions = dict(backend="hekate-finite-v1", python=sys.version.split()[0],
                     node=subprocess.check_output(["node", "--version"], text=True, timeout=30).strip(),
-                    quint=subprocess.check_output([os.environ["QUINT"], "--version"], text=True, timeout=30).strip())
+                    quint=subprocess.check_output([quint, "--version"], text=True, timeout=30).strip())
     assert versions["node"] == "v24.22.3" and versions["quint"] == "0.35.1"
     write(folder/"versions.json", versions)
     errors = {}
     for name in sorted({parameters(c)[0] for c in cases}):
         src = Path("docs/developer/formal/quint") / (name+".qnt")
-        command = [os.environ["QUINT"], "typecheck", "--out", ir/(name+".json"), src]
+        command = [quint, "typecheck", "--out", ir/(name+".json"), src]
         print(*command, flush=True)
         start = monotonic()
         with (ir/(name+".log")).open("w") as log:
@@ -50,7 +52,7 @@ def typecheck(out, cases):
     return ir, versions, errors
 
 
-def validate(case, result, graph=None):
+def validate(case, result, model=None, hidden=()):
     key = case["id"]
     expected = case["violations"]
     assert result["id"] == key and result["exit"] == 0, key
@@ -67,11 +69,17 @@ def validate(case, result, graph=None):
         assert check["tested"] == total > 0, (key, name, "incomplete exploration")
         if got == "violated" and name not in case["obligations"]["temporal"]:
             path = check["trace"]
-            assert path, (key, name)
-            if graph is not None:
-                replay(case, graph.model, graph.hidden, path, name)
+            if model is None:
+                raise ValueError(f"{key} {name} requires a model for replay")
+            replay(case, model, hidden, path, name)
             if case["model"].startswith("Shutdown"):
                 publication(case, path, name)
+    if key in ("check/none", "reviewed/none") or "withoutFairness" in stats:
+        control = stats["withoutFairness"]
+        assert control["clause"] == PROGRESS[0] and control["cycle"] == ["Stutter"], key
+        last = replay(case, model, hidden, control["prefix"], None)[-1]
+        assert model[PROGRESS[0]](last) == (True, False), key
+        assert any(t != last for _, t in model[model["Fair"]](last)), key
     assert set(checks) == set(properties(case)), key
     assert result["result"] == ("violated" if expected else "holds"), key
     for field in ("states", "edges", "pending"):
@@ -80,13 +88,27 @@ def validate(case, result, graph=None):
             raise ValueError(f"{key} {field} expected {want}, observed {stats[field]}")
 
 
-def audit(out):
-    cases = inventory()
+def audit_results(out, cases, ir):
     folder = out/"quint/results"
     files = {folder/(case["id"]+".json") for case in cases}
     assert set(folder.rglob("*.json")) == files, "incomplete case results"
-    for case in cases:
-        validate(case, json.loads((folder/(case["id"]+".json")).read_text()))
+    for group in groups(cases):
+        model, hidden = load_model(group[0], ir)
+        for case in group:
+            result = json.loads((folder/(case["id"]+".json")).read_text())
+            validate(case, result, model, hidden)
+
+
+def audit(out):
+    """Use the checkout as the replay authority, even for downloaded artifacts."""
+    if not __debug__:
+        raise RuntimeError("assertions required")
+    cases = inventory()
+    with TemporaryDirectory() as work:
+        ir, _, errors = typecheck(Path(work), cases)
+        if errors:
+            raise RuntimeError(f"Quint typecheck failed during evidence replay: {errors}")
+        audit_results(out, cases, ir)
 
 
 def collect(out):
@@ -102,13 +124,13 @@ def collect(out):
             for case in group:
                 result = observation(case, graph, seconds, versions)
                 write(out/"quint/results"/(case["id"]+".json"), result)
-                validate(case, result, graph)
+                validate(case, result, graph.model, graph.hidden)
                 print("PASS", case["id"], len(result["checks"]), "checks")
             del graph
         except Exception as error:
             write(out/"quint/failure.json", dict(id=case["id"], error=str(error), detail=traceback.format_exc()))
             sys.exit(f'FAIL {case["id"]}: {error} (see {out}/quint/failure.json)')
-    audit(out)
+    audit_results(out, cases, ir)
     print(f"PASS {len(cases)} Quint cases, {sum(len(properties(c)) for c in cases)} checks")
 
 

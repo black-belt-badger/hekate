@@ -45,6 +45,14 @@ distinct configuration to completion and replays safety counterexamples.
 Each typecheck has two minutes and the suite has one hour. See the
 [model assumptions](formal/README.md) for scope and fairness.
 
+To audit a saved verification directory, check out its exact revision and
+[prepare the shell](../../CONTRIBUTING.md#use-prepared-dependencies-in-a-fresh-shell).
+Run `python3 -B tools/verification/evidence.py DIRECTORY verify` from the root.
+The audit typechecks the checkout's Quint sources in a temporary directory.
+It replays the saved safety traces and fairness-control prefixes with each
+case's parameters, checking initial states, labelled steps and endpoints.
+The saved compiler output is for inspection.
+
 ## Executable correspondence
 
 The [runner pool](../../tools/verification/runners.py) checks source hashes, case counts and

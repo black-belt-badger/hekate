@@ -63,17 +63,22 @@ def fairness(g, key, checks):
         g.summary["withoutFairness"] = dict(clause=PROGRESS[0], **control)
 
 
+def load_model(case, directory):
+    name, constants = parameters(case)
+    model = compile_model(directory / (name+".json"), constants)
+    hidden = {"Interaction": EXTRA, "Delivery": OWNER}.get(case["model"], ())
+    return model, hidden
+
+
 def solve(cases, directory):
     start = monotonic()
     first = cases[0]
-    name, constants = parameters(first)
-    model = compile_model(directory / (name+".json"), constants)
-    hidden = {"Interaction": EXTRA, "Delivery": OWNER}.get(first["model"], ())
+    model, hidden = load_model(first, directory)
     checks = first["obligations"]
     def combined(kind):
         return sorted({prop for case in cases for prop in case["obligations"][kind]})
     g = Graph(model, combined("invariants"), combined("actions"), hidden)
-    if name == "Shutdown":
+    if first["model"] in ("Shutdown", "ShutdownSchedule"):
         for case in cases:
             shutdown(case, model)
     if checks["fairness"]:
