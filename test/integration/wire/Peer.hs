@@ -4,7 +4,8 @@ module Main where
 import qualified Author
 import Consumer
 import Control.Concurrent
-import Control.Exception (SomeException,catch,mask,onException,throwIO,try)
+import Control.Exception (SomeException,bracket,catch,mask,onException,throwIO,try)
+import Control.Monad (forever)
 import qualified Stream
 import System.Timeout (timeout)
 import qualified Data.ByteString as B
@@ -113,6 +114,23 @@ app rev sse svc req respond
           flush)
         else respond (W.responseBuilder statusCode responseHeaders (byteString out))
 
+-- A body deadline may interrupt the consumer halfway through a relay frame.
+-- Keep the bounded stdin decoder alive so retirement can read the next frame.
+withPeerInput :: Binding -> (IO (Maybe B.ByteString) -> IO a) -> IO a
+withPeerInput binding use = do
+  readOne <- D.readFrameUpTo (6 * maxFrame + 4096) stdin
+  case binding of
+    Stdio -> use readOne
+    Http -> do
+      frames <- newEmptyMVar
+      let pump = do
+            result <- try @IOError readOne
+            case result of
+              Right (Just _) -> putMVar frames result >> pump
+              _ -> forever (putMVar frames result)
+      bracket (forkIOWithUnmask (\unmask -> unmask pump)) killThread $ \_ ->
+        use (takeMVar frames >>= either throwIO pure)
+
 main :: IO ()
 main = do
   hSetBuffering stdout NoBuffering
@@ -123,11 +141,9 @@ main = do
       let rev = if version == "nov" then November2025 else July2026
       effects <- newIORef 0
       case mode of
-        clientMode | elem clientMode ["client","http-client","http-text","http-reuse","http-ping-reuse","http-expire","http-cancel","silent","blocked"] || "display=" `T.isPrefixOf` T.pack clientMode -> do
-          readOne <- D.readFrameUpTo (6 * maxFrame + 4096) stdin
+        clientMode | elem clientMode ["client","http-client","http-text","http-reuse","http-ping-reuse","http-expire","http-cancel","silent","blocked"] || "display=" `T.isPrefixOf` T.pack clientMode -> withPeerInput binding $ \readOne -> do
           exchanges <- newIORef (0::Int)
           let packet = ((>>= decodeStrict') <$> readOne) `catch` \(_::IOError) -> Stream.problem "bridge frame error"
-              display = T.stripPrefix "display=" (T.pack clientMode)
               bridge rid (Frame hs raw) = do
                 ident <- atomicModifyIORef' exchanges (\i -> (i+1,i+1))
                 let sendControl k = C.putStrLn (bytes (object [k .= ident]))
@@ -171,7 +187,6 @@ main = do
                         (Just code,Just extra) -> pure (Interactive code extra (entity v) respond (retire v))
                         _ -> Stream.problem "bridge response error"
                 exchange `onException` close
-              binding = if clientMode `elem` ["http-client","http-text","http-reuse","http-ping-reuse","http-expire","http-cancel"] || display /= Nothing then Http else Stdio
               area = if clientMode == "blocked" then T.replicate 50000 "x" else "north"
               duration = if elem clientMode ["silent","blocked","http-cancel"] then 500 else 10000
           link <- if binding == Stdio then D.stdio rev stdin stdout else httpConnection rev bridge (pure ()) (pure ())
@@ -236,6 +251,9 @@ main = do
                   Finished _ (Accepted [TextBlock "displayed"] _) -> hPutStrLn stderr "displayed"
                   _ -> fail (show done)
           pure ()
+          where
+            display = T.stripPrefix "display=" (T.pack clientMode)
+            binding = if clientMode `elem` ["http-client","http-text","http-reuse","http-ping-reuse","http-expire","http-cancel"] || display /= Nothing then Http else Stdio
         "server" -> do
           svc <- Author.service rev Stdio 10000 "Region" effects
           D.serveProfile rev stdin stdout svc
