@@ -86,17 +86,18 @@ with process("http","nov") as p:
     headers={"MCP-Protocol-Version":NOV,"Mcp-Session-Id":hs["mcp-session-id"]}
     assert post(port,ready,headers)[0]==202
     for variant,fields,expected in [("active",headers,(200,-32601)),("fresh",{},(409,-32600))]:
-        status_code,hs,reply=post(port,rpc(2,"initialize",hello["params"]),fields)
-        assert (status_code,code(reply))==expected and reply["id"]==2
+        init_id,listing_id="init-"+variant,"list-"+variant
+        status_code,hs,reply=post(port,rpc(init_id,"initialize",hello["params"]),fields)
+        assert (status_code,code(reply))==expected and reply["id"]==init_id
         assert "result" not in reply and "mcp-session-id" not in hs
-        live,_,listing=post(port,rpc(3,"tools/list",{}),headers)
-        assert live==200 and listing["id"]==3 and listing["result"]["tools"]
+        live,_,listing=post(port,rpc(listing_id,"tools/list",{}),headers)
+        assert live==200 and listing["id"]==listing_id and listing["result"]["tools"]
         log("November reinitialization",variant=variant,http=status_code,error=code(reply),listing=live)
     for name in ["valid","absent","unknown"]:
         h=dict(headers)
         if name=="absent":del h["Mcp-Session-Id"]
         if name=="unknown":h["Mcp-Session-Id"]="retired-fixture"
-        a,_,_=post(port,rpc(4,"tools/list",{}),h)
+        a,_,_=post(port,rpc("route-"+name,"tools/list",{}),h)
         b,_,msg=post(port,rpc(None,"notifications/example",{}),h)
         log("November routing",pairing=name,ordinary=a,notification=b)
         assert (a,b)=={"valid":(200,202),"absent":(400,400),"unknown":(404,404)}[name] and msg is None
