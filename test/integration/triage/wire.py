@@ -24,7 +24,7 @@ def run(via,date,tmp):
         session={}
         try:
             port=received(p) if http else None
-            def step(label,method,params,notify=False,nameHeader=None,metaExtra=None):
+            def step(label,method,params,notify=False,nameHeader=None,metaExtra=None,expectedStatus=None):
                 nonlocal serial
                 serial+=1
                 q={"jsonrpc":"2.0","method":method}
@@ -78,6 +78,7 @@ def run(via,date,tmp):
                 elif http:
                     want=400 if label in ("invalid-settings","wrong","malformed","obsolete-cursor") else (
                         404 if date==jul and label=="ping" else 200)
+                    if expectedStatus is not None: want=expectedStatus
                     assert status==want,(label,status,reply)
                 return reply
             if date==nov:
@@ -108,6 +109,15 @@ def run(via,date,tmp):
                         if variant in ("plain","encoded"):
                             assert answer["result"]["structuredContent"]["ticket"]=="D-1"
                         else: assert answer["error"]["code"]==-32020
+                    # A matching name reaches routing. The peer has no resources/read method.
+                    for label,source,value in [
+                            ("overlap","","=?base64?="), ("empty","",""),
+                            ("encoded-empty","",encoded("")), ("utf8","Łódź",encoded("Łódź")),
+                            ("literal",encoded("other"),encoded(encoded("other")))]:
+                        matched=label!="overlap"
+                        answer=step(label,"resources/read",{"uri":source},nameHeader=value,
+                                    expectedStatus=404 if matched else 400)
+                        assert answer["error"]["code"]==(-32601 if matched else -32020)
             stale=step("obsolete-cursor","tools/list",{"cursor":"previous-catalogue"})
             assert stale["error"]["code"]==-32602
             assert step("following","tools/list",{})["result"]["tools"]==first["tools"]

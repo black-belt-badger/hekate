@@ -165,8 +165,11 @@ def single_header(headers, name):
 
 def header_name(raw):
     if raw is not None and raw.startswith("=?base64?") and raw.endswith("?="):
+        payload = raw.removeprefix("=?base64?")
+        if not payload.endswith("?="):
+            return None
         try:
-            return base64.b64decode(raw[9:-2], validate=True).decode("utf-8")
+            return base64.b64decode(payload[:-2], validate=True).decode("utf-8")
         except ValueError:
             return None
     return raw
