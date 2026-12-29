@@ -1,60 +1,82 @@
 module Main (main) where
 
+import Archive (packages, unpack, versioned)
 import qualified Codec.Archive.Tar as Tar
 import qualified Codec.Archive.Tar.Entry as Entry
 import qualified Codec.Compression.GZip as GZip
-import Control.Monad (forM, forM_, unless)
+import Control.Exception (IOException)
+import Control.Monad (forM_, void)
 import Data.Bits ((.&.))
-import qualified Data.ByteString as B
 import qualified Data.ByteString.Lazy as L
-import Data.List (nub, sort)
-import System.Environment (getEnv)
-import System.FilePath.Posix ((</>))
-import System.IO (IOMode(ReadMode), withBinaryFile)
-import System.Posix.Files (getSymbolicLinkStatus, isRegularFile)
+import Data.List (isInfixOf)
+import System.Directory (createDirectory, doesDirectoryExist)
+import System.Environment (getEnv, getEnvironment)
+import System.FilePath ((</>))
+import System.IO.Error (ioeGetErrorString)
+import System.IO.Temp (withSystemTempDirectory)
+import System.Posix.Files (fileMode, getFileStatus, setFileMode)
+import System.Process (CreateProcess(..), proc, readCreateProcess)
+import System.Timeout (timeout)
 import Test.Hspec
-import Verification.Archive.Inventory
+import Verification.Archive.Inventory (sha256)
 
 main :: IO ()
 main = do
   root <- getEnv "HEKATE_SOURCE"
-  archives <- getEnv "HEKATE_SDISTS"
-  hspec $ describe "Cabal source distributions" $
-    forM_ ["hekate-shared", "hekate-client", "hekate-server", "triage"] $ \name ->
-      it ("matches the checked-in inventory and source bytes for " ++ name) $ do
-        let triage = name == "triage"
-            prefix = name ++ if triage then "-0.2.0.14" else "-0.1.0.0"
-            source = root </> (if triage then "examples" else "packages") </> name
-        paths <- lines <$> readFile (root </> "packaging/inventory" </> name ++ ".txt")
-        paths `shouldBe` sort (nub paths)
-        expected <- forM paths $ \path -> do
-          unless (validPath path) (fail ("invalid inventory path: " ++ path))
-          let file = source </> path
-          getSymbolicLinkStatus file >>= (\status -> isRegularFile status `shouldBe` True)
-          bytes <- B.readFile file
-          pure (Expected (prefix </> path) (sha256 bytes) Nothing)
-        members <- readMembers (archives </> prefix ++ ".tar.gz")
-        compareInventory expected members `shouldBe` []
+  record <- getEnv "HEKATE_RECORD"
+  let top = versioned "triage"
+      file = top ++ ".tar.gz"
+      peer = top </> "peer.py"
+      run = top </> "run.sh"
+      named path = (== path) . Entry.fromTarPathToPosixPath . Entry.entryTarPath
+      regular path content = Entry.fileEntry (either error id (Entry.toTarPath False path)) content
+      faults = [ ("missing", "Missing", filter (not . named peer))
+               , ("duplicate", "Repeated", \xs -> xs ++ filter (named peer) xs)
+               , ("changed", "DigestMismatch", map (\e -> if named peer e then regular peer L.empty else e))
+               , ("unlisted", "Unlisted", (regular (top </> "test/Spec.hs") L.empty :))
+               , ("escape", "Unsafe", (regular (top ++ "/../peer.py") L.empty :))
+               , ("wrong prefix", "Unlisted", (regular "wrong/peer.py" L.empty :))
+               , ("wrong type", "UnexpectedType", map (\e -> if named peer e then
+                     e {Entry.entryContent = Entry.NamedPipe} else e)) ]
+      fixture work transform = do
+        original <- L.readFile (record </> "pkg" </> file)
+        entries <- either (fail . show) pure (Tar.foldEntries (\e rest -> (e :) <$> rest) (Right []) Left (Tar.read (GZip.decompress original)))
+        let raw = GZip.compress (Tar.write (transform entries))
+        createDirectory (work </> "pkg")
+        L.writeFile (work </> "pkg" </> file) raw
+        writeFile (work </> "archives.sha256") (show (sha256 (L.toStrict raw)) ++ "  " ++ file ++ "\n")
+  hspec $ do
+    describe "Cabal source distributions" $
+      forM_ packages $ \name -> it ("checks " ++ name ++ " against source bytes") $
+        withSystemTempDirectory "sdist" $ \work ->
+          void (unpack root record name (work </> name))
+    describe "archive refusals before extraction" $
+      forM_ faults $ \(label, reason, transform) -> it label $
+        withSystemTempDirectory "sdist" $ \work -> do
+          fixture work transform
+          let dest = work </> "triage"
+          unpack root work "triage" dest `shouldThrow` diagnostic reason
+          doesDirectoryExist dest `shouldReturn` False
+    describe "ArchiveModes" $ it "uses archived execute bits and runs the packaged script through Bash" $
+      withSystemTempDirectory "sdist" $ \work -> do
+        fixture work $ map (\e -> if named run e then e {Entry.entryPermissions = 0o644}
+                                  else if named peer e then e {Entry.entryPermissions = 0o2011} else e)
+        let dest = work </> "triage"
+        _ <- unpack root work "triage" dest
+        forM_ [("run.sh", 0o600), ("peer.py", 0o700)] $ \(name, mode) -> do
+          actual <- getFileStatus (dest </> name)
+          fileMode actual .&. 0o7777 `shouldBe` mode
+        let stub = work </> "cabal"
+        writeFile stub $ unlines ["#!/bin/bash", "set -eu", "case \"$*\" in",
+          "  'build --offline -v0 exe:triage') test -f triage.cabal ;;",
+          "  'list-bin -v0 exe:triage') echo /bin/echo ;;", "  *) exit 2 ;;", "esac"]
+        setFileMode stub 0o700
+        environ <- getEnvironment
+        path <- getEnv "PATH"
+        let args = ["2025-11-25","stdio","queue.db","show","T-7"]
+            environment = ("PATH",work ++ ":" ++ path) : filter ((`notElem` ["PATH","MCP_DEMO_STORE"]) . fst) environ
+            command = (proc "bash" ("run.sh" : args)) { cwd = Just dest, env = Just environment }
+        timeout 15000000 (readCreateProcess command "") `shouldReturn` Just (unwords args ++ "\n")
 
--- This check only observes headers and bytes. The packaging driver owns extraction.
-readMembers :: FilePath -> IO [Member]
-readMembers archive = do
-  let compressedLimit = 1024 * 1024
-      expandedLimit = 4 * 1024 * 1024
-  raw <- withBinaryFile archive ReadMode (\h -> B.hGet h (compressedLimit + 1))
-  unless (B.length raw <= compressedLimit) (fail "compressed archive limit exceeded")
-  let contents = L.take (expandedLimit + 1) (GZip.decompress (L.fromStrict raw))
-  unless (L.length contents <= expandedLimit) (fail "expanded archive limit exceeded")
-  collect (256 :: Int) (Tar.read contents)
-  where
-    collect _ Tar.Done = pure []
-    collect _ (Tar.Fail err) = fail (show err)
-    collect 0 (Tar.Next _ _) = fail "archive entry limit exceeded"
-    collect remaining (Tar.Next entry rest) = do
-      let path = Entry.fromTarPathToPosixPath (Entry.entryTarPath entry)
-          member = case Tar.entryContent entry of
-            Tar.Directory -> Directory path
-            Tar.NormalFile body _ -> Regular path (sha256 (L.toStrict body))
-              (Entry.entryPermissions entry .&. 0o111 /= 0)
-            _ -> Unsupported path
-      (member :) <$> collect (remaining - 1) rest
+diagnostic :: String -> IOException -> Bool
+diagnostic reason err = reason `isInfixOf` ioeGetErrorString err
