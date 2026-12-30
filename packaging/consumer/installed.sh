@@ -43,10 +43,12 @@ for pair in ReadyHost:readiness CancelHost:cancel_metadata Booking:booking; do
       done
     elif [[ $host == CancelHost ]]; then
       timeout 60 ./hekate-cancel-metadata "./$host" "$n" >"$trace"
-      for fault in fence duplicate subscription; do
+      for fault in fence duplicate duplicate-envelope duplicate-text escaped-text subscription; do
         case "$fault" in
           fence) rows=0; reason='"id": expected 2, got 4' ;;
           duplicate) rows=0; reason='unexpected cancellation replies' ;;
+          duplicate-envelope) rows=0; reason='duplicate cancel metadata reply jsonrpc' ;;
+          duplicate-text|escaped-text) rows=0; reason='duplicate cancel metadata reply text' ;;
           subscription) rows=32; reason='unexpected cancellation verdict ("jul","badSubscriptionBool"' ;;
         esac
         log="$out/cancel-$fault-$n"

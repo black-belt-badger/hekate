@@ -5,9 +5,9 @@ import Control.Concurrent.Async (concurrently)
 import Control.Concurrent.MVar
 import Control.Monad (unless)
 import Data.Aeson
-import Data.Aeson.Decoding (toEitherValue)
 import Data.Aeson.Decoding.ByteString (bsToTokens)
-import Data.Aeson.Decoding.Tokens (Tokens(..), TkRecord(..))
+import Data.Aeson.Decoding.Tokens (Tokens(..), TkRecord(..), TkArray(..))
+import qualified Data.Aeson.Key as Key
 import qualified Data.Aeson.KeyMap as K
 import qualified Data.ByteString.Char8 as B
 import qualified Data.ByteString.Lazy.Char8 as L
@@ -28,23 +28,30 @@ require ok message = unless ok (fail message)
 decodeBytes :: FromJSON a => B.ByteString -> IO a
 decodeBytes = either fail pure . eitherDecodeStrict'
 
--- Inspect decoded envelope keys before conversion to a KeyMap loses duplicates.
+-- Check decoded keys before Aeson collapses repeated entries in any object.
 decodeReply :: String -> B.ByteString -> IO Object
 decodeReply label bytes = case bsToTokens bytes of
-  TkRecordOpen fields -> collect K.empty fields
+  TkRecordOpen fields -> either fail (const (decodeBytes bytes)) (record K.empty fields)
   TkErr err -> fail err
   _ -> fail ("expected " ++ label ++ " reply object")
   where
-    collect obj (TkPair key tokens)
-      | key == "id" && K.member key obj = fail ("duplicate " ++ label ++ " reply id")
-      | otherwise = do
-          (value, rest) <- either fail pure (toEitherValue tokens)
-          -- Aeson's ordinary decoder keeps the first occurrence of other keys.
-          collect (if K.member key obj then obj else K.insert key value obj) rest
-    collect obj (TkRecordEnd trailing) = do
-      require (B.all (\c -> c `elem` [' ', '\t', '\r', '\n']) trailing) ("trailing data after " ++ label ++ " reply")
-      pure obj
-    collect _ (TkRecordErr err) = fail err
+    record seen (TkPair key tokens)
+      | K.member key seen = Left ("duplicate " ++ label ++ " reply " ++ Key.toString key)
+      | otherwise = next tokens >>= record (K.insert key () seen)
+    record _ (TkRecordEnd rest) = Right rest
+    record _ (TkRecordErr err) = Left err
+
+    array (TkItem tokens) = next tokens >>= array
+    array (TkArrayEnd rest) = Right rest
+    array (TkArrayErr err) = Left err
+
+    next :: Tokens a String -> Either String a
+    next (TkRecordOpen fields) = record K.empty fields
+    next (TkArrayOpen items) = array items
+    next (TkLit _ rest) = Right rest
+    next (TkText _ rest) = Right rest
+    next (TkNumber _ rest) = Right rest
+    next (TkErr err) = Left err
 
 field :: FromJSON a => Object -> Key -> IO a
 field obj key = case K.lookup key obj of
