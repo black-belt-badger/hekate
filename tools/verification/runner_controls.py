@@ -117,22 +117,22 @@ elif [[ $1 != --version && -n ${SLOW_COMPILER:-} ]]; then
   exec sleep 30
 fi
 """)
+    fixture("hekate-readiness", """
+[[ $1 == ./ReadyHost && $2 == 1 ]] || exit 99
+echo '{"partial":"readiness"}'
+exit 23
+""")
     fixture("stack", """
-if [[ ${!#} == hekate-conversations:exe:hekate-conversations ]]; then
+if [[ ${!#} == hekate-readiness:exe:hekate-readiness ]]; then
   while [[ $1 != --local-bin-path ]]; do shift; done
   cp /bin/true "$2/hekate-conversations"
+  cp "$(command -v hekate-readiness)" "$2/"
   exit 0
 fi
 while [[ $# -gt 0 && $1 != run ]]; do shift; done
 [[ $# == 7 && $2 == hekate-projects && $3 == -- && $7 == joint ]] || exit 99
 mkdir "$5/joint"
 cp -R packages/hekate-{client,server} "$5/joint"
-""")
-    fixture("python3", """
-case "${2:-}" in
-  readiness.py) [[ $3 == ./ReadyHost && $4 == 1 ]] || exit 99; echo '{"partial":"readiness"}'; exit 23 ;;
-  *) PATH="$ORIGINAL_PATH" exec python3 "$@" ;;
-esac
 """)
     with (out / "installed.log").open("w") as log:
         result = subprocess.run(["bash", "-x", "packaging/consumer/installed.sh", out / "installed"],

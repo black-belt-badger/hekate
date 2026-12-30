@@ -27,7 +27,7 @@ HEKATE_JOINT_ROOT="$work/joint" HEKATE_JOINT_PLAN="$out/joint-plan.json" \
   "${plan[@]}" -j"$BUILD_JOBS" test hekate-packaging-tests:test:project-spec
 (cd "$tag"; cabal build --offline -j"$BUILD_JOBS" --builddir="$work/import" lib:mcp-fourteen)
 store=$(cabal path --output-format=json | python3 -c 'import json,sys; print(json.load(sys.stdin)["compiler"]["store-path"]+"/package.db")')
-packaging/haskell/install-conversations "$work"
+packaging/haskell/install-consumer-drivers "$work" conversations
 python3 packaging/api.py "$tag" "$work" "$store" "$out"
 # Keep the real seller's protocol output and substitute an incorrect effect count.
 cat > "$work/purchase/wrong-effects" <<'PEER'

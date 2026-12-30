@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+dest=$(realpath -e -- "${1:?expected destination directory}")
+shift
+targets=()
+for driver in "$@"; do targets+=("hekate-$driver:exe:hekate-$driver"); done
+(( ${#targets[@]} > 0 )) || exit 2
+cd "$(dirname "$0")/../.."
+exec stack --stack-yaml packaging/haskell/stack.yaml --system-ghc --no-install-ghc \
+  --lock-file error-on-write --local-bin-path "$dest" build --copy-bins "${targets[@]}"
