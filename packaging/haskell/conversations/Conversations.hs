@@ -4,7 +4,8 @@ module Main (main) where
 import Control.Concurrent.MVar (newEmptyMVar, putMVar, takeMVar)
 import Control.Concurrent.Async (concurrently)
 import Control.Monad (foldM, forM_, unless)
-import Data.Aeson (Key, Object, ToJSON(toJSON), Value(..), eitherDecodeStrict', encode, object, (.=))
+import Data.Aeson (Key, Object, ToJSON(toJSON), Value(..), eitherDecodeStrict', object, (.=))
+import qualified Data.Aeson.Encoding as Encoding
 import qualified Data.Aeson.KeyMap as K
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Char8 as C
@@ -144,7 +145,9 @@ runMode buyerPath sellerPath mode = do
       checkExitTimes = takeMVar endOfFrames >> waitExit "buyer" buyerExited >> waitExit "seller" sellerExited
   ((s,((c,(frames,client)),seller)),()) <- concurrently (runSeller <* putMVar sellerExited ()) checkExitTimes
   require (s == ExitSuccess && c == ExitSuccess) (show (mode,c,s,client,seller))
-  L.putStrLn (encode (object ["mode" .= mode,"client" .= client,"server" .= seller,"frames" .= frames]))
+  -- The installed-runner audit identifies these JSON lines by their leading mode field.
+  L.putStrLn (Encoding.encodingToLazyByteString (Encoding.pairs
+    ("mode" .= mode <> "client" .= client <> "server" .= seller <> "frames" .= frames)))
   hFlush stdout
   check mode client seller frames
 
