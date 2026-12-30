@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+dest=$(realpath -e -- "${1:?expected destination directory}")
+cd "$(dirname "$0")/../.."
+exec stack --stack-yaml packaging/haskell/stack.yaml --system-ghc --no-install-ghc \
+  --lock-file error-on-write --local-bin-path "$dest" build --copy-bins hekate-packaging-tests:exe:hekate-conversations

@@ -9,3 +9,6 @@ extra-deps:
   - git: https://github.com/black-belt-badger/haskell-verification-tools.git
     commit: 8b88164472a4ed266a78a8a1a085297c97f2e482
     subdirs: [haddock-bundles]
+  - git: https://github.com/black-belt-badger/haskell-verification-tools.git
+    commit: 559d7b307f89598ee5d077d6ce391d6541cc1c06
+    subdirs: [interactive-process]

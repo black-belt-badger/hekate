@@ -198,7 +198,7 @@ def external_probes():
     for name, label in [("buyer", "client"), ("seller", "server")]:
         shutil.copy(work / ("purchase-" + label) / "probe", relay / name)
     with (out / "purchase.log").open("w") as stream:
-        subprocess.run([sys.executable, "-u", Path("packaging/consumer/conversations.py").resolve()],
+        subprocess.run([work / "hekate-conversations", "./buyer", "./seller"],
                        cwd=relay, stdout=stream, timeout=45, check=True)
     for label in ("shared", "joint"):
         folder = work / ("typed-" + label)

@@ -18,12 +18,13 @@ cp "$tmp"/joint/hekate-server/examples/{Seller,SellerPolicy}.hs "$tmp/seller-src
 cp "$tmp"/{buyer-src/Checkout,seller-src/SellerPolicy}.hs test/integration/public/*.hs \
   test/integration/heap/{Retain,WorkerHeap,HistoryHeap,ReviewHeap,ChildHeap,HeapDelta}.hs packaging/consumer/{Callbacks,Diagnostics}.hs "$tmp/probes"
 cp packaging/consumer/*.{hs,py} "$tmp"
+packaging/haskell/install-conversations "$tmp"
 cd "$tmp"
 args=(-v0 -XGHC2021 -Wall -Werror -hide-all-packages -package-db "$store" -package-db "$db"
   -package hekate-shared -package hekate-client -package hekate-server -package base -package text -package deepseq -package aeson -package bytestring -threaded)
 (cd buyer-src; ghc "${args[@]}" Buyer.hs -o ../buyer)
 (cd seller-src; ghc "${args[@]}" Seller.hs -o ../seller)
-timeout 45 python3 -u conversations.py
+timeout 45 ./hekate-conversations ./buyer ./seller
 for pair in ReadyHost:readiness CancelHost:cancel_metadata Booking:booking; do
   host=${pair%:*}; probe=${pair#*:}
   ghc "${args[@]}" -rtsopts -outputdir "$host-obj" "$host.hs" -o "$host"

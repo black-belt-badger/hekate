@@ -42,7 +42,7 @@ def check(out, mode):
                          "discovery.log", "discovery-restored.log", "off-by-one.diff", "seed",
                          "neighbour.log", "replay.log", "restored.log"])
     if mode in ("package", "verify"):
-        required.extend(["archives.sha256", "package.log", "purchase.log", "quick-start.log", "try.log",
+        required.extend(["archives.sha256", "package.log", "purchase.log", "wrong-effects.log", "quick-start.log", "try.log",
                          "stdio-2025-11-25.jsonl", "stdio-2026-07-28.jsonl", "import.api", "joint.api",
                          "protocol.api", "api-settings.txt"])
         for label in ("shared", "client", "server", "joint", "triage"):

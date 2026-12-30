@@ -43,6 +43,19 @@ packages:
     commit: 8b88164472a4ed266a78a8a1a085297c97f2e482
     git: https://github.com/black-belt-badger/haskell-verification-tools.git
     subdir: haddock-bundles
+- completed:
+    commit: 559d7b307f89598ee5d077d6ce391d6541cc1c06
+    git: https://github.com/black-belt-badger/haskell-verification-tools.git
+    name: interactive-process
+    pantry-tree:
+      sha256: b1358ab77a599f1a23d15bc59f535cba40146ee7f9085c81339263131969f134
+      size: 361
+    subdir: interactive-process
+    version: 0.1.0.0
+  original:
+    commit: 559d7b307f89598ee5d077d6ce391d6541cc1c06
+    git: https://github.com/black-belt-badger/haskell-verification-tools.git
+    subdir: interactive-process
 snapshots:
 - completed:
     sha256: 41f9239dc333bda1509499cc8449dd196a10b2c78cb0a0ceed63a0eedb2bea2c
