@@ -18,3 +18,11 @@ test-suite archive-spec
   type: exitcode-stdio-1.0
   main-is: ArchiveSpec.hs
   build-depends: hspec, process, temporary
+
+test-suite documentation-spec
+  type: exitcode-stdio-1.0
+  main-is: DocumentationSpec.hs
+  default-language: Haskell2010
+  ghc-options: -Wall -Werror
+  build-depends: base, directory, filepath, hspec, http-types, process, regex-tdfa,
+                 tagsoup, temporary, text

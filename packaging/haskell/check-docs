@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Release passes its pristine source snapshot. For a patch check, include
+# non-ignored working files as well as local edits to tracked files.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+if [[ $# == 0 ]]; then
+  snapshot=$(mktemp -d)
+  trap 'rm -rf -- "$snapshot"' EXIT
+  git ls-files -co --exclude-standard -z -- . ':!.hekate' ':!.zeroshot' |
+    sort -zu | while IFS= read -r -d '' path; do
+      if [[ -f $path || -L $path ]]; then printf '%s\0' "$path"; fi
+    done | tar -cf - --null -T - | tar -xf - -C "$snapshot"
+else
+  snapshot=$(realpath -e -- "${1:?expected source directory}")
+fi
+plan=(stack --stack-yaml packaging/haskell/stack.yaml --system-ghc --no-install-ghc
+      --lock-file error-on-write -j"${BUILD_JOBS:-2}")
+"${plan[@]}" build haddock-bundles
+export HEKATE_DOC_ROOT="$snapshot"
+HEKATE_MARKDOWN_CHECKER=$("${plan[@]}" path --snapshot-install-root)/bin/haddock-bundles
+export HEKATE_MARKDOWN_CHECKER
+"${plan[@]}" test hekate-packaging-tests:exe:hekate-unpack hekate-packaging-tests:test:documentation-spec

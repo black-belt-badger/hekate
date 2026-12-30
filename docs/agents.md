@@ -29,8 +29,7 @@ for prerequisites and executable checks.
 
 ## Before handoff
 
-Run `bash .agents/commands/check-patch.sh` from the root with Python 3.11+
-and PyYAML and Python-Markdown. Check example output and rendered figures separately. Run the
+Run `bash .agents/commands/check-patch.sh` from the root with the [contributor prerequisites](../CONTRIBUTING.md). Check example output and rendered figures separately. Run the
 [package checks](../CONTRIBUTING.md) for changes to the quick start or
 distribution. Follow the [review brief](../.agents/agents/reviewer.md).
 Record live client observations separately from configuration parsing.

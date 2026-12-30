@@ -34,8 +34,10 @@ def check(out, mode):
     required = ["summary.txt", "run.log", "snapshot.log", "source.sha256", "versions.txt",
                 "verification-plan.json", "default-plan.json", "stack-plan.txt",
                 "stack-wire-tests.json", "stack--wire-tests.json", "bootstrap.log", "metadata.log"]
+    if mode in ("test", "package", "verify"):
+        required.append("navigation.log")
     if mode in ("test", "verify"):
-        required.extend(["guidance.log", "progress.log", "navigation.log", "workflow.log", "paths.log", "fast.log",
+        required.extend(["guidance.log", "progress.log", "workflow.log", "paths.log", "fast.log",
                          "controls.log", "runner-controls/installed/readiness-1.jsonl",
                          "discovery.log", "discovery-restored.log", "off-by-one.diff", "seed",
                          "neighbour.log", "replay.log", "restored.log"])

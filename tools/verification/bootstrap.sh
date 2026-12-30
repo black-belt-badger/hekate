@@ -8,7 +8,7 @@ for tool in git curl tar gzip xz make gcc g++ sha256sum timeout python3; do
   command -v "$tool" || { echo "Missing $tool (see CONTRIBUTING.md)" >&2; exit 1; }
 done
 python3 - <<'PY'
-import socket, sqlite3, sys, tomllib, yaml, markdown
+import socket, sqlite3, sys, tomllib, yaml
 assert sys.version_info >= (3, 11)
 print(sys.version, "SQLite", sqlite3.sqlite_version, "PyYAML", yaml.__version__)
 with socket.socket() as test:
