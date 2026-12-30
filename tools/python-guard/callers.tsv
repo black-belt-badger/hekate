@@ -6,7 +6,6 @@ packaging/api.py	package	driver	packaging/package.sh	installed projects, import 
 packaging/consumer/booking.py	verify	driver	packaging/consumer/installed.sh	Booking at N1 and N4	booking-{1,4}.jsonl	second signal interrupts handler cleanup	installed #57	Consumers
 packaging/consumer/callback_results.py	verify	driver	packaging/consumer/installed.sh	Decisions-0-1.log	Decisions verdict	wrong callback outcome or ordering	installed #57	Consumers
 packaging/consumer/cancel_metadata.py	verify	driver	packaging/consumer/installed.sh	CancelHost at N1 and N4	cancel_metadata-{1,4}.jsonl	incorrect cancellation metadata or release order	installed #57	Consumers
-packaging/consumer/conversations.py	package/verify	driver	api.py and installed.sh	Buyer and Seller processes	purchase.log and installed.log	mismatched buyer and seller frames or outcome	installed #57	Consumers
 packaging/consumer/owner_scope.py	verify	driver	packaging/consumer/installed.sh	OwnerScope pipes	owner.jsonl	incorrect nested cleanup order	installed #57	Consumers
 packaging/consumer/readiness.py	verify	driver	packaging/consumer/installed.sh	ReadyHost at N1 and N4	readiness-{1,4}.jsonl	premature November admission	installed #57	Consumers
 packaging/quickstart.py	package	driver	packaging/package.sh	root guide and extracted client, server and Triage	quick-start.log, try.log and dated stdio traces	guide divergence, wrong receipt or stored row	installed #57	Packaging

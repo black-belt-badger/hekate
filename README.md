@@ -128,7 +128,7 @@ workerResult <- runPurchase action reviewOrder
 latest <- pollPurchase view
 ```
 
-[Checkout](packages/hekate-client/examples/Checkout.hs) provides that application policy. [Buyer](packages/hekate-client/examples/Buyer.hs) and [Seller](packages/hekate-server/examples/Seller.hs) compile separately against their installed role packages. The [relay](packaging/consumer/conversations.py) inspects JSON lines, approval transcripts, identifiers, private declarations and seller effects. The [settlement test](test/integration/public/WorkRetention.hs) exercises the same buyer policy under controlled scheduling.
+[Checkout](packages/hekate-client/examples/Checkout.hs) provides that application policy. [Buyer](packages/hekate-client/examples/Buyer.hs) and [Seller](packages/hekate-server/examples/Seller.hs) compile separately against their installed role packages. The [relay](packaging/haskell/conversations/Conversations.hs) inspects JSON lines, approval transcripts, identifiers, private declarations and seller effects. The [settlement test](test/integration/public/WorkRetention.hs) exercises the same buyer policy under controlled scheduling.
 
 ## Architecture
 
