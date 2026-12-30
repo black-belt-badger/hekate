@@ -1,6 +1,5 @@
 """Check guide navigation, published examples and standalone archive links."""
 from pathlib import Path
-import os
 import re
 from tempfile import TemporaryDirectory
 import unittest
@@ -98,9 +97,4 @@ class StandaloneArchive(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    if packaged := os.environ.get("HEKATE_PACKAGED_ROOT"):
-        for package in ("hekate-shared", "hekate-client", "hekate-server", "triage"):
-            tree = Path(packaged) / ("check-" + package)
-            assert (tree / "README.md").is_file(), tree
-            check_archive(tree)
     unittest.main()

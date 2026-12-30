@@ -132,7 +132,9 @@ file hashes in `*.inventory.json` and the raw bytes in `pkg/`. The
 members, missing files, extra files and changed bytes before extraction.
 The Hspec mode control extracts Triage with non-executable `run.sh` and executable
 `peer.py`, checks permissions and runs the script through Bash.
-Each directory gets a standalone link check and `cabal check`. The
+Each extracted directory gets `haddock-bundles check-markdown` from the pinned
+packaging Stack project, followed by `cabal check`. The source guide navigation
+and published-example fixtures still run in the Python documentation suite. The
 [projects](../../packaging/projects.py) have separate roots and registration
 databases. For each of shared, client, server, triage and joint inspect
 `*-inputs.json`, `*-roots.json` and `*-plan.json`. The full installed and
