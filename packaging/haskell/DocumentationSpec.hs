@@ -113,8 +113,10 @@ checkGuidePolicy root = do
     (".hs",parts) | take 3 parts == ["examples","triage","app"] ||
                     take 1 parts == ["packages"] && take 1 (drop 2 parts) == ["examples"] -> do
       src <- readFile path
-      let imports = [m | line <- lines src, "import":rest <- [words line],
-                     m:_ <- [dropWhile (=="qualified") rest], "Hekate" `isPrefixOf` m]
+      let moduleChar c = isAlphaNum c || c `elem` ("_.'" :: String)
+          imports = [m | line <- lines src, "import":rest <- [words line],
+                     token:_ <- [dropWhile (=="qualified") rest],
+                     let m = takeWhile moduleChar token, "Hekate" `isPrefixOf` m]
       forM_ imports $ \m -> require (m `elem` public) ("non-public example import " ++ m)
     _ -> pure ()
 
@@ -151,6 +153,15 @@ main = do
     describe "GuideNavigation" $ do
       it "resolves source links and required index routes" $ checkLinks checker root >> checkRoutes root
       it "checks current guidance and the public example imports" $ checkGuidePolicy root
+      it "recognizes public and internal modules before an attached import list" $
+        withSystemTempDirectory "imports" $ \dir -> do
+          let examples = dir </> "packages/hekate-shared/examples"
+              source = examples </> "Example.hs"
+          createDirectoryIfMissing True examples
+          writeFile source "module Example where\nimport Hekate.Shared()\n"
+          checkGuidePolicy dir
+          writeFile source "module Example where\nimport Hekate.Shared.Internal()\n"
+          checkGuidePolicy dir `shouldThrow` refuses "non-public example import Hekate.Shared.Internal"
       it "checks portable agent entries and release commands" $ checkAgentEntries root
       it "rejects obsolete names outside the historical migration table" $
         withSystemTempDirectory "legacy" $ \dir -> do
