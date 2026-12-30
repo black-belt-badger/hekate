@@ -8,7 +8,7 @@ case "$out/" in "$PWD/"*) echo "choose an external directory" >&2; exit 2;; esac
 mkdir -- "$out"
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-python3 packaging/projects.py "$(dirname "$out")" "$tmp" "$out" triage joint
+packaging/haskell/projects "$(dirname "$out")" "$tmp" "$out" triage joint
 # Only the extracted runtime can supply peer.py and post.py. Do not put
 # the ordinary wire peer or its relay on this Python path.
 harness="$tmp/harness"

@@ -26,3 +26,17 @@ test-suite documentation-spec
   ghc-options: -Wall -Werror
   build-depends: base, directory, filepath, hspec, http-types, process, regex-tdfa,
                  tagsoup, temporary, text
+
+executable hekate-projects
+  import: archive
+  main-is: Projects.hs
+  other-modules: ProjectPlan
+  build-depends: cabal-origin, containers, process
+
+test-suite project-spec
+  type: exitcode-stdio-1.0
+  main-is: ProjectSpec.hs
+  other-modules: ProjectPlan
+  default-language: Haskell2010
+  ghc-options: -Wall -Werror
+  build-depends: base, aeson, cabal-origin, containers, filepath, hspec, temporary, text
