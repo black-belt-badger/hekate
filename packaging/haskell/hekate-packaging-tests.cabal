@@ -40,9 +40,3 @@ test-suite project-spec
   default-language: Haskell2010
   ghc-options: -Wall -Werror
   build-depends: base, aeson, cabal-origin, containers, directory, filepath, hspec, temporary, text
-
-executable hekate-conversations
-  main-is: Conversations.hs
-  default-language: Haskell2010
-  ghc-options: -Wall -Werror -threaded
-  build-depends: base, aeson, async, bytestring, interactive-process, process, text

@@ -118,7 +118,7 @@ elif [[ $1 != --version && -n ${SLOW_COMPILER:-} ]]; then
 fi
 """)
     fixture("stack", """
-if [[ ${!#} == hekate-packaging-tests:exe:hekate-conversations ]]; then
+if [[ ${!#} == hekate-conversations:exe:hekate-conversations ]]; then
   while [[ $1 != --local-bin-path ]]; do shift; done
   cp /bin/true "$2/hekate-conversations"
   exit 0
