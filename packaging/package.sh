@@ -41,4 +41,6 @@ rc=0
 (cd "$work/purchase"; timeout 45 ../hekate-conversations ./buyer ./wrong-effects) >"$out/wrong-effects.log" 2>&1 || rc=$?
 test "$rc" = 1
 grep -Fq 'unexpected seller effects' "$out/wrong-effects.log"
+frame_checks="$PWD/packaging/consumer/check-conversation-frames.sh"
+(cd "$work/purchase"; bash "$frame_checks" "$out")
 python3 packaging/quickstart.py "$work" "$out"

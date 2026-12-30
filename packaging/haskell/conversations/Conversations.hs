@@ -40,12 +40,17 @@ relay buyer seller = go []
         raw <- C.hGetLine (childOutput buyer)
         request <- readObject raw
         require (K.member "method" request) "missing request method"
-        send (childInput seller) raw
         reply <- case K.lookup "id" request of
           Nothing -> do
             require (K.lookup "method" request == Just "notifications/initialized") "unexpected notification"
+            send (childInput seller) raw
             pure Nothing
           Just ident -> do
+            case ident of
+              Array _ -> fail "invalid request ID: array"
+              Object _ -> fail "invalid request ID: object"
+              _ -> pure ()
+            send (childInput seller) raw
             responseBytes <- C.hGetLine (childOutput seller)
             response <- readObject responseBytes
             require (K.lookup "id" response == Just ident) "response ID mismatch"
@@ -106,7 +111,7 @@ check mode client seller frames = do
           reviews = [T.pack ("review " ++ show n ++ " 750") | n <- [0..rounds]]
       require (length calls == rounds + 1 - fromEnum (mode == "decline") &&
                length frames == 1 + 2 * length calls) "wrong purchase frame count"
-      require (T.lines client == reviews ++ [final]) "wrong buyer reviews or outcome"
+      require (T.lines (T.replace "\r\n" "\n" client) == reviews ++ [final]) "wrong buyer reviews or outcome"
       pairs <- mapM call calls
       _ <- foldM (checkRound rounds) [] (zip [0..] pairs)
       case (mode,reverse pairs) of
