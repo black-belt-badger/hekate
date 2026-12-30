@@ -38,7 +38,11 @@ verifyPlan root expected path = do
     let name = packageName u
         (version, target) = if name == "triage" then ("0.2.0.14","exe:triage") else ("0.1.0.0","lib")
     unless (map componentName (components u) == [target]) (fail ("wrong component for " ++ name))
-    verified <- verifyOrigin u version (FromCheckout (root </> name))
+    let extractionPath = root </> name
+    verified <- verifyOrigin u version (FromCheckout extractionPath)
     case verified of
-      Checkout actual -> pure (name, actual)
+      Checkout actual -> do
+        -- Canonicalizing the expected extraction path would follow the same symlink.
+        unless (actual == extractionPath) (fail ("redirected checkout: " ++ name ++ " resolved to " ++ actual))
+        pure (name, actual)
       _ -> fail ("expected checkout for " ++ name)

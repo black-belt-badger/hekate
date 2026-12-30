@@ -39,4 +39,4 @@ test-suite project-spec
   other-modules: ProjectPlan
   default-language: Haskell2010
   ghc-options: -Wall -Werror
-  build-depends: base, aeson, cabal-origin, containers, filepath, hspec, temporary, text
+  build-depends: base, aeson, cabal-origin, containers, directory, filepath, hspec, temporary, text
