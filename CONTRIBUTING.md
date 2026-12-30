@@ -38,6 +38,7 @@ findutils, diffutils, sed, grep, tar and gzip from the base system.
 ```bash
 sudo apt-get update
 sudo apt-get install -y build-essential ca-certificates curl git libffi-dev libgmp-dev libncurses-dev procps python3 python3-yaml python3-markdown xz-utils zlib1g-dev
+sudo apt-get install -y cmark-gfm
 ```
 
 From the repository root, the single clean verification command is

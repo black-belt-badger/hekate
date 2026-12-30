@@ -10,16 +10,19 @@ cabal sdist hekate-shared hekate-client hekate-server triage --output-directory=
 (cd "$out/pkg"; sha256sum *.tar.gz | tee "$out/archives.sha256")
 HEKATE_SOURCE="$PWD" HEKATE_RECORD="$out" stack --stack-yaml packaging/haskell/stack.yaml \
   --system-ghc --no-install-ghc --lock-file error-on-write -j"$BUILD_JOBS" test hekate-packaging-tests
+plan=(stack --stack-yaml packaging/haskell/stack.yaml --system-ghc --no-install-ghc --lock-file error-on-write)
+"${plan[@]}" -j"$BUILD_JOBS" build haddock-bundles
+markdown=$("${plan[@]}" path --snapshot-install-root)/bin/haddock-bundles
 for name in hekate-shared hekate-client hekate-server triage; do
   tree="$work/check-$name"
   packaging/haskell/unpack "$out" "$name" "$tree" > "$out/$name.inventory.json"
   cmp "$tag/LICENSE" "$tree/LICENSE"
   grep -Fq BSD-3-Clause "$tree/$name.cabal"
+  test -f "$tree/README.md"
+  "$markdown" check-markdown "$tree"
   (cd "$tree"; cabal check)
 done
-export HEKATE_PACKAGED_ROOT="$work"
 python3 packaging/test_doclinks.py
-unset HEKATE_PACKAGED_ROOT
 python3 packaging/projects.py "$out" "$work" "$out" shared client server triage joint
 (cd "$tag"; cabal build --offline -j"$BUILD_JOBS" --builddir="$work/import" lib:mcp-fourteen)
 store=$(cabal path --output-format=json | python3 -c 'import json,sys; print(json.load(sys.stdin)["compiler"]["store-path"]+"/package.db")')
