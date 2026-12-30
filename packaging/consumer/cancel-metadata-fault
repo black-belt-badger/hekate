@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+case "${CANCEL_FAULT:?}" in
+  fence) ./CancelHost "$@" | sed -u 's/"id":2\([,}]\)/"id":4\1/' ;;
+  duplicate) ./CancelHost "$@" | sed -un 'p; /"id":3[,}]/p' ;;
+  subscription)
+    # A Boolean subscription ID is tolerated in November and blocks cancellation in July.
+    sed -u -E 's#("io.modelcontextprotocol/subscriptionId":[[:space:]]*)false#\1"stream"#' | ./CancelHost "$@"
+    ;;
+  *) exit 2 ;;
+esac
