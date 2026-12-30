@@ -31,3 +31,13 @@ done
 timeout 45 ../hekate-conversations ./crlf-buyer ./seller >"$out/crlf-purchase.log"
 grep -Fq 'review 0 750\r\nconfirmed 750' "$out/crlf-purchase.log"
 grep -Fxq 'PASS eleven independent installed conversations' "$out/crlf-purchase.log"
+# The final unterminated notification must be forwarded byte-for-byte.
+printf '%s' '{"method":"notifications/initialized"}' > expected-notification
+printf '#!/bin/sh\ncat expected-notification\n' > partial-buyer
+printf '#!/bin/sh\ncat > received-notification\n' > capturing-seller
+chmod +x partial-buyer capturing-seller
+rc=0
+timeout 45 ../hekate-conversations ./partial-buyer ./capturing-seller >"$out/partial-frame.log" 2>&1 || rc=$?
+test "$rc" = 1
+grep -Fq 'unexpected seller effects' "$out/partial-frame.log"
+cmp expected-notification received-notification

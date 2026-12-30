@@ -8,14 +8,14 @@ import Data.Aeson (Key, Object, ToJSON(toJSON), Value(..), eitherDecodeStrict', 
 import qualified Data.Aeson.Encoding as Encoding
 import qualified Data.Aeson.KeyMap as K
 import qualified Data.ByteString as B
-import qualified Data.ByteString.Char8 as C
 import qualified Data.ByteString.Lazy.Char8 as L
+import Data.IORef (newIORef, readIORef, writeIORef)
 import Data.List (nub)
 import qualified Data.Text as T
 import Data.Text.Encoding (decodeUtf8')
 import System.Environment (getArgs)
 import System.Exit (ExitCode(..), die)
-import System.IO (Handle, hClose, hIsEOF, hFlush, stdout)
+import System.IO (Handle, hClose, hFlush, stdout)
 import System.Timeout (timeout)
 import System.Process (proc)
 import Verification.Process.Interactive
@@ -28,35 +28,51 @@ instance ToJSON Frame where
 require :: Bool -> String -> IO ()
 require ok message = unless ok (fail message)
 
--- Parse for inspection but forward the original frame bytes.
+-- Keep the delimiter when present. A final unterminated frame must reach
+-- the peer unchanged. A single pipe read may also contain several frames.
+frameReader :: Handle -> IO (IO (Maybe B.ByteString))
+frameReader handle = do
+  pending <- newIORef B.empty
+  let collect chunks bytes = case B.elemIndex 10 bytes of
+        Just index -> do
+          let (line, rest) = B.splitAt (index + 1) bytes
+          writeIORef pending rest
+          pure (Just (B.concat (reverse (line : chunks))))
+        Nothing -> do
+          let parts = if B.null bytes then chunks else bytes : chunks
+          more <- B.hGetSome handle 4096
+          if B.null more
+            then writeIORef pending B.empty >> pure (if null parts then Nothing else Just (B.concat (reverse parts)))
+            else collect parts more
+  pure (readIORef pending >>= collect [])
+
 relay :: Pipes -> Pipes -> IO [Frame]
-relay buyer seller = go []
-  where
-    readObject bytes = either fail pure (eitherDecodeStrict' bytes)
-    send handle bytes = C.hPutStrLn handle bytes
-    go frames = do
-      eof <- hIsEOF (childOutput buyer)
-      if eof then hClose (childInput seller) >> pure (reverse frames) else do
-        raw <- C.hGetLine (childOutput buyer)
+relay buyer seller = do
+  nextRequest <- frameReader (childOutput buyer)
+  nextResponse <- frameReader (childOutput seller)
+  let readObject bytes = either fail pure (eitherDecodeStrict' bytes)
+      go frames = nextRequest >>= maybe (hClose (childInput seller) >> pure (reverse frames)) (forward frames)
+      forward frames raw = do
         request <- readObject raw
         require (K.member "method" request) "missing request method"
         reply <- case K.lookup "id" request of
           Nothing -> do
             require (K.lookup "method" request == Just "notifications/initialized") "unexpected notification"
-            send (childInput seller) raw
+            B.hPut (childInput seller) raw
             pure Nothing
           Just ident -> do
             case ident of
               Array _ -> fail "invalid request ID: array"
               Object _ -> fail "invalid request ID: object"
               _ -> pure ()
-            send (childInput seller) raw
-            responseBytes <- C.hGetLine (childOutput seller)
+            B.hPut (childInput seller) raw
+            responseBytes <- nextResponse >>= maybe (fail "missing response frame") pure
             response <- readObject responseBytes
             require (K.lookup "id" response == Just ident) "response ID mismatch"
-            send (childInput buyer) responseBytes
+            B.hPut (childInput buyer) responseBytes
             pure (Just response)
         go (Frame request reply : frames)
+  go []
 
 diagnostics :: Handle -> IO T.Text
 diagnostics handle = do
