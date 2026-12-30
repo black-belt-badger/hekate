@@ -117,13 +117,13 @@ elif [[ $1 != --version && -n ${SLOW_COMPILER:-} ]]; then
   exec sleep 30
 fi
 """)
+    fixture("stack", """
+while [[ $# -gt 0 && $1 != run ]]; do shift; done
+[[ $# == 7 && $2 == hekate-projects && $3 == -- && $7 == joint ]] || exit 99
+mkdir "$5/joint"
+cp -R packages/hekate-{client,server} "$5/joint"
+""")
     fixture("python3", """
-if [[ $1 == packaging/projects.py ]]; then
-  [[ $5 == joint ]] || exit 99
-  mkdir "$3/joint"
-  cp -R packages/hekate-{client,server} "$3/joint"
-  exit 0
-fi
 case "${2:-}" in
   conversations.py) exit 0 ;;
   readiness.py) [[ $3 == ./ReadyHost && $4 == 1 ]] || exit 99; echo '{"partial":"readiness"}'; exit 23 ;;

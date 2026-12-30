@@ -9,7 +9,7 @@ mkdir -- "$out"
 echo "Installed evidence in $out"
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-python3 packaging/projects.py "$(dirname "$out")" "$tmp" "$out" joint
+packaging/haskell/projects "$(dirname "$out")" "$tmp" "$out" joint
 store=$(cabal path --output-format=json | python3 -c 'import json,sys; print(json.load(sys.stdin)["compiler"]["store-path"]+"/package.db")')
 db="$tmp/joint/dist-newstyle/packagedb/ghc-$(ghc --numeric-version)"
 mkdir "$tmp"/{buyer-src,seller-src,probes}

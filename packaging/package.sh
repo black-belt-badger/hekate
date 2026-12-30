@@ -22,7 +22,9 @@ for name in hekate-shared hekate-client hekate-server triage; do
   "$markdown" check-markdown "$tree"
   (cd "$tree"; cabal check)
 done
-python3 packaging/projects.py "$out" "$work" "$out" shared client server triage joint
+packaging/haskell/projects "$out" "$work" "$out" shared client server triage joint
+HEKATE_JOINT_ROOT="$work/joint" HEKATE_JOINT_PLAN="$out/joint-plan.json" \
+  "${plan[@]}" -j"$BUILD_JOBS" test hekate-packaging-tests:test:project-spec
 (cd "$tag"; cabal build --offline -j"$BUILD_JOBS" --builddir="$work/import" lib:mcp-fourteen)
 store=$(cabal path --output-format=json | python3 -c 'import json,sys; print(json.load(sys.stdin)["compiler"]["store-path"]+"/package.db")')
 python3 packaging/api.py "$tag" "$work" "$store" "$out"

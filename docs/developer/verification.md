@@ -136,7 +136,7 @@ Each extracted directory gets `haddock-bundles check-markdown` from the pinned
 packaging Stack project, followed by `cabal check`. The [documentation Hspec suite](../../packaging/haskell/DocumentationSpec.hs) checks
 the source snapshot, guide routes, published examples and standalone package fixtures.
 The test, package and verify modes record its results in `navigation.log`. The
-[projects](../../packaging/projects.py) have separate roots and registration
+[projects](../../packaging/haskell/Projects.hs) have separate roots and registration
 databases. For each of shared, client, server, triage and joint inspect
 `*-inputs.json`, `*-roots.json` and `*-plan.json`. The full installed and
 queue suites repeat the digest comparison on private extracts. The queue

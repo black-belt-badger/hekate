@@ -1,13 +1,12 @@
 """Pin public module membership and compare installed definitions with the import."""
 from collections import defaultdict
 import difflib
+import json
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
-
-from projects import projects
 
 tag, work, store, out = (Path(arg).resolve() for arg in sys.argv[1:])
 version = subprocess.check_output(["ghc", "--numeric-version"], text=True).strip()
@@ -28,8 +27,14 @@ def database(label):
     return build / "packagedb" / f"ghc-{version}"
 
 
+def project_packages(label):
+    if label == "import":
+        return [reference]
+    return list(json.loads((out / f"{label}-roots.json").read_text()))
+
+
 def flags(label):
-    packages = [reference] if label == "import" else projects[label]
+    packages = project_packages(label)
     return ["-package-db", store, "-package-db", database(label),
             *[arg for name in packages for arg in ("-package", name)]]
 
@@ -75,7 +80,7 @@ def inspect(label, expected):
     browsed = []
     names = {}
     modules = []
-    for package in ([reference] if label == "import" else projects[label]):
+    for package in project_packages(label):
         def field(name):
             return subprocess.check_output(["ghc-pkg", f"--package-db={database(label)}", "field",
                                             package, name, "--simple-output"], text=True).strip()

@@ -9,7 +9,6 @@ packaging/consumer/cancel_metadata.py	verify	driver	packaging/consumer/installed
 packaging/consumer/conversations.py	package/verify	driver	api.py and installed.sh	Buyer and Seller processes	purchase.log and installed.log	mismatched buyer and seller frames or outcome	installed #57	Consumers
 packaging/consumer/owner_scope.py	verify	driver	packaging/consumer/installed.sh	OwnerScope pipes	owner.jsonl	incorrect nested cleanup order	installed #57	Consumers
 packaging/consumer/readiness.py	verify	driver	packaging/consumer/installed.sh	ReadyHost at N1 and N4	readiness-{1,4}.jsonl	premature November admission	installed #57	Consumers
-packaging/projects.py	package/verify	driver	package.sh, installed.sh, triage/verify.sh and api.py	archive set and requested project names	isolated builds, roots, inputs and plans	wrong installed closure or package origin	sdist #56	Packaging
 packaging/quickstart.py	package	driver	packaging/package.sh	root guide and extracted client, server and Triage	quick-start.log, try.log and dated stdio traces	guide divergence, wrong receipt or stored row	installed #57	Packaging
 test/integration/source/fixtures/public.py	verify	fixture	test/integration/source.sh	legacy public client and server	legacy.log	wrong correlation, effect count or reconciliation	wire #58	Wire
 test/integration/triage/admission.py	verify	driver	test/integration/triage/verify.sh	dated queue endpoints and raw messages	admission.jsonl	invalid message changes durable state	Triage #59	Triage
