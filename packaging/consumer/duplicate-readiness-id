@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Keep the real host's replies and repeat one envelope ID using its escaped spelling.
+set -euo pipefail
+./ReadyHost "$@" | sed -u "s/\"id\":${DUPLICATE_ID:?}\([,}]\)/\"id\":$DUPLICATE_ID,\"\\\\u0069d\":3\\1/g"

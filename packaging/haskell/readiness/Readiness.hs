@@ -5,6 +5,9 @@ import Control.Concurrent.Async (concurrently)
 import Control.Concurrent.MVar
 import Control.Monad (forM_, unless)
 import Data.Aeson
+import Data.Aeson.Decoding (toEitherValue)
+import Data.Aeson.Decoding.ByteString (bsToTokens)
+import Data.Aeson.Decoding.Tokens (Tokens(..), TkRecord(..))
 import qualified Data.Aeson.KeyMap as K
 import qualified Data.ByteString.Char8 as B
 import qualified Data.ByteString.Lazy.Char8 as L
@@ -32,6 +35,24 @@ require ok message = unless ok (fail message)
 
 decodeBytes :: FromJSON a => B.ByteString -> IO a
 decodeBytes = either fail pure . eitherDecodeStrict'
+
+-- Inspect decoded envelope keys before conversion to a KeyMap loses duplicates.
+decodeReply :: B.ByteString -> IO Object
+decodeReply bytes = case bsToTokens bytes of
+  TkRecordOpen fields -> collect K.empty fields
+  TkErr err -> fail err
+  _ -> fail "expected readiness reply object"
+  where
+    collect obj (TkPair key tokens)
+      | key == "id" && K.member key obj = fail "duplicate readiness reply id"
+      | otherwise = do
+          (value, rest) <- either fail pure (toEitherValue tokens)
+          -- Aeson's ordinary decoder keeps the first occurrence of other keys.
+          collect (if K.member key obj then obj else K.insert key value obj) rest
+    collect obj (TkRecordEnd trailing) = do
+      require (B.all (\c -> c `elem` [' ', '\t', '\r', '\n']) trailing) "trailing data after readiness reply"
+      pure obj
+    collect _ (TkRecordErr err) = fail err
 
 field :: FromJSON a => Object -> Key -> IO a
 field obj key = case K.lookup key obj of
@@ -61,7 +82,7 @@ exchange mode p sent = do
         let bytes = B.concat frames
         require (B.length bytes < 4096) "readiness batch exceeds atomic write limit"
         B.hPut (childInput p) bytes
-      receive = B.hGetLine (childOutput p) >>= decodeBytes
+      receive = B.hGetLine (childOutput p) >>= decodeReply
       version = "2025-11-25" :: Text
       initParams = object ["protocolVersion" .= version,"capabilities" .= object [],
                            "clientInfo" .= object ["name" .= String "worker","version" .= String "1"]]
@@ -87,7 +108,7 @@ exchange mode p sent = do
     _ -> [early,ready,listing 3,late]
   putMVar sent ()
   (out,err) <- communicate p B.empty
-  replies <- mapM decodeBytes (B.lines out)
+  replies <- mapM decodeReply (B.lines out)
   pure (prior ++ replies,err)
 
 trial :: FilePath -> Int -> Mode -> String -> Int -> IO ()
