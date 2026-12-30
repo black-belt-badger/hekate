@@ -133,8 +133,9 @@ members, missing files, extra files and changed bytes before extraction.
 The Hspec mode control extracts Triage with non-executable `run.sh` and executable
 `peer.py`, checks permissions and runs the script through Bash.
 Each extracted directory gets `haddock-bundles check-markdown` from the pinned
-packaging Stack project, followed by `cabal check`. The source guide navigation
-and published-example fixtures still run in the Python documentation suite. The
+packaging Stack project, followed by `cabal check`. The [documentation Hspec suite](../../packaging/haskell/DocumentationSpec.hs) checks
+the source snapshot, guide routes, published examples and standalone package fixtures.
+The test, package and verify modes record its results in `navigation.log`. The
 [projects](../../packaging/projects.py) have separate roots and registration
 databases. For each of shared, client, server, triage and joint inspect
 `*-inputs.json`, `*-roots.json` and `*-plan.json`. The full installed and

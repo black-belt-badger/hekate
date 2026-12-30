@@ -54,7 +54,7 @@ location or use the printed temporary directory.
 | `./tools/verify-release package` | Check archives, plans, installed API and isolated consumers |
 | `./tools/verify-release verify` | Run all Quint cases before fast checks, packaging and every imported runner |
 
-Use Python 3.11+ with SQLite, TOML and PyYAML and Python-Markdown. [Bootstrap](tools/verification/bootstrap.sh)
+Use Python 3.11+ with SQLite, TOML and PyYAML. [Bootstrap](tools/verification/bootstrap.sh)
 checks or installs Stack 3.11.1 (Hpack 0.39.6), GHC 9.10.3, and Cabal 3.16.1.0 using GHCup 0.2.6.2 as needed.
 The model installer uses Node 24.22.3 and npm 11.19.1 or installs the verified
 Linux x64 distribution. It installs Quint 0.35.1 from the [npm lock](tools/verification/quint/package-lock.json)

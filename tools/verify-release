@@ -125,6 +125,9 @@ cd - >/dev/null
   sha256sum tools/verification/quint/{*.py,package-lock.json}
 } > "$out/versions.txt" 2>&1
 stage metadata 600 bash -x tools/verification/metadata.sh "$tmp/source" "$tmp/metadata" "$out"
+if [[ $mode != bootstrap ]]; then
+  stage navigation 1800 packaging/haskell/check-docs "$tmp/source"
+fi
 if [[ $mode == verify || $mode == package ]]; then
   test "$(git rev-parse import-v14.14^{commit})" = c210d1ec27f8c7d9693b2c8e888c10cb88581e69
   mkdir "$tmp/tag"
@@ -143,7 +146,6 @@ if [[ $mode == test || $mode == verify ]]; then
   stage workflow 60 python3 tools/verification/workflow.py
   stage progress 180 python3 -m unittest tools.verification.quint.test_{progress,cases}
   stage paths 60 python3 tools/verification/test_paths.py "$tmp/source" "$out"
-  stage navigation 60 python3 packaging/test_doclinks.py
   stage fast 1200 stack --system-ghc --no-install-ghc -j"$BUILD_JOBS" test
   stage controls 1800 bash -x tools/verification/controls.sh "$tmp/source" "$tmp/controls" "$out"
 fi
