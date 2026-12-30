@@ -10,10 +10,10 @@ import qualified Data.Map.Strict as M
 import Data.Maybe (fromMaybe)
 import ProjectPlan (projectPackages, verifyPlan)
 import System.Directory (canonicalizePath, copyFile, createDirectory, getCurrentDirectory)
-import System.Environment (getArgs, lookupEnv)
+import System.Environment (getArgs, getEnvironment, lookupEnv)
 import System.Exit (ExitCode(ExitSuccess), die)
 import System.FilePath ((</>))
-import System.Process (CreateProcess(cwd), proc, waitForProcess, withCreateProcess)
+import System.Process (CreateProcess(cwd, env), proc, waitForProcess, withCreateProcess)
 
 writeReport :: FilePath -> M.Map String String -> IO ()
 writeReport path value = L.writeFile path (encode value <> "\n")
@@ -35,8 +35,11 @@ build source record work out label = do
     ["packages: " ++ unwords (map ("./" ++) names), "index-state: 2026-12-08T00:00:00Z", "optimization: False"] ++
     concatMap (\name -> ["", "package " ++ name, "  ghc-options: -Wall -Werror"]) names
   jobs <- fromMaybe "2" <$> lookupEnv "BUILD_JOBS"
+  -- Stack adds its package path to executable launches. Cabal selects its
+  -- own package database for each isolated consumer.
+  cabalEnv <- filter ((/= "GHC_PACKAGE_PATH") . fst) <$> getEnvironment
   let command = proc "cabal" ["build","--offline","--project-file=cabal.project","-j" ++ jobs,"all"]
-  result <- withCreateProcess command {cwd = Just root} $ \_ _ _ child -> waitForProcess child
+  result <- withCreateProcess command {cwd = Just root, env = Just cabalEnv} $ \_ _ _ child -> waitForProcess child
   unless (result == ExitSuccess) (fail ("cabal build " ++ label ++ ": " ++ show result))
   copyFile (root </> "dist-newstyle/cache/plan.json") (report "plan")
   roots <- verifyPlan root names (report "plan")
