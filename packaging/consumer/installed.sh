@@ -18,7 +18,8 @@ cp "$tmp"/joint/hekate-server/examples/{Seller,SellerPolicy}.hs "$tmp/seller-src
 cp "$tmp"/{buyer-src/Checkout,seller-src/SellerPolicy}.hs test/integration/public/*.hs \
   test/integration/heap/{Retain,WorkerHeap,HistoryHeap,ReviewHeap,ChildHeap,HeapDelta}.hs packaging/consumer/{Callbacks,Diagnostics}.hs "$tmp/probes"
 cp packaging/consumer/*.{hs,py} "$tmp"
-packaging/haskell/install-conversations "$tmp"
+cp packaging/consumer/duplicate-readiness-id "$tmp"
+packaging/haskell/install-consumer-drivers "$tmp" conversations readiness
 cd "$tmp"
 args=(-v0 -XGHC2021 -Wall -Werror -hide-all-packages -package-db "$store" -package-db "$db"
   -package hekate-shared -package hekate-client -package hekate-server -package base -package text -package deepseq -package aeson -package bytestring -threaded)
@@ -30,7 +31,19 @@ for pair in ReadyHost:readiness CancelHost:cancel_metadata Booking:booking; do
   ghc "${args[@]}" -rtsopts -outputdir "$host-obj" "$host.hs" -o "$host"
   for n in 1 4; do
     trace="$out/$probe-$n.jsonl"
-    timeout 60 python3 -u "$probe.py" "./$host" "$n" >"$trace"
+    if [[ $host == ReadyHost ]]; then
+      timeout 60 ./hekate-readiness "./$host" "$n" >"$trace"
+      # Exercise both the synchronous probe and a reply drained after the final batch.
+      for id in 5 2; do
+        log="$out/duplicate-readiness-id-$id-$n"
+        status=0
+        DUPLICATE_ID=$id timeout 60 ./hekate-readiness ./duplicate-readiness-id "$n" >"$log.out" 2>"$log.err" || status=$?
+        [[ $status == 1 && ! -s $log.out ]]
+        grep -Fq 'duplicate readiness reply id' "$log.err"
+      done
+    else
+      timeout 60 python3 -u "$probe.py" "./$host" "$n" >"$trace"
+    fi
     case "$host" in ReadyHost) count=30;; CancelHost) count=36;; Booking) count=26;; esac
     test "$(wc -l <"$trace")" = "$count"
     sed "s/^/$probe-$n /" "$trace"
