@@ -5,13 +5,6 @@
 
 packages:
 - completed:
-    hackage: aeson-2.3.3.0@sha256:97aef017d687560f6a9fa9e770f29bd672a57721ea1af85e0f77d3a2b1c3d817,6445
-    pantry-tree:
-      sha256: ca7128db7783c8eec36c13624ec1c52304071a7ae64063b2e95d08f92f5b41ab
-      size: 83510
-  original:
-    hackage: aeson-2.3.3.0
-- completed:
     commit: 233a36598b6b617b093f2723e03f4533f9340f2f
     git: https://github.com/black-belt-badger/haskell-verification-tools.git
     name: archive-inventory
