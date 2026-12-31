@@ -1,7 +1,7 @@
 snapshot: lts-24.67
 compiler: ghc-9.10.3
 require-stack-version: "== 3.11.1"
-packages: [., conversations, consumer-support, readiness, cancel-metadata, booking, callback-results]
+packages: [., conversations, consumer-support, readiness, cancel-metadata, booking, callback-results, api-map]
 extra-deps:
   - git: https://github.com/black-belt-badger/haskell-verification-tools.git
     commit: 233a36598b6b617b093f2723e03f4533f9340f2f

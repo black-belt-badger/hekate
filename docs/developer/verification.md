@@ -143,7 +143,7 @@ queue suites repeat the digest comparison on private extracts. The queue
 application needs only shared and client. PairScope links both roles separately
 with the extracted Queue and Supervisor modules.
 
-The [API check](../../packaging/api.py) recompiles Buyer, Seller and
+The [API check](../../packaging/haskell/api-map/Main.hs) recompiles Buyer, Seller and
 CleanupBoundary from the import, then compiles migrated copies with the
 appropriate installed dependencies. Inspect `import.api`, `joint.api`,
 `*.iface`, `api-settings.txt`, `api.diff` and `instances.diff`. The
