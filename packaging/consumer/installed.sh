@@ -19,7 +19,7 @@ cp "$tmp"/{buyer-src/Checkout,seller-src/SellerPolicy}.hs test/integration/publi
   test/integration/heap/{Retain,WorkerHeap,HistoryHeap,ReviewHeap,ChildHeap,HeapDelta}.hs packaging/consumer/{Callbacks,Diagnostics}.hs "$tmp/probes"
 cp packaging/consumer/*.{hs,py} "$tmp"
 cp packaging/consumer/{duplicate-readiness-id,cancel-metadata-fault,booking-fault} "$tmp"
-packaging/haskell/install-consumer-drivers "$tmp" conversations booking cancel-metadata readiness
+packaging/haskell/install-consumer-drivers "$tmp" conversations booking cancel-metadata readiness callback-results
 cd "$tmp"
 args=(-v0 -XGHC2021 -Wall -Werror -hide-all-packages -package-db "$store" -package-db "$db"
   -package hekate-shared -package hekate-client -package hekate-server -package base -package text -package deepseq -package aeson -package bytestring -threaded)
@@ -96,7 +96,21 @@ for probe in Decisions Overlap; do
     done
   done
   if [[ $probe == Decisions ]]; then
-    python3 -Bu callback_results.py "$out/$probe-0-1.log"
+    trace="$out/$probe-0-1.log"
+    ./hekate-callback-results "$trace"
+    for fault in missing duplicate outcome; do
+      case "$fault" in
+        missing) edit='1d'; reason='missing callback row' ;;
+        duplicate) edit='1p'; reason='duplicate callback row' ;;
+        outcome) edit='s/BeforeSend,Success,"success"/BeforeSend,Success,"raised"/'; reason='unexpected callback success' ;;
+      esac
+      fixture="$out/callback-$fault.log"
+      sed "$edit" "$trace" >"$fixture"
+      status=0
+      ./hekate-callback-results "$fixture" 2>"$fixture.err" || status=$?
+      [[ $status == 1 ]]
+      grep -Fq "$reason" "$fixture.err"
+    done
   else
     test "$(wc -l < "$out/$probe-0-1.log")" = 16
   fi
