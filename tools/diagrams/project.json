@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "members": [
+    {
+      "name": "shared",
+      "repository": "black-belt-badger/hekate",
+      "sourceRevision": "4bf8f56a4f8d28b783eb28276a862088b066beee",
+      "publicationRevision": "c534243a7e88a93826adfbbe476a6d5565455890",
+      "bundle": "hekate",
+      "manifestSha256": "d463c0a29a03c5e0f0825434cd18f34f8dfc53e80a846efcd051904c516ef312",
+      "view": "shared"
+    },
+    {
+      "name": "client",
+      "repository": "black-belt-badger/hekate",
+      "sourceRevision": "4bf8f56a4f8d28b783eb28276a862088b066beee",
+      "publicationRevision": "c534243a7e88a93826adfbbe476a6d5565455890",
+      "bundle": "hekate",
+      "manifestSha256": "d463c0a29a03c5e0f0825434cd18f34f8dfc53e80a846efcd051904c516ef312",
+      "view": "client"
+    },
+    {
+      "name": "server",
+      "repository": "black-belt-badger/hekate",
+      "sourceRevision": "4bf8f56a4f8d28b783eb28276a862088b066beee",
+      "publicationRevision": "c534243a7e88a93826adfbbe476a6d5565455890",
+      "bundle": "hekate",
+      "manifestSha256": "d463c0a29a03c5e0f0825434cd18f34f8dfc53e80a846efcd051904c516ef312",
+      "view": "server"
+    },
+    {
+      "name": "triage",
+      "repository": "black-belt-badger/hekate",
+      "sourceRevision": "4bf8f56a4f8d28b783eb28276a862088b066beee",
+      "publicationRevision": "c534243a7e88a93826adfbbe476a6d5565455890",
+      "bundle": "hekate",
+      "manifestSha256": "d463c0a29a03c5e0f0825434cd18f34f8dfc53e80a846efcd051904c516ef312",
+      "view": "triage"
+    }
+  ]
+}

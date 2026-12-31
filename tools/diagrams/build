@@ -18,6 +18,7 @@ case "${3:-repo}" in
       .members | select(length > 0 and all(.repository == "black-belt-badger/hekate" and .bundle == "hekate"))
       | map(.publicationRevision) | unique | select(length == 1) | .[0] | select(test("^[0-9a-f]{40}$"))
     ' "$catalog")
+    git merge-base --is-ancestor "$member" HEAD
     work=$(mktemp -d)
     trap 'rm -rf -- "$work"' EXIT
     mkdir "$work/hekate"

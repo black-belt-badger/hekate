@@ -132,6 +132,10 @@ latest <- pollPurchase view
 
 ## Architecture
 
+See the [generated project dependency overview](https://black-belt-badger.github.io/hekate/)
+or the [repository build views](derived/repo/diagrams/README.md).
+The [diagram commands](tools/diagrams/README.md) regenerate and verify these files.
+
 | Layer | Owns | Boundary |
 | --- | --- | --- |
 | Application | Order identity, reviewed values, decision and reconciliation | Keep PurchaseView before dispatch. A local identifier dies with the process. |
