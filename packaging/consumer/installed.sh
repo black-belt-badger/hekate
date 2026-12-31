@@ -18,8 +18,8 @@ cp "$tmp"/joint/hekate-server/examples/{Seller,SellerPolicy}.hs "$tmp/seller-src
 cp "$tmp"/{buyer-src/Checkout,seller-src/SellerPolicy}.hs test/integration/public/*.hs \
   test/integration/heap/{Retain,WorkerHeap,HistoryHeap,ReviewHeap,ChildHeap,HeapDelta}.hs packaging/consumer/{Callbacks,Diagnostics}.hs "$tmp/probes"
 cp packaging/consumer/*.{hs,py} "$tmp"
-cp packaging/consumer/{duplicate-readiness-id,cancel-metadata-fault} "$tmp"
-packaging/haskell/install-consumer-drivers "$tmp" conversations cancel-metadata readiness
+cp packaging/consumer/{duplicate-readiness-id,cancel-metadata-fault,booking-fault} "$tmp"
+packaging/haskell/install-consumer-drivers "$tmp" conversations booking cancel-metadata readiness
 cd "$tmp"
 args=(-v0 -XGHC2021 -Wall -Werror -hide-all-packages -package-db "$store" -package-db "$db"
   -package hekate-shared -package hekate-client -package hekate-server -package base -package text -package deepseq -package aeson -package bytestring -threaded)
@@ -59,7 +59,19 @@ for pair in ReadyHost:readiness CancelHost:cancel_metadata Booking:booking; do
         head -n "$rows" "$trace" | cmp - "$log.out"
       done
     else
-      timeout 60 python3 -u "$probe.py" "./$host" "$n" >"$trace"
+      timeout 60 ./hekate-booking "./$host" "$n" >"$trace"
+      for fault in barrier duplicate-text held; do
+        case "$fault" in
+          barrier) reason='"id": expected Number 2.0, got Number 9.0' ;;
+          duplicate-text) reason='duplicate booking reply text' ;;
+          held) reason='unexpected booking cleanup' ;;
+        esac
+        log="$out/booking-$fault-$n"
+        status=0
+        BOOKING_FAULT=$fault timeout 60 ./hekate-booking ./booking-fault "$n" >"$log.out" 2>"$log.err" || status=$?
+        [[ $status == 1 && ! -s $log.out ]]
+        grep -Fq "$reason" "$log.err"
+      done
     fi
     case "$host" in ReadyHost) count=30;; CancelHost) count=36;; Booking) count=26;; esac
     test "$(wc -l <"$trace")" = "$count"

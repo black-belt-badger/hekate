@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+case "${BOOKING_FAULT:?}" in
+  barrier) ./Booking "$@" | sed -u 's/"id":2\([,}]\)/"id":9\1/' ;;
+  duplicate-text) ./Booking "$@" | sed -u 's/"text":"ready"/"text":"ready","text":"applied"/' ;;
+  held) ./Booking "$@" 2> >(sed -u 's/^(True,False,0)$/(True,True,0)/' >&2) ;;
+  *) exit 2 ;;
+esac
