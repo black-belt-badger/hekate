@@ -5,5 +5,6 @@ case "${BOOKING_FAULT:?}" in
   duplicate-text) ./Booking "$@" | sed -u 's/"text":"ready"/"text":"ready","text":"applied"/' ;;
   held) ./Booking "$@" 2> >(sed -u 's/^(True,False,0)$/(True,True,0)/' >&2) ;;
   overflow) ./Booking "$@" 2> >(sed -u 's/,0)$/,18446744073709551616)/' >&2) ;;
+  hex-zero) ./Booking "$@" 2> >(sed -u 's/,0)$/,0x0)/' >&2) ;;
   *) exit 2 ;;
 esac

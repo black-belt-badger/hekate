@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 module Main (main) where
 
-import Control.Monad (forM_, when)
+import Control.Monad (forM_, guard, when)
 import Data.Aeson
 import Data.Aeson.Types (Pair)
 import qualified Data.Aeson.KeyMap as K
@@ -90,6 +90,20 @@ exchange rev event p startDeadline = do
               receive (Number 3)
               finish (if event == "failure" then B.empty else call "release" (Number 4))
 
+parseCleanup :: B.ByteString -> Maybe (Bool, Bool, Integer)
+parseCleanup diagnostic = do
+  fields <- B.stripPrefix "(" (B.strip diagnostic) >>= B.stripSuffix ")"
+  [normalField, heldField, countField] <- pure (B.split ',' fields)
+  normal <- boolean normalField
+  held <- boolean heldField
+  (interrupted, rest) <- B.readInteger (B.strip countField)
+  guard (B.null rest)
+  pure (normal, held, interrupted)
+  where
+    boolean "True" = Just True
+    boolean "False" = Just False
+    boolean _ = Nothing
+
 trial :: FilePath -> String -> String -> String -> IO ()
 trial host caps rev event = do
   (status,(out,err)) <- withPeer "booking" 5000000 (proc host [rev,event,"+RTS","-N" ++ caps]) (exchange rev event)
@@ -107,15 +121,15 @@ trial host caps rev event = do
         case lookup ident (zip ids replies) of
           Just reply -> checkFirst reply "content" "text" content
           Nothing -> fail ("missing booking reply for " ++ show ident)
-  case reads (B.unpack (B.strip err)) :: [((Bool,Bool,Integer),String)] of
-    [((normal,held,interrupted),"")] -> do
+  case parseCleanup err of
+    Just (normal,held,interrupted) -> do
       require (normal == not abnormal && not held && interrupted == 0)
         ("unexpected booking cleanup " ++ show (rev,event,err))
       L.putStrLn (encode (object ["profile" .= rev,"event" .= event,"normalExit" .= normal,
                                   "cleanupInterrupted" .= interrupted,"bookingHeld" .= held,
                                   "bookReplies" .= fromEnum (event == "committed")]))
       hFlush stdout
-    _ -> fail ("invalid booking diagnostics " ++ show (rev,event,err))
+    Nothing -> fail ("invalid booking diagnostics " ++ show (rev,event,err))
 
 main :: IO ()
 main = getArgs >>= \args -> case args of
