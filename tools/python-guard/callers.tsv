@@ -2,7 +2,6 @@ path	phase	role	caller	inputs	outputs	failure	destination	owner
 examples/triage/peer.py	installed	runtime peer	Transport.hs stdio, Triage guide and verify.sh harness	date, binding, queue, JSON requests	stdio replies, HTTP responses and SQLite rows	protocol refusal or inconsistent durable assignment	Triage #59	Triage
 examples/triage/post.py	installed	runtime helper	Transport.hs POST and DELETE	port, request or session ID	status and response bytes	missing status or malformed HTTP entity	Triage #59	Triage
 packages/hekate-server/examples/red.py	package	peer	packaging/quickstart.py via root/client guide and server guide	Red executable, both protocol dates	quick-start.log	wrong colour, refusal, invalid params or unclean EOF	Red #52 and wire #58	Server
-packaging/api.py	package	driver	packaging/package.sh	installed projects, import tag and package database	API dumps, diffs and purchase.log	public module, instance or type drift	installed #57	Packaging
 packaging/consumer/owner_scope.py	verify	driver	packaging/consumer/installed.sh	OwnerScope pipes	owner.jsonl	incorrect nested cleanup order	installed #57	Consumers
 packaging/quickstart.py	package	driver	packaging/package.sh	root guide and extracted client, server and Triage	quick-start.log, try.log and dated stdio traces	guide divergence, wrong receipt or stored row	installed #57	Packaging
 test/integration/source/fixtures/public.py	verify	fixture	test/integration/source.sh	legacy public client and server	legacy.log	wrong correlation, effect count or reconciliation	wire #58	Wire

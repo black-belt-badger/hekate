@@ -1,0 +1,21 @@
+cabal-version: 2.4
+name: hekate-api-map
+version: 0.1.0.0
+build-type: Simple
+
+common api
+  default-language: Haskell2010
+  ghc-options: -Wall -Werror
+  other-modules: ApiText, Installed, Interfaces
+  build-depends: base, aeson, array, containers, directory, filepath, process, regex-tdfa, temporary, text
+
+executable hekate-api-map
+  import: api
+  main-is: Main.hs
+  other-modules: Probes
+
+test-suite api-map-spec
+  import: api
+  type: exitcode-stdio-1.0
+  main-is: ApiMapSpec.hs
+  build-depends: hspec

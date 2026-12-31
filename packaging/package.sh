@@ -9,7 +9,7 @@ mkdir "$work" "$out/pkg"
 cabal sdist hekate-shared hekate-client hekate-server triage --output-directory="$out/pkg" --builddir="$work/sdist"
 (cd "$out/pkg"; sha256sum *.tar.gz | tee "$out/archives.sha256")
 HEKATE_SOURCE="$PWD" HEKATE_RECORD="$out" stack --stack-yaml packaging/haskell/stack.yaml \
-  --system-ghc --no-install-ghc --lock-file error-on-write -j"$BUILD_JOBS" test hekate-packaging-tests:exe:hekate-unpack hekate-packaging-tests:test:archive-spec
+  --system-ghc --no-install-ghc --lock-file error-on-write -j"$BUILD_JOBS" test hekate-packaging-tests:exe:hekate-unpack hekate-packaging-tests:test:archive-spec hekate-api-map:test:api-map-spec
 stack --stack-yaml packaging/haskell/owner-results/stack.yaml --system-ghc --no-install-ghc \
   --lock-file error-on-write -j"$BUILD_JOBS" test hekate-owner-results
 plan=(stack --stack-yaml packaging/haskell/stack.yaml --system-ghc --no-install-ghc --lock-file error-on-write)
@@ -29,8 +29,8 @@ HEKATE_JOINT_ROOT="$work/joint" HEKATE_JOINT_PLAN="$out/joint-plan.json" \
   "${plan[@]}" -j"$BUILD_JOBS" test hekate-packaging-tests:test:project-spec
 (cd "$tag"; cabal build --offline -j"$BUILD_JOBS" --builddir="$work/import" lib:mcp-fourteen)
 store=$(cabal path --output-format=json | python3 -c 'import json,sys; print(json.load(sys.stdin)["compiler"]["store-path"]+"/package.db")')
-packaging/haskell/install-consumer-drivers "$work" conversations
-python3 packaging/api.py "$tag" "$work" "$store" "$out"
+packaging/haskell/install-consumer-drivers "$work" conversations api-map
+"$work/hekate-api-map" "$tag" "$work" "$store" "$out"
 # Keep the real seller's protocol output and substitute an incorrect effect count.
 cat > "$work/purchase/wrong-effects" <<'PEER'
 #!/usr/bin/env bash
