@@ -47,7 +47,7 @@
       "plan": "wire.json",
       "package": "hekate-tests",
       "component": "test:hekate-test",
-      "configuration": "cabal-wire"
+      "configuration": "cabal-wire-bundled-zlib"
     }
   ]
 }

@@ -1,5 +1,5 @@
 @startuml
-title cabal-wire / ghc-9.10.3
+title cabal-wire-bundled-zlib / ghc-9.10.3
 component "HUnit 1.6.2.0\nlib" as n1
 component "OneTuple 0.4.3\nlib" as n2
 component "QuickCheck 2.19.0.0\nlib" as n3
@@ -120,6 +120,7 @@ component "warp 3.4.22\nlib" as n117
 component "witherable 0.5\nlib" as n118
 component "word8 0.1.4\nlib" as n119
 component "zlib 0.7.1.1\nlib" as n120
+component "zlib-clib 1.4\nlib" as n121
 n1 --> n15 : depends
 n1 --> n24 : depends
 n1 --> n38 : depends
@@ -710,5 +711,6 @@ n118 --> n114 : depends
 n119 --> n15 : depends
 n120 --> n15 : depends
 n120 --> n23 : depends
+n120 --> n121 : depends
 n120 --> n54 : exe-depends
 @enduml
