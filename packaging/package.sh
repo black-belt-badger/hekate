@@ -9,7 +9,7 @@ mkdir "$work" "$out/pkg"
 cabal sdist hekate-shared hekate-client hekate-server triage --output-directory="$out/pkg" --builddir="$work/sdist"
 (cd "$out/pkg"; sha256sum *.tar.gz | tee "$out/archives.sha256")
 HEKATE_SOURCE="$PWD" HEKATE_RECORD="$out" stack --stack-yaml packaging/haskell/stack.yaml \
-  --system-ghc --no-install-ghc --lock-file error-on-write -j"$BUILD_JOBS" test hekate-packaging-tests:exe:hekate-unpack hekate-packaging-tests:test:archive-spec hekate-api-map:test:api-map-spec
+  --system-ghc --no-install-ghc --lock-file error-on-write -j"$BUILD_JOBS" test hekate-packaging-tests:exe:hekate-unpack hekate-packaging-tests:test:archive-spec hekate-api-map
 stack --stack-yaml packaging/haskell/owner-results/stack.yaml --system-ghc --no-install-ghc \
   --lock-file error-on-write -j"$BUILD_JOBS" test hekate-owner-results
 plan=(stack --stack-yaml packaging/haskell/stack.yaml --system-ghc --no-install-ghc --lock-file error-on-write)
