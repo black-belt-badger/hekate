@@ -15,7 +15,7 @@ index. The compiler ABI and unit identifiers are included in the views.
 The separate Stack lock pins the Common tooling packages and leaves
 Hekate's package builds independent of the diagram tools.
 
-Use [the pinned asset preparation script](https://github.com/black-belt-badger/haskell-verification-tools/blob/7990d9a3ea0464bc1babc6b3d9556f4ab2f5b3f7/checks/diagram-svg/prepare.sh)
+Use [the pinned asset preparation guide](https://github.com/black-belt-badger/haskell-verification-tools/tree/7990d9a3ea0464bc1babc6b3d9556f4ab2f5b3f7/checks/diagram-svg)
 to populate an empty asset directory. Run these commands from the repository root.
 
 ```sh
