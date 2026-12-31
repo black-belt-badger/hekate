@@ -1,0 +1,10 @@
+cabal-version: 2.4
+name: hekate-booking
+version: 0.1.0.0
+build-type: Simple
+
+executable hekate-booking
+  main-is: BookingDriver.hs
+  default-language: Haskell2010
+  ghc-options: -Wall -Werror -threaded
+  build-depends: base, aeson, hekate-consumer-support, bytestring, interactive-process, process, text
