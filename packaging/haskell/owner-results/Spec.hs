@@ -38,6 +38,15 @@ main = do
         rejects (changed (K.insert key value)) (show key))
       [("killed", Bool False), ("poolOpenAtReturn", Bool False),
        ("reservationHeld", Bool True), ("replies", Number 1), ("replies", Bool False)]
+    -- Supply literal JSON numbers so the encoder cannot normalize the test input.
+    let withCap number = ("{\"cap\":" <> number <> "," <>
+                          B.tail (L.toStrict (encode (K.delete "cap" obj)))) : rest
+    it "accepts an equivalent capability in scientific notation" $
+      checkResults (withCap "10e-1")
+    mapM_ (\number ->
+      it ("rejects an out-of-range capability exponent in " ++ B.unpack number) $
+        checkResults (withCap number) `shouldThrow` anyIOException)
+      ["1e18446744073709551616", "1e-18446744073709551616"]
     it "rejects a killed verdict for the truncated case" $ do
       let markKilled row = do
             record <- eitherDecodeStrict' row
