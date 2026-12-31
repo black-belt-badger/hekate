@@ -130,6 +130,11 @@ if [[ ${!#} == hekate-readiness:exe:hekate-readiness ]]; then
   exit 0
 fi
 while [[ $# -gt 0 && $1 != run ]]; do shift; done
+if [[ $# == 4 && $2 == hekate-projects && $3 == -- && $4 == --store-package-db ]]; then
+  cat >/dev/null
+  echo fixture/package.db
+  exit 0
+fi
 [[ $# == 7 && $2 == hekate-projects && $3 == -- && $7 == joint ]] || exit 99
 mkdir "$5/joint"
 cp -R packages/hekate-{client,server} "$5/joint"

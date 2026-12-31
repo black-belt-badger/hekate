@@ -28,7 +28,7 @@ packaging/haskell/projects "$out" "$work" "$out" shared client server triage joi
 HEKATE_JOINT_ROOT="$work/joint" HEKATE_JOINT_PLAN="$out/joint-plan.json" \
   "${plan[@]}" -j"$BUILD_JOBS" test hekate-packaging-tests:test:project-spec
 (cd "$tag"; cabal build --offline -j"$BUILD_JOBS" --builddir="$work/import" lib:mcp-fourteen)
-store=$(cabal path --output-format=json | python3 -c 'import json,sys; print(json.load(sys.stdin)["compiler"]["store-path"]+"/package.db")')
+store=$(cabal path --output-format=json | packaging/haskell/projects --store-package-db)
 packaging/haskell/install-consumer-drivers "$work" conversations api-map
 "$work/hekate-api-map" "$tag" "$work" "$store" "$out"
 # Keep the real seller's protocol output and substitute an incorrect effect count.
