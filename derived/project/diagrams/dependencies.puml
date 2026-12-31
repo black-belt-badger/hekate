@@ -1,0 +1,398 @@
+@startuml
+title pinned-project / overview
+component "OneTuple 0.4.3\nlib [cabal-base d18695f5d146]" as n1
+component "QuickCheck 2.19.0.0\nlib [cabal-base c16f817e85b8]" as n2
+component "StateVar 1.2.2\nlib [cabal-base 8c0bdf70838f]" as n3
+component "aeson 2.3.3.0\nlib [cabal-base 7ea5773286aa]" as n4
+component "array 0.5.8.0\nlib [cabal-base b267b3b3376e]" as n5
+component "assoc 1.1.1\nlib [cabal-base 36c9711cfd11]" as n6
+component "base 4.20.2.0\nlib [cabal-base e8d9e273537b]" as n7
+component "base-orphans 0.9.4\nlib [cabal-base a3968ec30836]" as n8
+component "base64-bytestring 1.2.1.0\nlib [cabal-base a6c4f36f65b9]" as n9
+component "bifunctors 5.6.3\nlib [cabal-base 6ef9fea4e285]" as n10
+component "binary 0.8.9.3\nlib [cabal-base 5822043c7b87]" as n11
+component "bytestring 0.12.2.0\nlib [cabal-base 15f173b75952]" as n12
+component "character-ps 0.1\nlib [cabal-base fb9e940fa3f4]" as n13
+component "comonad 5.0.10\nlib [cabal-base b3329effca49]" as n14
+component "containers 0.7\nlib [cabal-base 05f4886304a4]" as n15
+component "contravariant 1.5.6\nlib [cabal-base bc56a31a7d71]" as n16
+component "data-fix 0.3.4\nlib [cabal-base 3ad41837da19]" as n17
+component "deepseq 1.5.0.0\nlib [cabal-base 52ae39e00d9c]" as n18
+component "directory 1.3.8.5\nlib [cabal-base 10c48f8894c7]" as n19
+component "distributive 0.6.3\nlib [cabal-base a9eb2f0a245b]" as n20
+component "dlist 1.0\nlib [cabal-base 32f873000b6c]" as n21
+component "exceptions 0.10.9\nlib [cabal-base 6487b2369cb4]" as n22
+component "filepath 1.5.4.0\nlib [cabal-base 8269277f09c2]" as n23
+component "ghc-bignum 1.3\nlib [cabal-base 630ebe885a00]" as n24
+component "ghc-boot-th 9.10.3\nlib [cabal-base 2f0e4ae71178]" as n25
+component "ghc-internal 9.1003.0\nlib [cabal-base ca9866e29f68]" as n26
+component "ghc-prim 0.12.0\nlib [cabal-base e43ce25c2797]" as n27
+component "hashable 1.5.1.0\nlib [cabal-base bacc1ae87841]" as n28
+component "hekate-client 0.1.0.0\nlib [cabal-base 423005ebae08]" as n29 <<selected>>
+component "hekate-server 0.1.0.0\nlib [cabal-base 4056bb64bc3d]" as n30 <<selected>>
+component "hekate-shared 0.1.0.0\nlib [cabal-base 04e9ac06ac66]" as n31 <<selected>>
+component "indexed-traversable 0.1.5\nlib [cabal-base d770e73f10d3]" as n32
+component "indexed-traversable-instances 0.1.2.1\nlib [cabal-base d9a3ea096591]" as n33
+component "integer-conversion 0.1.1\nlib [cabal-base 79bcd33bd805]" as n34
+component "integer-logarithms 1.0.5\nlib [cabal-base 351d62b39277]" as n35
+component "mtl 2.3.1\nlib [cabal-base 214af67a488f]" as n36
+component "network-uri 2.6.4.2\nlib [cabal-base 32f4b2d040d8]" as n37
+component "os-string 2.0.7\nlib [cabal-base a603b8310d6d]" as n38
+component "parsec 3.1.18.0\nlib [cabal-base d3f01a8eb5f3]" as n39
+component "pretty 1.1.3.6\nlib [cabal-base d56640a3dc44]" as n40
+component "primitive 0.9.1.0\nlib [cabal-base 9d5bb1ae09cf]" as n41
+component "process 1.6.26.1\nlib [cabal-base f50c0ecfa1b4]" as n42
+component "random 1.3.1\nlib [cabal-base a671350c45dd]" as n43
+component "rts 1.0.2\nlib [cabal-base 9eb6ae405be5]" as n44
+component "scientific 0.3.10.0\nlib [cabal-base fa5b006a0bc7]" as n45
+component "semialign 1.4\nlib [cabal-base 6a7e2c61ee61]" as n46
+component "semigroupoids 6.0.2\nlib [cabal-base f8be41f70119]" as n47
+component "splitmix 0.1.3.2\nlib [cabal-base c5b376a23be1]" as n48
+component "stm 2.5.3.1\nlib [cabal-base 9ab87c0db86a]" as n49
+component "strict 0.5.1\nlib [cabal-base c38239e2c4c6]" as n50
+component "tagged 0.8.11\nlib [cabal-base 2acf06630cd7]" as n51
+component "template-haskell 2.22.0.0\nlib [cabal-base 1f574c0cf99e]" as n52
+component "text 2.1.3\nlib [cabal-base cf2b3a05e7a3]" as n53
+component "text-iso8601 0.2.0.0\nlib [cabal-base 590b67bb5dca]" as n54
+component "text-short 0.1.6.1\nlib [cabal-base 09d6317fb984]" as n55
+component "th-abstraction 0.7.2.0\nlib [cabal-base bd2902607c76]" as n56
+component "th-compat 0.1.7\nlib [cabal-base b3e9ef96f331]" as n57
+component "these 1.2.1\nlib [cabal-base ce8559e36b66]" as n58
+component "time 1.12.2\nlib [cabal-base c9230f9cb385]" as n59
+component "time-compat 1.9.9\nlib [cabal-base b18915bbebb1]" as n60
+component "transformers 0.6.1.1\nlib [cabal-base 7a2460927d85]" as n61
+component "transformers-compat 0.8\nlib [cabal-base 4764f778d24e]" as n62
+component "triage 0.2.0.14\nexe:triage [cabal-base 23f9d0cc8a3c]" as n63 <<selected>>
+component "unix 2.8.7.0\nlib [cabal-base 38903b280137]" as n64
+component "unordered-containers 0.2.21.1\nlib [cabal-base 23b80450b2da]" as n65
+component "uuid-types 1.0.6.1\nlib [cabal-base c4d21830d69b]" as n66
+component "vector 0.13.2.0\nlib [cabal-base f49f64720ebe]" as n67
+component "vector-stream 0.1.0.1\nlib [cabal-base 66cc239e6c84]" as n68
+component "witherable 0.5\nlib [cabal-base b6d5c3050cb6]" as n69
+n1 --> n7 : depends
+n1 --> n27 : depends
+n1 --> n52 : depends
+n2 --> n7 : depends
+n2 --> n15 : depends
+n2 --> n18 : depends
+n2 --> n43 : depends
+n2 --> n48 : depends
+n2 --> n52 : depends
+n2 --> n61 : depends
+n3 --> n7 : depends
+n3 --> n49 : depends
+n3 --> n61 : depends
+n4 --> n1 : depends
+n4 --> n2 : depends
+n4 --> n7 : depends
+n4 --> n12 : depends
+n4 --> n13 : depends
+n4 --> n15 : depends
+n4 --> n17 : depends
+n4 --> n18 : depends
+n4 --> n21 : depends
+n4 --> n22 : depends
+n4 --> n28 : depends
+n4 --> n32 : depends
+n4 --> n34 : depends
+n4 --> n35 : depends
+n4 --> n37 : depends
+n4 --> n41 : depends
+n4 --> n45 : depends
+n4 --> n46 : depends
+n4 --> n50 : depends
+n4 --> n51 : depends
+n4 --> n52 : depends
+n4 --> n53 : depends
+n4 --> n54 : depends
+n4 --> n55 : depends
+n4 --> n56 : depends
+n4 --> n58 : depends
+n4 --> n59 : depends
+n4 --> n60 : depends
+n4 --> n65 : depends
+n4 --> n66 : depends
+n4 --> n67 : depends
+n4 --> n69 : depends
+n5 --> n7 : depends
+n6 --> n7 : depends
+n7 --> n26 : depends
+n7 --> n27 : depends
+n8 --> n7 : depends
+n9 --> n7 : depends
+n9 --> n12 : depends
+n10 --> n6 : depends
+n10 --> n7 : depends
+n10 --> n14 : depends
+n10 --> n15 : depends
+n10 --> n51 : depends
+n10 --> n52 : depends
+n10 --> n56 : depends
+n11 --> n5 : depends
+n11 --> n7 : depends
+n11 --> n12 : depends
+n11 --> n15 : depends
+n12 --> n7 : depends
+n12 --> n18 : depends
+n12 --> n27 : depends
+n12 --> n52 : depends
+n13 --> n7 : depends
+n14 --> n7 : depends
+n14 --> n15 : depends
+n14 --> n20 : depends
+n14 --> n32 : depends
+n14 --> n51 : depends
+n14 --> n61 : depends
+n15 --> n5 : depends
+n15 --> n7 : depends
+n15 --> n18 : depends
+n15 --> n52 : depends
+n16 --> n3 : depends
+n16 --> n7 : depends
+n16 --> n61 : depends
+n17 --> n7 : depends
+n17 --> n18 : depends
+n17 --> n28 : depends
+n18 --> n5 : depends
+n18 --> n7 : depends
+n18 --> n27 : depends
+n19 --> n7 : depends
+n19 --> n23 : depends
+n19 --> n38 : depends
+n19 --> n59 : depends
+n19 --> n64 : depends
+n20 --> n7 : depends
+n20 --> n51 : depends
+n20 --> n61 : depends
+n21 --> n7 : depends
+n21 --> n18 : depends
+n22 --> n7 : depends
+n22 --> n36 : depends
+n22 --> n49 : depends
+n22 --> n52 : depends
+n22 --> n61 : depends
+n23 --> n7 : depends
+n23 --> n12 : depends
+n23 --> n18 : depends
+n23 --> n22 : depends
+n23 --> n38 : depends
+n23 --> n52 : depends
+n24 --> n27 : depends
+n25 --> n7 : depends
+n26 --> n24 : depends
+n26 --> n27 : depends
+n26 --> n44 : depends
+n27 --> n44 : depends
+n28 --> n7 : depends
+n28 --> n12 : depends
+n28 --> n15 : depends
+n28 --> n18 : depends
+n28 --> n23 : depends
+n28 --> n38 : depends
+n28 --> n53 : depends
+n29 --> n4 : depends
+n29 --> n7 : depends
+n29 --> n12 : depends
+n29 --> n18 : depends
+n29 --> n31 : depends
+n29 --> n45 : depends
+n29 --> n53 : depends
+n30 --> n4 : depends
+n30 --> n7 : depends
+n30 --> n12 : depends
+n30 --> n18 : depends
+n30 --> n31 : depends
+n30 --> n53 : depends
+n31 --> n4 : depends
+n31 --> n7 : depends
+n31 --> n9 : depends
+n31 --> n12 : depends
+n31 --> n18 : depends
+n31 --> n45 : depends
+n31 --> n53 : depends
+n32 --> n5 : depends
+n32 --> n7 : depends
+n32 --> n15 : depends
+n32 --> n61 : depends
+n33 --> n1 : depends
+n33 --> n7 : depends
+n33 --> n32 : depends
+n33 --> n51 : depends
+n33 --> n65 : depends
+n33 --> n67 : depends
+n34 --> n7 : depends
+n34 --> n12 : depends
+n34 --> n41 : depends
+n34 --> n53 : depends
+n35 --> n5 : depends
+n35 --> n7 : depends
+n36 --> n7 : depends
+n36 --> n61 : depends
+n37 --> n7 : depends
+n37 --> n18 : depends
+n37 --> n39 : depends
+n37 --> n52 : depends
+n37 --> n57 : depends
+n38 --> n7 : depends
+n38 --> n12 : depends
+n38 --> n18 : depends
+n38 --> n22 : depends
+n38 --> n52 : depends
+n39 --> n7 : depends
+n39 --> n12 : depends
+n39 --> n36 : depends
+n39 --> n53 : depends
+n40 --> n7 : depends
+n40 --> n18 : depends
+n40 --> n27 : depends
+n41 --> n7 : depends
+n41 --> n18 : depends
+n41 --> n52 : depends
+n41 --> n61 : depends
+n42 --> n7 : depends
+n42 --> n18 : depends
+n42 --> n19 : depends
+n42 --> n23 : depends
+n42 --> n38 : depends
+n42 --> n64 : depends
+n43 --> n7 : depends
+n43 --> n12 : depends
+n43 --> n18 : depends
+n43 --> n36 : depends
+n43 --> n48 : depends
+n43 --> n61 : depends
+n45 --> n7 : depends
+n45 --> n11 : depends
+n45 --> n12 : depends
+n45 --> n15 : depends
+n45 --> n18 : depends
+n45 --> n28 : depends
+n45 --> n35 : depends
+n45 --> n41 : depends
+n45 --> n52 : depends
+n45 --> n53 : depends
+n46 --> n7 : depends
+n46 --> n15 : depends
+n46 --> n28 : depends
+n46 --> n32 : depends
+n46 --> n33 : depends
+n46 --> n47 : depends
+n46 --> n51 : depends
+n46 --> n58 : depends
+n46 --> n65 : depends
+n46 --> n67 : depends
+n47 --> n7 : depends
+n47 --> n8 : depends
+n47 --> n10 : depends
+n47 --> n14 : depends
+n47 --> n15 : depends
+n47 --> n16 : depends
+n47 --> n28 : depends
+n47 --> n51 : depends
+n47 --> n52 : depends
+n47 --> n61 : depends
+n47 --> n62 : depends
+n47 --> n65 : depends
+n48 --> n7 : depends
+n48 --> n18 : depends
+n49 --> n5 : depends
+n49 --> n7 : depends
+n50 --> n6 : depends
+n50 --> n7 : depends
+n50 --> n11 : depends
+n50 --> n12 : depends
+n50 --> n18 : depends
+n50 --> n27 : depends
+n50 --> n28 : depends
+n50 --> n53 : depends
+n50 --> n58 : depends
+n50 --> n61 : depends
+n51 --> n7 : depends
+n51 --> n18 : depends
+n51 --> n52 : depends
+n52 --> n7 : depends
+n52 --> n25 : depends
+n52 --> n27 : depends
+n52 --> n40 : depends
+n53 --> n5 : depends
+n53 --> n7 : depends
+n53 --> n11 : depends
+n53 --> n12 : depends
+n53 --> n18 : depends
+n53 --> n27 : depends
+n53 --> n52 : depends
+n54 --> n7 : depends
+n54 --> n34 : depends
+n54 --> n53 : depends
+n54 --> n59 : depends
+n54 --> n60 : depends
+n55 --> n7 : depends
+n55 --> n11 : depends
+n55 --> n12 : depends
+n55 --> n18 : depends
+n55 --> n27 : depends
+n55 --> n28 : depends
+n55 --> n52 : depends
+n55 --> n53 : depends
+n56 --> n7 : depends
+n56 --> n15 : depends
+n56 --> n52 : depends
+n57 --> n7 : depends
+n57 --> n52 : depends
+n58 --> n6 : depends
+n58 --> n7 : depends
+n58 --> n11 : depends
+n58 --> n18 : depends
+n58 --> n28 : depends
+n59 --> n7 : depends
+n59 --> n18 : depends
+n60 --> n7 : depends
+n60 --> n8 : depends
+n60 --> n18 : depends
+n60 --> n28 : depends
+n60 --> n52 : depends
+n60 --> n59 : depends
+n61 --> n7 : depends
+n62 --> n7 : depends
+n62 --> n61 : depends
+n63 --> n4 : depends
+n63 --> n7 : depends
+n63 --> n12 : depends
+n63 --> n18 : depends
+n63 --> n29 : depends
+n63 --> n31 : depends
+n63 --> n42 : depends
+n63 --> n53 : depends
+n64 --> n7 : depends
+n64 --> n12 : depends
+n64 --> n23 : depends
+n64 --> n38 : depends
+n64 --> n59 : depends
+n65 --> n7 : depends
+n65 --> n18 : depends
+n65 --> n28 : depends
+n65 --> n52 : depends
+n66 --> n7 : depends
+n66 --> n11 : depends
+n66 --> n12 : depends
+n66 --> n18 : depends
+n66 --> n28 : depends
+n66 --> n43 : depends
+n66 --> n52 : depends
+n66 --> n53 : depends
+n67 --> n7 : depends
+n67 --> n18 : depends
+n67 --> n41 : depends
+n67 --> n68 : depends
+n68 --> n7 : depends
+n68 --> n27 : depends
+n69 --> n7 : depends
+n69 --> n8 : depends
+n69 --> n15 : depends
+n69 --> n28 : depends
+n69 --> n32 : depends
+n69 --> n33 : depends
+n69 --> n61 : depends
+n69 --> n65 : depends
+n69 --> n67 : depends
+@enduml

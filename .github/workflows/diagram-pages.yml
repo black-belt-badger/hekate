@@ -1,0 +1,15 @@
+name: Publish project diagrams
+on:
+  workflow_run:
+    workflows: [Linux]
+    types: [completed]
+jobs:
+  pages:
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    uses: black-belt-badger/haskell-verification-tools/.github/workflows/diagram-pages.yml@7990d9a3ea0464bc1babc6b3d9556f4ab2f5b3f7
+    with:
+      tools-revision: 7990d9a3ea0464bc1babc6b3d9556f4ab2f5b3f7

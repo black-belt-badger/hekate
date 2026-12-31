@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+dest=${PLAN_DIAGRAMS_CAPTURE_DIR:?run through plan-diagrams build}
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+for config in base wire; do
+  flags=(-f-wire-tests)
+  if [[ $config == wire ]]; then
+    # Keep the wire view independent of the host pkg-config zlib version.
+    flags=(-fwire-tests --constraint='zlib +bundled-c-zlib')
+  fi
+  cabal build --offline --builddir="$work/$config" --enable-tests "${flags[@]}" --only-dependencies --dry-run all
+  cp "$work/$config/cache/plan.json" "$dest/$config.json"
+done
