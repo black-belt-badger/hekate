@@ -5,36 +5,36 @@
       "name": "shared",
       "repository": "black-belt-badger/hekate",
       "sourceRevision": "4bf8f56a4f8d28b783eb28276a862088b066beee",
-      "publicationRevision": "c534243a7e88a93826adfbbe476a6d5565455890",
+      "publicationRevision": "3e34278feddf75b49da59d0212a0b03fa9217d24",
       "bundle": "hekate",
-      "manifestSha256": "d463c0a29a03c5e0f0825434cd18f34f8dfc53e80a846efcd051904c516ef312",
+      "manifestSha256": "8c09cb50703ccb43455544d351a87479069ae77934edf2f36600299a49f3496f",
       "view": "shared"
     },
     {
       "name": "client",
       "repository": "black-belt-badger/hekate",
       "sourceRevision": "4bf8f56a4f8d28b783eb28276a862088b066beee",
-      "publicationRevision": "c534243a7e88a93826adfbbe476a6d5565455890",
+      "publicationRevision": "3e34278feddf75b49da59d0212a0b03fa9217d24",
       "bundle": "hekate",
-      "manifestSha256": "d463c0a29a03c5e0f0825434cd18f34f8dfc53e80a846efcd051904c516ef312",
+      "manifestSha256": "8c09cb50703ccb43455544d351a87479069ae77934edf2f36600299a49f3496f",
       "view": "client"
     },
     {
       "name": "server",
       "repository": "black-belt-badger/hekate",
       "sourceRevision": "4bf8f56a4f8d28b783eb28276a862088b066beee",
-      "publicationRevision": "c534243a7e88a93826adfbbe476a6d5565455890",
+      "publicationRevision": "3e34278feddf75b49da59d0212a0b03fa9217d24",
       "bundle": "hekate",
-      "manifestSha256": "d463c0a29a03c5e0f0825434cd18f34f8dfc53e80a846efcd051904c516ef312",
+      "manifestSha256": "8c09cb50703ccb43455544d351a87479069ae77934edf2f36600299a49f3496f",
       "view": "server"
     },
     {
       "name": "triage",
       "repository": "black-belt-badger/hekate",
       "sourceRevision": "4bf8f56a4f8d28b783eb28276a862088b066beee",
-      "publicationRevision": "c534243a7e88a93826adfbbe476a6d5565455890",
+      "publicationRevision": "3e34278feddf75b49da59d0212a0b03fa9217d24",
       "bundle": "hekate",
-      "manifestSha256": "d463c0a29a03c5e0f0825434cd18f34f8dfc53e80a846efcd051904c516ef312",
+      "manifestSha256": "8c09cb50703ccb43455544d351a87479069ae77934edf2f36600299a49f3496f",
       "view": "triage"
     }
   ]
