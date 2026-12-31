@@ -20,6 +20,7 @@ cp "$tmp"/{buyer-src/Checkout,seller-src/SellerPolicy}.hs test/integration/publi
 cp packaging/consumer/*.{hs,py} "$tmp"
 cp packaging/consumer/{duplicate-readiness-id,cancel-metadata-fault,booking-fault} "$tmp"
 packaging/haskell/install-consumer-drivers "$tmp" conversations booking callback-results cancel-metadata readiness
+owner_results_plan="$PWD/packaging/haskell/owner-results/stack.yaml"
 cd "$tmp"
 args=(-v0 -XGHC2021 -Wall -Werror -hide-all-packages -package-db "$store" -package-db "$db"
   -package hekate-shared -package hekate-client -package hekate-server -package base -package text -package deepseq -package aeson -package bytestring -threaded)
@@ -85,6 +86,8 @@ done
 ghc "${args[@]}" -rtsopts -outputdir owner-obj OwnerScope.hs -o owner
 timeout 90 python3 -Bu owner_scope.py ./owner >"$out/owner.jsonl"
 test "$(wc -l <"$out/owner.jsonl")" = 32
+stack --stack-yaml "$owner_results_plan" --system-ghc --no-install-ghc --lock-file error-on-write \
+  run hekate-owner-results -- "$out/owner.jsonl"
 sed 's/^/owner-scope /' "$out/owner.jsonl"
 echo "PASS regression owner scope 32"
 for probe in Decisions Overlap; do
