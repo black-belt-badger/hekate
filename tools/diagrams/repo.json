@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "views": [
+    {
+      "name": "shared",
+      "kind": "dependencies",
+      "plan": "base.json",
+      "package": "hekate-shared",
+      "component": "lib",
+      "configuration": "cabal-base"
+    },
+    {
+      "name": "client",
+      "kind": "dependencies",
+      "plan": "base.json",
+      "package": "hekate-client",
+      "component": "lib",
+      "configuration": "cabal-base"
+    },
+    {
+      "name": "server",
+      "kind": "dependencies",
+      "plan": "base.json",
+      "package": "hekate-server",
+      "component": "lib",
+      "configuration": "cabal-base"
+    },
+    {
+      "name": "triage",
+      "kind": "dependencies",
+      "plan": "base.json",
+      "package": "triage",
+      "component": "exe:triage",
+      "configuration": "cabal-base"
+    },
+    {
+      "name": "tests",
+      "kind": "dependencies",
+      "plan": "base.json",
+      "package": "hekate-tests",
+      "component": "test:hekate-test",
+      "configuration": "cabal-base"
+    },
+    {
+      "name": "wire-tests",
+      "kind": "dependencies",
+      "plan": "wire.json",
+      "package": "hekate-tests",
+      "component": "test:hekate-test",
+      "configuration": "cabal-wire"
+    }
+  ]
+}
