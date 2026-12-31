@@ -60,11 +60,12 @@ for pair in ReadyHost:readiness CancelHost:cancel_metadata Booking:booking; do
       done
     else
       timeout 60 ./hekate-booking "./$host" "$n" >"$trace"
-      for fault in barrier duplicate-text held; do
+      for fault in barrier duplicate-text held overflow; do
         case "$fault" in
           barrier) reason='"id": expected Number 2.0, got Number 9.0' ;;
           duplicate-text) reason='duplicate booking reply text' ;;
           held) reason='unexpected booking cleanup' ;;
+          overflow) reason='unexpected booking cleanup' ;;
         esac
         log="$out/booking-$fault-$n"
         status=0

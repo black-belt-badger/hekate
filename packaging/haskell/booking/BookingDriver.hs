@@ -107,7 +107,7 @@ trial host caps rev event = do
         case lookup ident (zip ids replies) of
           Just reply -> checkFirst reply "content" "text" content
           Nothing -> fail ("missing booking reply for " ++ show ident)
-  case reads (B.unpack (B.strip err)) :: [((Bool,Bool,Int),String)] of
+  case reads (B.unpack (B.strip err)) :: [((Bool,Bool,Integer),String)] of
     [((normal,held,interrupted),"")] -> do
       require (normal == not abnormal && not held && interrupted == 0)
         ("unexpected booking cleanup " ++ show (rev,event,err))
