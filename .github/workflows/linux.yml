@@ -73,7 +73,13 @@ jobs:
             "https://raw.githubusercontent.com/black-belt-badger/haskell-verification-tools/$TOOLS_REVISION/checks/diagram-svg/prepare.sh" \
             -o "$RUNNER_TEMP/prepare-diagram-assets"
           bash "$RUNNER_TEMP/prepare-diagram-assets" "$assets"
-          ./tools/diagrams/build --check "$assets"
+          if ! ./tools/diagrams/build --check "$assets"; then
+            ./tools/diagrams/build --write "$assets"
+            for view in derived/repo/diagrams/*/evidence.json; do
+              diff -u <(git show "HEAD:$view" | jq -S .) <(jq -S . "$view") || true
+            done
+            exit 1
+          fi
           ./tools/diagrams/build --check "$assets" project
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
