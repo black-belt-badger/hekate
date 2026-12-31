@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 module Main (main) where
 
-import ApiText (dequalify, normalize)
+import ApiText (dequalify, normalize, readInputText)
 import qualified Data.Text as T
 import qualified Data.Text.IO as T
 import Interfaces (diff, exportBlock)
@@ -11,6 +11,13 @@ import Test.Hspec
 
 main :: IO ()
 main = hspec $ describe "installed API comparison" $ do
+  it "reads the same map fields with LF, CRLF and CR record endings" $
+    withSystemTempDirectory "map-newlines" $ \dir -> do
+      let path = dir </> "api-map.tsv"
+          rows = ["Hekate\texecute\tHekate.Client", "Hekate.Host\tserve\tHekate.Server"]
+      mapM_ (\end -> do
+        T.writeFile path (T.intercalate end rows <> end)
+        (T.lines <$> readInputText path) `shouldReturn` rows) ["\n", "\r\n", "\r"]
   it "reads the export section without discarding constructor membership" $ do
     raw <- exportBlock "interface\nexports:\n  MCP.Shape.Width{MCP.Shape.Closed}\ndirect module dependencies: base\n"
     dequalify raw `shouldBe` "Width{Closed}"

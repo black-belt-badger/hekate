@@ -2,7 +2,7 @@
 module Probes (externalProbes) where
 
 import Control.Monad (forM_, when)
-import ApiText (migrate)
+import ApiText (migrate, readInputText)
 import qualified Data.Text.IO as T
 import Installed
 import System.Directory (copyFile, createDirectory, listDirectory)
@@ -49,7 +49,7 @@ externalProbes tag work store out original joint load = do
     forM_ [original, role] $ \project -> do
       folder <- fresh ("tag-" ++ label project ++ "-" ++ mainName)
       forM_ files $ \path -> do
-        source <- T.readFile (tag </> path)
+        source <- readInputText (tag </> path)
         T.writeFile (folder </> takeFileName path) (if label project == "import" then source else migrate path source)
       compile project folder mainName Nothing
   forM_ [(client,"Buyer"), (server,"Seller")] $ \(project, mainName) -> do

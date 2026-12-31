@@ -1,10 +1,18 @@
 {-# LANGUAGE OverloadedStrings #-}
-module ApiText (dequalify, normalize, migrate) where
+module ApiText (dequalify, normalize, migrate, inputNewlines, readInputText) where
 
 import Data.Array ((!))
 import Data.List (isPrefixOf)
 import qualified Data.Text as T
+import qualified Data.Text.IO as T
 import Text.Regex.TDFA (Regex, makeRegex, matchAllText)
+
+-- Match the universal newlines used for source files and compiler reports.
+inputNewlines :: T.Text -> T.Text
+inputNewlines = T.replace "\r" "\n" . T.replace "\r\n" "\n"
+
+readInputText :: FilePath -> IO T.Text
+readInputText path = inputNewlines <$> T.readFile path
 
 substitute :: Regex -> (String -> String) -> T.Text -> T.Text
 substitute regex replacement line = T.pack (go 0 input (matchAllText regex input))

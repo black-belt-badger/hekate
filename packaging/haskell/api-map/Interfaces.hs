@@ -2,7 +2,7 @@
 module Interfaces (checkInterfaces, exportBlock, diff) where
 
 import Control.Monad (forM, when)
-import ApiText (dequalify, normalize)
+import ApiText (dequalify, normalize, readInputText)
 import Data.List (sort)
 import qualified Data.Map.Strict as M
 import qualified Data.Set as S
@@ -32,11 +32,11 @@ settings = ["--interactive", "-ignore-dot-ghci", "-v0", "-i", "-hide-all-package
 
 publicMap :: IO (Names, Names)
 publicMap = do
-  input <- T.lines <$> T.readFile "packaging/api-map.tsv"
+  input <- T.lines <$> readInputText "packaging/api-map.tsv"
   rows <- forM input $ \line -> case T.splitOn "\t" line of
     [origin, name, dest] -> pure (origin, name, dest)
     _ -> fail ("invalid API map row: " ++ T.unpack line)
-  support <- map (T.takeWhile (/= '\t')) . T.lines <$> T.readFile "packaging/protocol.tsv"
+  support <- map (T.takeWhile (/= '\t')) . T.lines <$> readInputText "packaging/protocol.tsv"
   let old = M.fromListWith (++) [(T.replace "Hekate" "MCP" origin, [name]) | (origin,name,_) <- rows]
       -- Host's open Settings export subsumes the abstract caller export.
       new = M.fromListWith (++) [(dest, [name]) | (origin,name,dest) <- rows, (origin,name) /= ("Hekate","Settings")]
@@ -94,7 +94,7 @@ inspect work store out project expected = do
       when (modName == protocol) $ do
         sig <- ghci ["-dsuppress-module-prefixes"] (":browse " <> protocol <> "\n")
         T.writeFile (out </> "protocol.api") sig
-        types <- T.lines <$> T.readFile "packaging/protocol.types"
+        types <- T.lines <$> readInputText "packaging/protocol.types"
         diff out "protocol-types" types (T.lines sig)
       pure (modName, raw, browse)
     pure (T.pack package <> "-" <> version <> "\n", entries)

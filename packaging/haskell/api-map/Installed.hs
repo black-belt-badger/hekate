@@ -1,5 +1,6 @@
 module Installed (Project(..), importProject, installedProject, flags, capture, checked, require) where
 
+import ApiText (inputNewlines)
 import Control.Monad (unless)
 import Data.Aeson (eitherDecodeFileStrict')
 import qualified Data.Map.Strict as Map
@@ -34,7 +35,7 @@ checked :: Maybe FilePath -> FilePath -> [String] -> String -> IO (T.Text, Strin
 checked dir exe args input = do
   (status, output, err) <- readCreateProcessWithExitCode (proc exe args){cwd = dir} input
   require (status == ExitSuccess) (unwords (exe:args) ++ ": " ++ show status ++ "\n" ++ err)
-  pure (T.pack output, err)
+  pure (inputNewlines (T.pack output), err)
 
 capture :: FilePath -> [String] -> IO T.Text
 capture exe args = fst <$> checked Nothing exe args ""
