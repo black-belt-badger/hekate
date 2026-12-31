@@ -18,8 +18,8 @@ cp "$tmp"/joint/hekate-server/examples/{Seller,SellerPolicy}.hs "$tmp/seller-src
 cp "$tmp"/{buyer-src/Checkout,seller-src/SellerPolicy}.hs test/integration/public/*.hs \
   test/integration/heap/{Retain,WorkerHeap,HistoryHeap,ReviewHeap,ChildHeap,HeapDelta}.hs packaging/consumer/{Callbacks,Diagnostics}.hs "$tmp/probes"
 cp packaging/consumer/*.{hs,py} "$tmp"
-cp packaging/consumer/duplicate-readiness-id "$tmp"
-packaging/haskell/install-consumer-drivers "$tmp" conversations readiness
+cp packaging/consumer/{duplicate-readiness-id,cancel-metadata-fault} "$tmp"
+packaging/haskell/install-consumer-drivers "$tmp" conversations cancel-metadata readiness
 cd "$tmp"
 args=(-v0 -XGHC2021 -Wall -Werror -hide-all-packages -package-db "$store" -package-db "$db"
   -package hekate-shared -package hekate-client -package hekate-server -package base -package text -package deepseq -package aeson -package bytestring -threaded)
@@ -40,6 +40,23 @@ for pair in ReadyHost:readiness CancelHost:cancel_metadata Booking:booking; do
         DUPLICATE_ID=$id timeout 60 ./hekate-readiness ./duplicate-readiness-id "$n" >"$log.out" 2>"$log.err" || status=$?
         [[ $status == 1 && ! -s $log.out ]]
         grep -Fq 'duplicate readiness reply id' "$log.err"
+      done
+    elif [[ $host == CancelHost ]]; then
+      timeout 60 ./hekate-cancel-metadata "./$host" "$n" >"$trace"
+      for fault in fence duplicate duplicate-envelope duplicate-text escaped-text subscription; do
+        case "$fault" in
+          fence) rows=0; reason='"id": expected 2, got 4' ;;
+          duplicate) rows=0; reason='unexpected cancellation replies' ;;
+          duplicate-envelope) rows=0; reason='duplicate cancel metadata reply jsonrpc' ;;
+          duplicate-text|escaped-text) rows=0; reason='duplicate cancel metadata reply text' ;;
+          subscription) rows=32; reason='unexpected cancellation verdict ("jul","badSubscriptionBool"' ;;
+        esac
+        log="$out/cancel-$fault-$n"
+        status=0
+        CANCEL_FAULT=$fault timeout 60 ./hekate-cancel-metadata ./cancel-metadata-fault "$n" >"$log.out" 2>"$log.err" || status=$?
+        [[ $status == 1 ]]
+        grep -Fq "$reason" "$log.err"
+        head -n "$rows" "$trace" | cmp - "$log.out"
       done
     else
       timeout 60 python3 -u "$probe.py" "./$host" "$n" >"$trace"
