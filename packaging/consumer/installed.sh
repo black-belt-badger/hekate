@@ -19,7 +19,7 @@ cp "$tmp"/{buyer-src/Checkout,seller-src/SellerPolicy}.hs test/integration/publi
   test/integration/heap/{Retain,WorkerHeap,HistoryHeap,ReviewHeap,ChildHeap,HeapDelta}.hs packaging/consumer/{Callbacks,Diagnostics}.hs "$tmp/probes"
 cp packaging/consumer/*.{hs,py} "$tmp"
 cp packaging/consumer/{duplicate-readiness-id,cancel-metadata-fault,booking-fault} "$tmp"
-packaging/haskell/install-consumer-drivers "$tmp" conversations booking cancel-metadata readiness callback-results
+packaging/haskell/install-consumer-drivers "$tmp" conversations booking callback-results cancel-metadata readiness
 cd "$tmp"
 args=(-v0 -XGHC2021 -Wall -Werror -hide-all-packages -package-db "$store" -package-db "$db"
   -package hekate-shared -package hekate-client -package hekate-server -package base -package text -package deepseq -package aeson -package bytestring -threaded)
