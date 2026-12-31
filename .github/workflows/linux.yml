@@ -59,6 +59,8 @@ jobs:
           cabal-version: '3.16.1.0'
           stack-version: '3.11.1'
           enable-stack: true
+      - name: Fetch the Cabal package index
+        run: cabal update
       - name: Check published diagram trees
         env:
           TOOLS_REVISION: 7990d9a3ea0464bc1babc6b3d9556f4ab2f5b3f7
