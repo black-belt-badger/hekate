@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """A truthful tracing peer, or a peer giving the same altered assignment on every read."""
 from scenarios import Peer, main, POLICY
 import json, os

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Consume the packaged queue implementation, changing only one observable at a time."""
 from scenarios import Peer, main, POLICY
 import json, os, sys

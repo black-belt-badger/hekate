@@ -54,7 +54,8 @@ application peer july request respond =
                  _ -> bad
     "POST" | atMcp && noOrigin, Just raw <- header headers "Content-Length",
              not (T.null raw), T.all (\c -> c >= '0' && c <= '9') raw,
-             Just (n,rest) <- B.readInteger (UTF8.encodeUtf8 raw), B.null rest, n > 0 && n <= 1048576 -> do
+             Just (n,rest) <- B.readInteger (UTF8.encodeUtf8 raw), B.null rest, n > 0 && n <= 1048576,
+             Wai.KnownLength declared <- Wai.requestBodyLength request, toInteger declared == n -> do
                 body <- Wai.strictRequestBody request
                 case eitherDecodeStrict' (L.toStrict body) of
                   Right value | L.length body == fromInteger n -> do

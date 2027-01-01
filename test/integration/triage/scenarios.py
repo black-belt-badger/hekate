@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Independent queue model for instrumented and fault-injection fixtures."""
 import os
 import base64

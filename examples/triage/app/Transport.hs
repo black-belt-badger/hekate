@@ -58,7 +58,7 @@ withQueue rev Stdio db use = do
   let date = if rev == July2026 then "2026-07-28" else "2025-11-25"
       command = case override of
         Nothing -> proc self ["peer","stdio",date,db]
-        Just script -> proc "python3" [script,"stdio",date,db]
+        Just script -> proc script ["stdio",date,db]
       child = command {std_in=CreatePipe,std_out=CreatePipe}
   bracket (createProcess child) cleanupProcess $ \(inPipe,outPipe,_,process) -> do
     input <- maybe (fail "missing child input") pure inPipe

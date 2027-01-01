@@ -319,14 +319,11 @@ installed and Triage records, runner hashes and mutation witnesses.
 
 ### Shipped files and independent checks
 
-Each of Stack and Cabal ships three scripts across four archives. Shared and
-client ship zero. Server ships the Red driver. Triage ships the SQLite queue
-peer and the HTTP helper. Its [transport](../../examples/triage/app/Transport.hs)
-starts the interpreter even with a TRIAGE_PEER override. Each POST uses one
-helper, and disposal with a session ID uses another. Keep these runtime
-dependencies visible until [#59](https://github.com/black-belt-badger/hekate/issues/59).
-The queue implements the other side of the protocol independently of Haskell.
-Fault fixtures that import its implementation add no independent peer.
+The server archive ships the Red driver. The other three archives contain no
+Python files. Triage starts its own executable for the SQLite queue peer,
+loopback POST and session DELETE. Its installed integration check runs both
+transports on both dates with an empty executable search path. Fault-injection
+tests can select an executable stdio peer with `TRIAGE_PEER`.
 
 Two independent **test peers** have reviewed exceptions. Red checks both
 dates over stdio in the packaged quick start pending
