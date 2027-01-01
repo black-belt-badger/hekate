@@ -73,8 +73,8 @@ unset GHC_PACKAGE_PATH
 opts=(-i -Wall -Werror -threaded -hide-all-packages -package base -package hekate-shared)
 publisher="$HEKATE_SERVER/hekate-server/examples"
 cp "$publisher/Red.hs" .
-cabal exec --offline --project-file="$HEKATE_SERVER/cabal.project" -- ghc "${opts[@]}" -package hekate-server Red.hs -o red
-cabal exec --offline --project-file="$HEKATE_CLIENT/cabal.project" -- ghc "${opts[@]}" -package hekate-client -package process Call.hs -o caller
+cabal exec --offline --project-dir="$HEKATE_SERVER" -- ghc "${opts[@]}" -package hekate-server Red.hs -o red
+cabal exec --offline --project-dir="$HEKATE_CLIENT" -- ghc "${opts[@]}" -package hekate-client -package process Call.hs -o caller
 timeout 20 ./caller
 python3 "$publisher/red.py" ./red
 ```
