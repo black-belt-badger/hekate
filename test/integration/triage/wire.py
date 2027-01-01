@@ -129,7 +129,7 @@ def run(via,date,tmp):
                         else: assert answer["error"]["code"]==-32020
                     # A matching name reaches routing. The peer has no resources/read method.
                     for label,source,value in [
-                            ("overlap","","=?base64?="), ("empty","",""),
+                            ("overlap","=?base64?=","=?base64?="), ("empty","",""),
                             ("encoded-empty","",encoded("")), ("utf8","Łódź",encoded("Łódź")),
                             ("literal",encoded("other"),encoded(encoded("other")))]:
                         matched=label!="overlap"
