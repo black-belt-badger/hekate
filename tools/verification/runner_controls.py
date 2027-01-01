@@ -123,12 +123,14 @@ echo '{"partial":"readiness"}'
 exit 23
 """)
     fixture("stack", """
-if [[ ${!#} == hekate-readiness:exe:hekate-readiness ]]; then
-  while [[ $1 != --local-bin-path ]]; do shift; done
-  cp /bin/true "$2/hekate-conversations"
-  cp "$(command -v hekate-readiness)" "$2/"
-  exit 0
-fi
+for target in "$@"; do
+  if [[ $target == hekate-readiness:exe:hekate-readiness ]]; then
+    while [[ $1 != --local-bin-path ]]; do shift; done
+    cp /bin/true "$2/hekate-conversations"
+    cp "$(command -v hekate-readiness)" "$2/"
+    exit 0
+  fi
+done
 while [[ $# -gt 0 && $1 != run ]]; do shift; done
 if [[ $# == 4 && $2 == hekate-projects && $3 == -- && $4 == --store-package-db ]]; then
   cat >/dev/null
