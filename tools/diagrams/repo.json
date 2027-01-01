@@ -48,6 +48,84 @@
       "package": "hekate-tests",
       "component": "test:hekate-test",
       "configuration": "cabal-wire-bundled-zlib"
+    },
+    {
+      "name": "triage-installed",
+      "kind": "dependencies",
+      "plan": "triage-installed.json",
+      "package": "triage",
+      "component": "exe:triage",
+      "configuration": "cabal-triage-installed"
+    },
+    {
+      "name": "triage-installed-client",
+      "kind": "dependencies",
+      "plan": "triage-installed.json",
+      "package": "hekate-client",
+      "component": "lib",
+      "configuration": "cabal-triage-installed"
+    },
+    {
+      "name": "triage-installed-shared",
+      "kind": "dependencies",
+      "plan": "triage-installed.json",
+      "package": "hekate-shared",
+      "component": "lib",
+      "configuration": "cabal-triage-installed"
+    },
+    {
+      "name": "triage-stdio-2025-11-25-containers",
+      "kind": "c4-containers",
+      "transcript": "triage-stdio-2025-11-25.json",
+      "run": "triage-stdio-2025-11-25"
+    },
+    {
+      "name": "triage-stdio-2025-11-25-dynamic",
+      "kind": "c4-dynamic",
+      "transcript": "triage-stdio-2025-11-25.json",
+      "run": "triage-stdio-2025-11-25",
+      "track": "inspection"
+    },
+    {
+      "name": "triage-stdio-2025-11-25-sequence",
+      "kind": "sequence",
+      "transcript": "triage-stdio-2025-11-25.json",
+      "run": "triage-stdio-2025-11-25"
+    },
+    {
+      "name": "triage-stdio-2026-07-28-containers",
+      "kind": "c4-containers",
+      "transcript": "triage-stdio-2026-07-28.json",
+      "run": "triage-stdio-2026-07-28"
+    },
+    {
+      "name": "triage-stdio-2026-07-28-dynamic",
+      "kind": "c4-dynamic",
+      "transcript": "triage-stdio-2026-07-28.json",
+      "run": "triage-stdio-2026-07-28",
+      "track": "inspection"
+    },
+    {
+      "name": "triage-stdio-2026-07-28-sequence",
+      "kind": "sequence",
+      "transcript": "triage-stdio-2026-07-28.json",
+      "run": "triage-stdio-2026-07-28"
+    },
+    {
+      "name": "library-runtime",
+      "kind": "c4-containers"
+    },
+    {
+      "name": "tui-runtime",
+      "kind": "c4-containers"
+    },
+    {
+      "name": "system-context",
+      "kind": "c4-context"
+    },
+    {
+      "name": "explicit-components",
+      "kind": "c4-components"
     }
   ]
 }

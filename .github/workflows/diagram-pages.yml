@@ -10,6 +10,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: black-belt-badger/haskell-verification-tools/.github/workflows/diagram-pages.yml@7990d9a3ea0464bc1babc6b3d9556f4ab2f5b3f7
+    uses: black-belt-badger/haskell-verification-tools/.github/workflows/diagram-pages.yml@c66a004a056490349e4ac9b5e7bfe61565626b23
     with:
-      tools-revision: 7990d9a3ea0464bc1babc6b3d9556f4ab2f5b3f7
+      tools-revision: c66a004a056490349e4ac9b5e7bfe61565626b23
+      include-c4: true

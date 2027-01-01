@@ -1,0 +1,2 @@
+# The pinned C4 generator terminates its generated scenario list with a blank line.
+derived/project/c4/index.md whitespace=-blank-at-eof

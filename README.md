@@ -132,7 +132,7 @@ latest <- pollPurchase view
 
 ## Architecture
 
-See the [generated project dependency overview](https://black-belt-badger.github.io/hekate/)
+See the [generated project dependency overview](https://black-belt-badger.github.io/hekate/), the [observed C4 scenarios](https://black-belt-badger.github.io/hekate/c4/),
 or the [repository build views](derived/repo/diagrams/README.md).
 The [diagram commands](tools/diagrams/README.md) regenerate and verify these files.
 

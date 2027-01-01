@@ -5,7 +5,7 @@
 
 packages:
 - completed:
-    commit: 7990d9a3ea0464bc1babc6b3d9556f4ab2f5b3f7
+    commit: c66a004a056490349e4ac9b5e7bfe61565626b23
     git: https://github.com/black-belt-badger/haskell-verification-tools.git
     name: archive-inventory
     pantry-tree:
@@ -14,11 +14,11 @@ packages:
     subdir: archive-inventory
     version: 0.1.0.0
   original:
-    commit: 7990d9a3ea0464bc1babc6b3d9556f4ab2f5b3f7
+    commit: c66a004a056490349e4ac9b5e7bfe61565626b23
     git: https://github.com/black-belt-badger/haskell-verification-tools.git
     subdir: archive-inventory
 - completed:
-    commit: 7990d9a3ea0464bc1babc6b3d9556f4ab2f5b3f7
+    commit: c66a004a056490349e4ac9b5e7bfe61565626b23
     git: https://github.com/black-belt-badger/haskell-verification-tools.git
     name: cabal-origin
     pantry-tree:
@@ -27,20 +27,20 @@ packages:
     subdir: cabal-origin
     version: 0.1.0.0
   original:
-    commit: 7990d9a3ea0464bc1babc6b3d9556f4ab2f5b3f7
+    commit: c66a004a056490349e4ac9b5e7bfe61565626b23
     git: https://github.com/black-belt-badger/haskell-verification-tools.git
     subdir: cabal-origin
 - completed:
-    commit: 7990d9a3ea0464bc1babc6b3d9556f4ab2f5b3f7
+    commit: c66a004a056490349e4ac9b5e7bfe61565626b23
     git: https://github.com/black-belt-badger/haskell-verification-tools.git
     name: plan-diagrams
     pantry-tree:
-      sha256: 3f953e423d50e738f3c05148f65d9afa0a3810d29ee08aad6857f339b2f70b95
-      size: 667
+      sha256: 51637cf108a322df7ef2bc1524ce36a895561a6a59966da00da6ed38312b0f05
+      size: 1232
     subdir: plan-diagrams
     version: 0.1.0.0
   original:
-    commit: 7990d9a3ea0464bc1babc6b3d9556f4ab2f5b3f7
+    commit: c66a004a056490349e4ac9b5e7bfe61565626b23
     git: https://github.com/black-belt-badger/haskell-verification-tools.git
     subdir: plan-diagrams
 snapshots:

@@ -1,0 +1,8 @@
+@startuml
+!include <C4/C4_Container>
+title triage-stdio-2025-11-25 / containers
+Container(c1, "controlled-queue-peer", "Observed test process")
+Container(c2, "triage", "Observed test process")
+Rel(c1, c2, "Observed protocol traffic", "stdio")
+Rel(c2, c1, "Observed protocol traffic", "stdio")
+@enduml
