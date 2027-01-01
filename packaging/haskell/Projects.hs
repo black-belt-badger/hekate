@@ -3,7 +3,7 @@ module Main (main) where
 
 import Archive (packageFiles, unpack)
 import Control.Monad (forM, forM_, unless)
-import Data.Aeson (Value, eitherDecodeFileStrict', encode, withObject, (.:))
+import Data.Aeson (Value, eitherDecode', eitherDecodeFileStrict', encode, withObject, (.:))
 import Data.Aeson.Types (parseEither)
 import qualified Data.ByteString.Lazy.Char8 as L
 import qualified Data.Map.Strict as M
@@ -50,6 +50,11 @@ main :: IO ()
 main = do
   args <- getArgs
   case args of
+    ["--store-package-db"] -> do
+      input <- L.getContents
+      let storePath = withObject "cabal path" $ \obj -> obj .: "compiler" >>= (.: "store-path")
+      path <- either die pure (eitherDecode' input >>= parseEither storePath)
+      putStrLn (path ++ "/package.db")
     record:work:out:labels@(_:_) -> do
       source <- getCurrentDirectory
       records <- canonicalizePath record
@@ -57,4 +62,4 @@ main = do
       output <- canonicalizePath out
       packageFiles records
       forM_ labels (build source records workspace output)
-    _ -> die "usage: hekate-projects RECORD WORK OUTPUT PROJECT..."
+    _ -> die "usage: hekate-projects --store-package-db | RECORD WORK OUTPUT PROJECT..."
