@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Preserve the real child exchange and corrupt one observable at the boundary.
+set -euo pipefail
+case "${OWNER_FAULT:?}" in
+  hello) ./owner "$@" | sed -u '1s/"id":1/"id":2/' ;;
+  marker) ./owner "$@" 2> >(sed -u 's/^booked$/pending/' >&2) ;;
+  cleanup) ./owner "$@" 2> >(sed -u 's/,False)$/,True)/' >&2) ;;
+  reply) ./owner "$@"; echo unexpected ;;
+  exit) ./owner "$@"; exit 7 ;;
+  *) exit 2 ;;
+esac

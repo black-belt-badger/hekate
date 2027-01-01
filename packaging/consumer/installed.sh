@@ -17,9 +17,9 @@ cp "$tmp"/joint/hekate-client/examples/{Buyer,Checkout}.hs "$tmp/buyer-src"
 cp "$tmp"/joint/hekate-server/examples/{Seller,SellerPolicy}.hs "$tmp/seller-src"
 cp "$tmp"/{buyer-src/Checkout,seller-src/SellerPolicy}.hs test/integration/public/*.hs \
   test/integration/heap/{Retain,WorkerHeap,HistoryHeap,ReviewHeap,ChildHeap,HeapDelta}.hs packaging/consumer/{Callbacks,Diagnostics}.hs "$tmp/probes"
-cp packaging/consumer/*.{hs,py} "$tmp"
-cp packaging/consumer/{duplicate-readiness-id,cancel-metadata-fault,booking-fault} "$tmp"
-packaging/haskell/install-consumer-drivers "$tmp" conversations booking callback-results cancel-metadata readiness
+cp packaging/consumer/*.hs "$tmp"
+cp packaging/consumer/{duplicate-readiness-id,cancel-metadata-fault,booking-fault,owner-fault} "$tmp"
+packaging/haskell/install-consumer-drivers "$tmp" conversations booking callback-results cancel-metadata readiness owner-scope
 owner_results_plan="$PWD/packaging/haskell/owner-results/stack.yaml"
 cd "$tmp"
 args=(-v0 -XGHC2021 -Wall -Werror -hide-all-packages -package-db "$store" -package-db "$db"
@@ -84,8 +84,20 @@ for pair in ReadyHost:readiness CancelHost:cancel_metadata Booking:booking; do
   echo "PASS regression $probe"
 done
 ghc "${args[@]}" -rtsopts -outputdir owner-obj OwnerScope.hs -o owner
-timeout 90 python3 -Bu owner_scope.py ./owner >"$out/owner.jsonl"
+timeout 90 ./hekate-owner-scope ./owner >"$out/owner.jsonl"
 test "$(wc -l <"$out/owner.jsonl")" = 32
+for fault in hello marker cleanup reply exit; do
+  case "$fault" in
+    hello) reason='"id": expected' ;;
+    marker) reason='missing owner booked marker' ;;
+    cleanup) reason='unexpected owner cleanup' ;;
+    reply|exit) reason='unexpected owner exit or reply' ;;
+  esac
+  status=0
+  OWNER_FAULT=$fault timeout 15 ./hekate-owner-scope ./owner-fault >"$out/owner-$fault.out" 2>"$out/owner-$fault.err" || status=$?
+  [[ $status == 1 && ! -s "$out/owner-$fault.out" ]]
+  grep -Fq "$reason" "$out/owner-$fault.err"
+done
 stack --stack-yaml "$owner_results_plan" --system-ghc --no-install-ghc --lock-file error-on-write \
   run hekate-owner-results -- "$out/owner.jsonl"
 sed 's/^/owner-scope /' "$out/owner.jsonl"
