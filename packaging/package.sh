@@ -29,7 +29,7 @@ HEKATE_JOINT_ROOT="$work/joint" HEKATE_JOINT_PLAN="$out/joint-plan.json" \
   "${plan[@]}" -j"$BUILD_JOBS" test hekate-packaging-tests:test:project-spec
 (cd "$tag"; cabal build --offline -j"$BUILD_JOBS" --builddir="$work/import" lib:mcp-fourteen)
 store=$(cabal path --output-format=json | packaging/haskell/projects --store-package-db)
-packaging/haskell/install-consumer-drivers "$work" conversations api-map
+packaging/haskell/install-consumer-drivers "$work" conversations api-map quickstart
 "$work/hekate-api-map" "$tag" "$work" "$store" "$out"
 # Keep the real seller's protocol output and substitute an incorrect effect count.
 cat > "$work/purchase/wrong-effects" <<'PEER'
@@ -45,4 +45,4 @@ test "$rc" = 1
 grep -Fq 'unexpected seller effects' "$out/wrong-effects.log"
 frame_checks="$PWD/packaging/consumer/check-conversation-frames.sh"
 (cd "$work/purchase"; bash "$frame_checks" "$out")
-python3 packaging/quickstart.py "$work" "$out"
+"$work/hekate-quickstart" "$work" "$out"
