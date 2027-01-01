@@ -1,5 +1,5 @@
 """Supply the same elapsed duration at two subsecond phases to the July queue peer."""
-import json, sys, tempfile, types
+import json, sys, tempfile, time, types
 from pathlib import Path
 if not __debug__: raise RuntimeError("Enable assertions")
 sys.path.insert(0,str(Path(sys.argv[1]).resolve()))
@@ -73,5 +73,28 @@ def native_expiry(via):
             assert sql.execute("select version,assignee,operation from jobs").fetchall() == [(1,None,None)]
 
 
+def legacy_followup(via):
+    from contextlib import closing
+    from metadata import connection
+
+    with tempfile.TemporaryDirectory() as work:
+        db = Path(work) / "queue.db"
+        args = dict(target="T-7", subject='Łódź 🚆 "\\\b\f\x7f', expected=1,
+                    worker="Ada", reference="op")
+        with connection(peer.JUL, via, db) as request:
+            request("server/discover", {}, {})
+            with closing(peer.connect(db)) as sql:
+                sql.execute("insert into jobs(ticket,title) values(?,?)", (args["target"], args["subject"]))
+            token = request("tools/call", dict(name="queue.claim", arguments=args), {})["requestState"]
+        with closing(peer.connect(db)) as sql:
+            intent, = sql.execute("select intent from offers where token=?", (token,)).fetchone()
+            assert intent == json.dumps(args, sort_keys=True)
+            answer = peer.assign(sql, args, True, token)
+            assert answer["structuredContent"]["version"] == 2
+            assert not sql.execute("select token from offers").fetchall()
+
+
+peer.time = time
 for binding in ("stdio", "http"):
     native_expiry(binding)
+    legacy_followup(binding)

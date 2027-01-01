@@ -12,7 +12,7 @@ import qualified Data.ByteString.Builder as Builder
 import qualified Data.Aeson.Encoding as Encoding
 import qualified Data.ByteString.Base64.URL as URL
 import qualified Data.ByteString.Lazy as L
-import Data.Char (isSpace)
+import Data.Char (isSpace, ord)
 import Data.Int (Int64)
 import Data.List (sort)
 import Data.Scientific (toBoundedInteger)
@@ -21,6 +21,7 @@ import qualified Data.Text as T
 import qualified Data.Text.Encoding as UTF8
 import Data.Time.Clock.POSIX (getPOSIXTime)
 import qualified Database.SQLite3 as SQL
+import Numeric (showHex)
 import System.IO (IOMode(ReadMode), withBinaryFile)
 
 policy :: Key
@@ -154,6 +155,23 @@ invoke db july name args state = case [fields | (n,_,fields) <- tools, n==name] 
       _ | Just n <- expected -> assign db july args state (str "target") (str "subject") n (str "worker") (str "reference")
         | otherwise -> fail "missing expected revision"
 
+-- Older queue processes compare this persisted JSON as text. Keep their key
+-- order, separators, short control escapes and ASCII-only string encoding.
+storedIntent :: Text -> Text -> Int64 -> Text -> Text -> Text
+storedIntent ticket title revision worker reference = T.concat
+  ["{\"expected\": ", T.pack (show revision), ", \"reference\": ", quoted reference,
+   ", \"subject\": ", quoted title, ", \"target\": ", quoted ticket,
+   ", \"worker\": ", quoted worker, "}"]
+  where
+    quoted = T.concatMap ascii . UTF8.decodeUtf8 . L.toStrict . shortEscapes . encode
+    ascii c
+      | n < 127 = T.singleton c
+      | n <= 0xffff = escape n
+      | otherwise = let (hi,lo) = (n - 0x10000) `divMod` 1024
+                    in escape (0xd800 + hi) <> escape (0xdc00 + lo)
+      where n = ord c
+    escape n = "\\u" <> T.justifyRight 4 '0' (T.pack (showHex n ""))
+
 assign :: SQL.Database -> Bool -> Object -> Maybe Text -> Text -> Text -> Int64 -> Text -> Text -> IO Value
 assign db july args state k title n who op
   | not (readable k && readable op) || any (T.any (== '\0')) [title,who] || compactSize (rowValue k title (n+1) who op) > 61440 =
@@ -179,7 +197,7 @@ assign db july args state k title n who op
         Nothing -> do
           token <- freshToken 20
           _ <- query db "INSERT INTO offers VALUES(?,?,?)"
-                 [SQL.SQLText token,SQL.SQLText (UTF8.decodeUtf8 (L.toStrict (encode args))),SQL.SQLFloat (now+120)]
+                 [SQL.SQLText token,SQL.SQLText (storedIntent k title n who op),SQL.SQLFloat (now+120)]
           pure (object ["resultType" .= String "input_required","requestState" .= token])
         Just token -> do
           stored <- query db "SELECT intent FROM offers WHERE token=?" [SQL.SQLText token]
