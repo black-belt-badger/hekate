@@ -197,7 +197,7 @@ The expected count is 31 November stdio, 32 November HTTP, 36 July stdio and 38 
 
 ## Paired reads and worker lifetime
 
-[PairScope](../../test/integration/triage/PairScope.hs) drives the real supervisor and ticket reader through interrupted joins and a synchronous sibling failure. [Expiry](../../test/integration/triage/expiry.py) checks status preservation and independent paired reads through the packaged CLI. [Lifetime](../../test/integration/triage/lifetime.py) measures peer counts separately from local disposal, including abandoned initialization and eviction. [The runner](../../test/integration/triage/verify.sh) checks 12, 13 and 27 records respectively.
+[PairScope](../../test/integration/triage/PairScope.hs) drives the real supervisor and ticket reader through interrupted joins and a synchronous sibling failure. [Expiry](../../test/integration/triage/expiry.py) checks status preservation and independent paired reads through the packaged CLI. [Lifetime](../../test/integration/triage/lifetime.py) measures peer counts separately from local disposal, including abandoned initialization and eviction. [The runner](../../test/integration/triage/verify.sh) checks 12, 15 and 27 records respectively.
 
 ## HTTP response padding
 
