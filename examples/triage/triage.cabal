@@ -45,20 +45,20 @@ executable triage
   build-depends:
       aeson ==2.*
     , base >=4.20 && <5
-    , base64-bytestring
+    , base64-bytestring ==1.2.*
     , bytestring >=0.11 && <0.13
-    , case-insensitive
+    , case-insensitive ==1.2.*
     , deepseq >=1.4 && <1.6
-    , direct-sqlite
+    , direct-sqlite ==2.3.*
     , hekate-client ==0.1.0.0
     , hekate-shared ==0.1.0.0
-    , http-client
-    , http-types
-    , network
+    , http-client ==0.7.*
+    , http-types ==0.12.*
+    , network >=3.1 && <3.3
     , process ==1.6.*
-    , scientific
+    , scientific ==0.3.*
     , text ==2.*
-    , time
-    , wai
-    , warp
+    , time >=1.12 && <1.16
+    , wai ==3.2.*
+    , warp >=3.3 && <3.5
   default-language: GHC2021

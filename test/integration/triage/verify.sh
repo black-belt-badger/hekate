@@ -26,7 +26,7 @@ exe=$(cabal list-bin --offline -v0 exe:triage)
 db="$tmp/joint/dist-newstyle/packagedb/ghc-$(ghc --numeric-version)"
 ghc-pkg --package-db="$db" field hekate-client exposed-modules
 export HEKATE_TRIAGE_BIN="$exe"
-[[ ! -e peer.py && ! -e post.py ]]
+[[ -z $(find . -name dist-newstyle -prune -o -type f -name '*.py' -print -quit) ]]
 timeout 90 bash "$native_check" "$exe" >"$out/native-runtime.log"
 timeout 40 python3 "$harness/negotiation.py" > "$out/negotiation.jsonl"
 timeout 360 python3 "$harness/exercise.py" "$exe" "$out/traces" > "$out/results.jsonl"

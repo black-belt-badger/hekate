@@ -443,20 +443,7 @@ def serve(peer):
 
 def main(factory=Peer):
     args = sys.argv[1:]
-    if len(args) == 4 and args[0] == "add":
-        _, path, key, title = args
-        if not (key.strip() and title.strip()):
-            sys.exit("Ticket and title required")
-        if not readable_key(key):
-            sys.exit("Ticket exceeds lookup budget")
-        # queue.get projects SQL NULLs as empty strings in a revision-1 row.
-        initial = dict(ticket=key, title=title, version=1, assignee="", operation="")
-        if len(encode(initial)) > ROW_LIMIT:
-            sys.exit("Ticket exceeds initial row budget")
-        db = connect(path)
-        db.execute("INSERT INTO jobs(ticket,title) VALUES(?,?)", (key, title))
-        db.close()
-    elif len(args) == 3 and args[0] in ("stdio", "http") and args[1] in (NOV, JUL):
+    if len(args) == 3 and args[0] in ("stdio", "http") and args[1] in (NOV, JUL):
         mode, date, path = args
         peer = factory(path, date, mode == "http")
         try:
@@ -464,7 +451,7 @@ def main(factory=Peer):
         finally:
             peer.db.close()
     else:
-        sys.exit("peer.py add DB TICKET TITLE | (stdio|http) DATE DB")
+        sys.exit("fixture (stdio|http) DATE DB")
 
 
 MODE = os.environ.get("TRIAGE_CASE", "normal")
