@@ -5,18 +5,18 @@
       "name": "hekate-client",
       "repository": "black-belt-badger/hekate",
       "sourceRevision": "5fecaface8bcf9d1db62ee9b69d821e7df98f05a",
-      "publicationRevision": "cc249024252e41c1c34bb5b04118a77514a19158",
+      "publicationRevision": "69c1969fcbe840dd57a97f0d2f57a8f1a50c6c14",
       "bundle": "hekate",
-      "manifestSha256": "242f43a7b7d7e2d78fc850342748e7fd931929e4ed8c8a3a0e0b39a122763108",
+      "manifestSha256": "e785cce679a922fc7a21ce255dc0672bea056f6dadeb5d715e106dcbb434cf79",
       "view": "triage-installed-client"
     },
     {
       "name": "hekate-shared",
       "repository": "black-belt-badger/hekate",
       "sourceRevision": "5fecaface8bcf9d1db62ee9b69d821e7df98f05a",
-      "publicationRevision": "cc249024252e41c1c34bb5b04118a77514a19158",
+      "publicationRevision": "69c1969fcbe840dd57a97f0d2f57a8f1a50c6c14",
       "bundle": "hekate",
-      "manifestSha256": "242f43a7b7d7e2d78fc850342748e7fd931929e4ed8c8a3a0e0b39a122763108",
+      "manifestSha256": "e785cce679a922fc7a21ce255dc0672bea056f6dadeb5d715e106dcbb434cf79",
       "view": "triage-installed-shared"
     }
   ],
@@ -26,18 +26,18 @@
         "name": "triage-stdio-2025-11-25",
         "repository": "black-belt-badger/hekate",
         "sourceRevision": "5fecaface8bcf9d1db62ee9b69d821e7df98f05a",
-        "publicationRevision": "cc249024252e41c1c34bb5b04118a77514a19158",
+        "publicationRevision": "69c1969fcbe840dd57a97f0d2f57a8f1a50c6c14",
         "bundle": "hekate",
-        "manifestSha256": "242f43a7b7d7e2d78fc850342748e7fd931929e4ed8c8a3a0e0b39a122763108",
+        "manifestSha256": "e785cce679a922fc7a21ce255dc0672bea056f6dadeb5d715e106dcbb434cf79",
         "view": "triage-installed"
       },
       "runtime": {
         "name": "triage-stdio-2025-11-25-test",
         "repository": "black-belt-badger/hekate",
         "sourceRevision": "5fecaface8bcf9d1db62ee9b69d821e7df98f05a",
-        "publicationRevision": "cc249024252e41c1c34bb5b04118a77514a19158",
+        "publicationRevision": "69c1969fcbe840dd57a97f0d2f57a8f1a50c6c14",
         "bundle": "hekate",
-        "manifestSha256": "242f43a7b7d7e2d78fc850342748e7fd931929e4ed8c8a3a0e0b39a122763108",
+        "manifestSha256": "e785cce679a922fc7a21ce255dc0672bea056f6dadeb5d715e106dcbb434cf79",
         "view": "triage-stdio-2025-11-25-dynamic"
       },
       "run": "triage-stdio-2025-11-25",
@@ -48,18 +48,18 @@
         "name": "triage-stdio-2026-07-28",
         "repository": "black-belt-badger/hekate",
         "sourceRevision": "5fecaface8bcf9d1db62ee9b69d821e7df98f05a",
-        "publicationRevision": "cc249024252e41c1c34bb5b04118a77514a19158",
+        "publicationRevision": "69c1969fcbe840dd57a97f0d2f57a8f1a50c6c14",
         "bundle": "hekate",
-        "manifestSha256": "242f43a7b7d7e2d78fc850342748e7fd931929e4ed8c8a3a0e0b39a122763108",
+        "manifestSha256": "e785cce679a922fc7a21ce255dc0672bea056f6dadeb5d715e106dcbb434cf79",
         "view": "triage-installed"
       },
       "runtime": {
         "name": "triage-stdio-2026-07-28-test",
         "repository": "black-belt-badger/hekate",
         "sourceRevision": "5fecaface8bcf9d1db62ee9b69d821e7df98f05a",
-        "publicationRevision": "cc249024252e41c1c34bb5b04118a77514a19158",
+        "publicationRevision": "69c1969fcbe840dd57a97f0d2f57a8f1a50c6c14",
         "bundle": "hekate",
-        "manifestSha256": "242f43a7b7d7e2d78fc850342748e7fd931929e4ed8c8a3a0e0b39a122763108",
+        "manifestSha256": "e785cce679a922fc7a21ce255dc0672bea056f6dadeb5d715e106dcbb434cf79",
         "view": "triage-stdio-2026-07-28-dynamic"
       },
       "run": "triage-stdio-2026-07-28",
