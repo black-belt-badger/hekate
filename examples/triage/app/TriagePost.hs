@@ -53,6 +53,10 @@ lost = ("lost","")
 
 httpFailure :: HttpException -> IO (T.Text,T.Text)
 httpFailure (HttpExceptionRequest _ (ResponseBodyTooShort _ _)) = pure ("short","")
+-- During the entity read, these errors mean the chunk framing ended before
+-- the body could be completed. The response head was already published.
+httpFailure (HttpExceptionRequest _ InvalidChunkHeaders) = pure ("short","")
+httpFailure (HttpExceptionRequest _ IncompleteHeaders) = pure ("short","")
 httpFailure _ = pure lost
 
 readEntity :: Response BodyReader -> IO (T.Text,T.Text)

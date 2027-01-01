@@ -159,8 +159,8 @@ done
 test "$(wc -l < "$out/pair-0-1.log")" = 12
 echo "PASS regression paired join 12"
 timeout 120 python3 -Bu "$harness/expiry.py" "$PWD" "$exe" >"$out/expiry.jsonl"
-test "$(wc -l < "$out/expiry.jsonl")" = 13
-echo "PASS regression paired HTTP reads 13"
+test "$(wc -l < "$out/expiry.jsonl")" = 15
+echo "PASS regression paired HTTP reads 15"
 timeout 90 python3 -Bu "$harness/lifetime.py" "$exe" >"$out/lifetime.jsonl"
 test "$(wc -l < "$out/lifetime.jsonl")" = 27
 echo "PASS regression HTTP methods and lifetime 27"

@@ -42,7 +42,7 @@ def trial(date, mode, db):
                     raw, media = b"Expired", "text/plain"
                 elif mode == "utf8":
                     raw = b"\xff"
-                elif mode in ("short", "stall"):
+                elif mode in ("short", "stall", "short-chunk", "missing-chunk-end"):
                     raw, extra = b"{", 3
             ticket = query.get("params", {}).get("arguments", {}).get("ticket")
             events.append((method, status, ticket, retired))
@@ -51,7 +51,11 @@ def trial(date, mode, db):
                 self.send_header(name, value)
             if raw:
                 self.send_header("Content-Type", media)
-            self.send_header("Content-Length", str(len(raw)+extra))
+            if expire and mode in ("short-chunk", "missing-chunk-end"):
+                self.send_header("Transfer-Encoding", "chunked")
+                raw = b"2\r\n{" if mode == "short-chunk" else b"1\r\n{\r\n"
+            else:
+                self.send_header("Content-Length", str(len(raw)+extra))
             self.end_headers()
             self.wfile.write(raw)
             if expire and mode == "stall":
@@ -97,6 +101,7 @@ def trial(date, mode, db):
         assert cause == "SessionExpired"
     elif fault:
         assert cause == {"text": "UnsupportedMedia", "short": "IncompleteBody",
+                         "short-chunk": "IncompleteBody", "missing-chunk-end": "IncompleteBody",
                          "empty": "Uncorrelated", "utf8": "BodyLost", "stall": "BodyLost"}[mode]
     if fault:
         results = rows[-2]["details"]["results"]
@@ -118,5 +123,7 @@ with tempfile.TemporaryDirectory() as work:
     for day in (NOV, JUL):
         for case in ("regular", "empty", "text", "short", "utf8", "stall"):
             trial(day, case, db)
+    for case in ("short-chunk", "missing-chunk-end"):
+        trial(JUL, case, db)
     trial(NOV, "rpc", db)
     assert db.read_bytes() == before
