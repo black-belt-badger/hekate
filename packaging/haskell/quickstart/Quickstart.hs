@@ -74,15 +74,15 @@ outcome name details = object ["outcome" .= name,"details" .= details]
 clean :: Value
 clean = object ["cleanup" .= String "Clean"]
 
-readLog :: FilePath -> IO [Value]
+readLog :: FromJSON a => FilePath -> IO [a]
 readLog path = B.readFile path >>= mapM (either fail pure . eitherDecodeStrict') . B.lines
 
-checkEvents :: [Value] -> IO ()
+checkEvents :: [Object] -> IO ()
 checkEvents events = do
   let first = row "T-7" title 1 "" ""
       second = row "T-8" "Verify platform changes" 1 "" ""
       assigned = row "T-7" title 2 "Ada" "dispatch-7"
-      select k = [Object o | Object o <- events, K.member k o]
+      select k = [Object o | o <- events, K.member k o]
       intent = object ["ticket" .= String "T-7","title" .= title,"expected" .= Number 1,
                        "worker" .= String "Ada","operation" .= String "dispatch-7"]
       prompts = [(K.lookup "round" o,K.lookup "pinned" o,K.lookup "review" o) | Object o <- select "review"]
