@@ -4,14 +4,15 @@ import Control.Concurrent.MVar
 import Data.Aeson
 import qualified Data.Aeson.KeyMap as K
 import qualified Data.Aeson.Key as Key
+import qualified Data.ByteString.Base64 as Base64
 import Data.Int (Int64)
 import Data.List (partition)
 import Data.Maybe (fromMaybe)
 import Data.Scientific (toBoundedInteger)
 import Data.Text (Text)
 import qualified Data.Text as T
+import qualified Data.Text.Encoding as UTF8
 import qualified Database.SQLite3 as SQL
-import Hekate.Shared.Protocol (decodeHeader)
 import PeerStore
 
 nov, jul :: Text
@@ -33,6 +34,14 @@ header :: Headers -> Text -> Maybe Text
 header hs name = case [v | (k,v) <- hs, T.toCaseFold k == T.toCaseFold name] of
   [v] | T.all (\c -> c >= ' ' && c <= '~') v -> Just v
   _ -> Nothing
+
+decodeName :: Text -> Maybe Text
+decodeName raw
+  | Just rest <- T.stripPrefix "=?base64?" raw, T.isSuffixOf "?=" raw = do
+      payload <- T.stripSuffix "?=" rest
+      bytes <- either (const Nothing) Just (Base64.decode (UTF8.encodeUtf8 payload))
+      either (const Nothing) Just (UTF8.decodeUtf8' bytes)
+  | otherwise = Just raw
 
 retire :: Peer -> Text -> IO Bool
 retire (Peer _ _ _ sessions) sid = modifyMVar sessions $ \xs ->
@@ -127,7 +136,7 @@ handle (Peer db july http sessions) (Object request) hs = modifyMVar sessions $ 
               | http && (header hs "MCP-Protocol-Version" /= Just version || header hs "Mcp-Method" /= Just m) -> bad 400 (-32020) "Header mismatch"
               | version /= jul -> err xs 400 (-32022) "Unsupported protocol version" ["data" .= object ["requested" .= version,"supported" .= [jul]]]
               | http && m `elem` ["tools/call","prompts/get","resources/read"] &&
-                   (source==Nothing || (header hs "Mcp-Name" >>= decodeHeader) /= source) -> bad 400 (-32020) "Header mismatch"
+                   (source==Nothing || (header hs "Mcp-Name" >>= decodeName) /= source) -> bad 400 (-32020) "Header mismatch"
               | otherwise -> dispatch xs m p meta
         | m=="initialize" = dispatch xs m p meta
         | otherwise = case if http then header hs "Mcp-Session-Id" else Just "stdio" of
