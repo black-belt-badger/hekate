@@ -70,12 +70,11 @@ export GHC_ENVIRONMENT=-
 unset GHC_PACKAGE_PATH
 (cd "$HEKATE_SERVER" && cabal build --offline lib:hekate-server)
 (cd "$HEKATE_CLIENT" && cabal build --offline lib:hekate-client)
-store=$(cabal path --output-format=json | python3 -c 'import json,sys; print(json.load(sys.stdin)["compiler"]["store-path"]+"/package.db")')
-opts=(-i -Wall -Werror -threaded -hide-all-packages -package-db "$store" -package base -package hekate-shared)
+opts=(-i -Wall -Werror -threaded -hide-all-packages -package base -package hekate-shared)
 publisher="$HEKATE_SERVER/hekate-server/examples"
 cp "$publisher/Red.hs" .
-ghc "${opts[@]}" -package-db "$HEKATE_SERVER/dist-newstyle/packagedb/ghc-9.10.3" -package hekate-server Red.hs -o red
-ghc "${opts[@]}" -package-db "$HEKATE_CLIENT/dist-newstyle/packagedb/ghc-9.10.3" -package hekate-client -package process Call.hs -o caller
+cabal exec --offline --project-file="$HEKATE_SERVER/cabal.project" -- ghc "${opts[@]}" -package hekate-server Red.hs -o red
+cabal exec --offline --project-file="$HEKATE_CLIENT/cabal.project" -- ghc "${opts[@]}" -package hekate-client -package process Call.hs -o caller
 timeout 20 ./caller
 python3 "$publisher/red.py" ./red
 ```
