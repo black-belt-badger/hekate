@@ -17,8 +17,6 @@ license-file:   LICENSE
 build-type:     Simple
 extra-source-files:
     README.md
-    peer.py
-    post.py
     run.sh
     package.yaml
 
@@ -29,9 +27,13 @@ source-repository head
 executable triage
   main-is: Main.hs
   other-modules:
+      PeerProtocol
+      PeerStore
       Queue
       Supervisor
       Transport
+      TriagePeer
+      TriagePost
       Paths_triage
   autogen-modules:
       Paths_triage
@@ -43,10 +45,20 @@ executable triage
   build-depends:
       aeson ==2.*
     , base >=4.20 && <5
+    , base64-bytestring
     , bytestring >=0.11 && <0.13
+    , case-insensitive
     , deepseq >=1.4 && <1.6
+    , direct-sqlite
     , hekate-client ==0.1.0.0
     , hekate-shared ==0.1.0.0
+    , http-client
+    , http-types
+    , network
     , process ==1.6.*
+    , scientific
     , text ==2.*
+    , time
+    , wai
+    , warp
   default-language: GHC2021

@@ -1,5 +1,5 @@
 """A truthful tracing peer, or a peer giving the same altered assignment on every read."""
-from peer import Peer, main, POLICY
+from scenarios import Peer, main, POLICY
 import json, os
 
 class Queue(Peer):

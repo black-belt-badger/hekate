@@ -1,4 +1,5 @@
 """Exercise the stock compiled HTTP peer, the Python server and the stock response relay."""
+import os
 import base64, http.client, http.server, json, queue, subprocess as sp, sys, tempfile, threading
 from contextlib import closing
 from pathlib import Path
@@ -23,9 +24,9 @@ def requests(mode,db):
     triage=mode=="triage"
     date="2026-07-28"
     if triage:
-        sp.run([sys.executable,'-B','peer.py','add',db,'A','Calendar'],cwd=src,check=True)
+        sp.run([os.environ["HEKATE_TRIAGE_BIN"], "peer",'add',db,'A','Calendar'],cwd=src,check=True)
         before=db.read_bytes()
-    cmd=[sys.executable,'-B','peer.py','http',date,db] if triage else [peer,mode,'jul']
+    cmd=[os.environ["HEKATE_TRIAGE_BIN"], "peer",'http',date,db] if triage else [peer,mode,'jul']
     with sp.Popen(cmd,stdin=sp.PIPE,stdout=sp.PIPE,cwd=src) as proc:
         try:
             port=int(proc.stdout.readline())

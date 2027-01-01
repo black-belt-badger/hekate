@@ -1,4 +1,5 @@
 """Exercise the actual queue service, checking durable state after each message."""
+import os
 import json
 import select
 import sqlite3
@@ -8,7 +9,7 @@ import tempfile
 from contextlib import closing
 from http.client import HTTPConnection
 from pathlib import Path
-from peer import JUL, NOV, PREFIX, INFO, LIMIT, Peer
+from scenarios import JUL, NOV, PREFIX, INFO, LIMIT, Peer
 
 if not __debug__:
     sys.exit("Enable assertions")
@@ -40,7 +41,7 @@ def run(date, via, db):
         finally:
             local.db.close()
 
-    with sp.Popen([sys.executable, "peer.py", via, date, db], stdin=sp.PIPE, stdout=sp.PIPE, bufsize=0) as p:
+    with sp.Popen([os.environ["HEKATE_TRIAGE_BIN"], "peer", via, date, db], stdin=sp.PIPE, stdout=sp.PIPE, bufsize=0) as p:
         def receive():
             assert select.select([p.stdout], [], [], 6)[0]
             return json.loads(p.stdout.readline())

@@ -1,5 +1,5 @@
 """Consume the packaged queue implementation, changing only one observable at a time."""
-from peer import Peer, main, POLICY
+from scenarios import Peer, main, POLICY
 import json, os, sys
 
 mode=os.environ["MODE"]

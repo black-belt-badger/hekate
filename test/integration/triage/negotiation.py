@@ -1,11 +1,12 @@
 """Dated peer regressions. Use real pipes and loopback requests, independent of the CLI."""
+import os
 import json
 import subprocess as sp
 import sys
 import tempfile
 from http.client import HTTPConnection
 from pathlib import Path
-from peer import JUL, NOV, PREFIX, Peer
+from scenarios import JUL, NOV, PREFIX, Peer
 
 if not __debug__:
     sys.exit("Enable assertions")
@@ -41,7 +42,7 @@ def cases(date, via):
 def run(date, via, path):
     http = via == "http"
     method = "initialize" if date == NOV else "server/discover"
-    with sp.Popen([sys.executable, "peer.py", via, date, path], stdin=sp.PIPE, stdout=sp.PIPE) as p:
+    with sp.Popen([os.environ["HEKATE_TRIAGE_BIN"], "peer", via, date, path], stdin=sp.PIPE, stdout=sp.PIPE) as p:
         try:
             port = int(p.stdout.readline()) if http else None
             for i, (label, params, expected) in enumerate(cases(date, via), 1):

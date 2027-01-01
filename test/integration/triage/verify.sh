@@ -10,15 +10,14 @@ tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 projects="$PWD/packaging/haskell/projects"
 "$projects" "$(dirname "$out")" "$tmp" "$out" triage joint
-# Only the extracted runtime can supply peer.py and post.py. Do not put
-# the ordinary wire peer or its relay on this Python path.
+native_check="$PWD/test/integration/triage/native-runtime.sh"
 harness="$tmp/harness"
 mkdir "$harness" "$tmp/pair-src"
 cp test/integration/triage/*.py test/integration/wire/shared/*.py test/integration/wire/wire_helpers.py "$harness"
 cp test/integration/triage/PairScope.hs "$tmp/pair-src"
 cd "$tmp/triage/triage"
 cp app/{Queue,Supervisor}.hs "$tmp/pair-src"
-export PYTHONPATH="$PWD"
+export PYTHONPATH="$harness"
 unset TRIAGE_PEER TRIAGE_CASE TRIAGE_TRACE TRIAGE_WORKER_MS
 ghc --version
 cabal --numeric-version
@@ -26,14 +25,9 @@ python3 --version
 exe=$(cabal list-bin --offline -v0 exe:triage)
 db="$tmp/joint/dist-newstyle/packagedb/ghc-$(ghc --numeric-version)"
 ghc-pkg --package-db="$db" field hekate-client exposed-modules
-python3 - "$harness" <<'PY'
-from pathlib import Path
-import sys
-import peer
-assert Path(peer.__file__).resolve() == Path.cwd() / "peer.py"
-assert not (Path(sys.argv[1]) / "peer.py").exists()
-print("Packaged peer", peer.__file__, "helpers", sys.argv[1])
-PY
+export HEKATE_TRIAGE_BIN="$exe"
+[[ ! -e peer.py && ! -e post.py ]]
+timeout 90 bash "$native_check" "$exe" >"$out/native-runtime.log"
 timeout 40 python3 "$harness/negotiation.py" > "$out/negotiation.jsonl"
 timeout 360 python3 "$harness/exercise.py" "$exe" "$out/traces" > "$out/results.jsonl"
 python3 - "$out" <<'PY'

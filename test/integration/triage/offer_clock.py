@@ -3,7 +3,7 @@ import json, sys, tempfile, types
 from pathlib import Path
 if not __debug__: raise RuntimeError("Enable assertions")
 sys.path.insert(0,str(Path(sys.argv[1]).resolve()))
-import peer
+import scenarios as peer
 
 def trial(http,phase,elapsed):
     with tempfile.TemporaryDirectory() as work:

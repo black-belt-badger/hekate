@@ -7,7 +7,7 @@ import sys
 import tempfile
 from contextlib import closing, contextmanager
 from pathlib import Path
-from peer import JUL, NOV
+from scenarios import JUL, NOV
 
 if not __debug__:
     sys.exit("Enable assertions")
@@ -36,7 +36,7 @@ def endpoint(date, via, path, loss, *, wrapper=False):
         address = str(path)
         yield cli
         return
-    with sp.Popen([sys.executable, env.get("TRIAGE_PEER","peer.py"), via, date, path], env=env, stdout=sp.PIPE) as p:
+    with sp.Popen([*([sys.executable, env["TRIAGE_PEER"]] if "TRIAGE_PEER" in env else [os.environ["HEKATE_TRIAGE_BIN"], "peer"]), via, date, path], env=env, stdout=sp.PIPE) as p:
         try:
             address = str(int(p.stdout.readline()))
             yield cli
@@ -67,7 +67,7 @@ def exercise(date, via, case, db):
         title = 'Ł"\\\n'*3500
         title += "x" * (61440 + int(scenario=="over") - size())
         assert size() == 61440 + int(scenario=="over")
-    sp.run([sys.executable,"peer.py","add",db,"T-1",title if scenario!="nul" else "import"], check=True)
+    sp.run([os.environ["HEKATE_TRIAGE_BIN"], "peer","add",db,"T-1",title if scenario!="nul" else "import"], check=True)
     with closing(sqlite3.connect(db, isolation_level=None)) as sql:
         if version != 1 or scenario=="nul":
             sql.execute("update jobs set title=?, version=?", (title,version))

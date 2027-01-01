@@ -9,7 +9,7 @@ import qualified Data.Text as T
 import qualified Data.Text.Encoding as UTF8
 import Hekate.Shared
 import Hekate.Client hiding (Settings(..))
-import System.Environment (lookupEnv)
+import System.Environment (getExecutablePath, lookupEnv)
 import System.Exit (ExitCode(..))
 import System.IO (hClose, hFlush)
 import System.Process
@@ -18,7 +18,8 @@ import System.Process
 -- waits for the entity request. Both phases share one process and one POST.
 post :: String -> Maybe Int -> Frame -> IO Incoming
 post port _ (Frame headers body) = do
-  let child = (proc "python3" ["post.py",port]) {std_in=CreatePipe,std_out=CreatePipe}
+  self <- getExecutablePath
+  let child = (proc self ["post",port]) {std_in=CreatePipe,std_out=CreatePipe}
       retire handles@(_,_,_,process) = cleanupProcess handles >> void (waitForProcess process)
   bracketOnError (createProcess child) retire $ \handles@(mi,mo,_,_) -> do
     input <- maybe (fail "missing helper input") pure mi
@@ -43,17 +44,22 @@ dispose :: String -> Maybe T.Text -> IO ()
 dispose port current =
   case current of
     Nothing -> pure ()
-    Just sid -> void $ try @IOException $
-      readProcess "python3" ["post.py",port,"delete"] (L.unpack (encode sid))
+    Just sid -> void $ try @IOException $ do
+      self <- getExecutablePath
+      readProcess self ["post",port,"delete"] (L.unpack (encode sid))
 
 withQueue :: Revision -> Binding -> String -> (Connection -> IO a) -> IO (a,ExitCode)
 withQueue rev Http port use = do
   result <- httpSessionConnection rev (post port) (pure ()) (dispose port) >>= use
   pure (result,ExitSuccess)
 withQueue rev Stdio db use = do
-  script <- maybe "peer.py" id <$> lookupEnv "TRIAGE_PEER"
+  self <- getExecutablePath
+  override <- lookupEnv "TRIAGE_PEER"
   let date = if rev == July2026 then "2026-07-28" else "2025-11-25"
-      child = (proc "python3" [script,"stdio",date,db]) {std_in=CreatePipe,std_out=CreatePipe}
+      command = case override of
+        Nothing -> proc self ["peer","stdio",date,db]
+        Just script -> proc "python3" [script,"stdio",date,db]
+      child = command {std_in=CreatePipe,std_out=CreatePipe}
   bracket (createProcess child) cleanupProcess $ \(inPipe,outPipe,_,process) -> do
     input <- maybe (fail "missing child input") pure inPipe
     output <- maybe (fail "missing child output") pure outPipe

@@ -26,7 +26,7 @@ main = do
   record <- getEnv "HEKATE_RECORD"
   let top = versioned "triage"
       file = top ++ ".tar.gz"
-      peer = top </> "peer.py"
+      peer = top </> "app/TriagePeer.hs"
       run = top </> "run.sh"
       named path = (== path) . Entry.fromTarPathToPosixPath . Entry.entryTarPath
       regular path content = Entry.fileEntry (either error id (Entry.toTarPath False path)) content
@@ -34,8 +34,8 @@ main = do
                , ("duplicate", "Repeated", \xs -> xs ++ filter (named peer) xs)
                , ("changed", "DigestMismatch", map (\e -> if named peer e then regular peer L.empty else e))
                , ("unlisted", "Unlisted", (regular (top </> "test/Spec.hs") L.empty :))
-               , ("escape", "Unsafe", (regular (top ++ "/../peer.py") L.empty :))
-               , ("wrong prefix", "Unlisted", (regular "wrong/peer.py" L.empty :))
+               , ("escape", "Unsafe", (regular (top ++ "/../app/TriagePeer.hs") L.empty :))
+               , ("wrong prefix", "Unlisted", (regular "wrong/app/TriagePeer.hs" L.empty :))
                , ("wrong type", "UnexpectedType", map (\e -> if named peer e then
                      e {Entry.entryContent = Entry.NamedPipe} else e)) ]
       fixture work transform = do
@@ -74,7 +74,7 @@ main = do
           copyFile (root </> triage </> path) src
           setFileMode src (if path == "run.sh" then 0o755 else 0o644)
         _ <- unpack source work "triage" dest
-        forM_ [("run.sh", 0o600), ("peer.py", 0o700)] $ \(name, mode) -> do
+        forM_ [("run.sh", 0o600), ("app/TriagePeer.hs", 0o700)] $ \(name, mode) -> do
           actual <- getFileStatus (dest </> name)
           fileMode actual .&. 0o7777 `shouldBe` mode
         let stub = work </> "cabal"

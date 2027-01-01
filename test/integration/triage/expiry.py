@@ -1,7 +1,7 @@
 """Two real ticket reads through a controlled single expiry on the first call."""
 import http.server as http
 import threading
-import peer
+import scenarios as peer
 from queueops import NOV, JUL, closing, json, sp, exe, src, env, Path, tempfile, add, log
 
 
