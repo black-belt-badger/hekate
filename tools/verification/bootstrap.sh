@@ -49,7 +49,7 @@ fi
 if [[ ! -f $CABAL_DIR/packages/hackage.haskell.org/01-index.cache ]]; then cabal update; fi
 # Include the peer-only dependencies before any offline Cabal or direct GHC run.
 cabal build -j"$BUILD_JOBS" --enable-tests -fwire-tests --only-dependencies all
-db=$(cabal path --output-format=json | python3 -c 'import json,sys; print(json.load(sys.stdin)["compiler"]["store-path"]+"/package.db")')
+db=$(cabal path --output-format=json | packaging/haskell/projects --store-package-db)
 for dep in aeson base64-bytestring scientific wai warp http-types case-insensitive; do
   ghc-pkg --package-db="$db" field "$dep" id
 done
