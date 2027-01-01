@@ -1,74 +1,74 @@
 @startuml
 title pinned-project / overview
-component "OneTuple 0.4.3\nlib [cabal-base d18695f5d146]" as n1
-component "QuickCheck 2.19.0.0\nlib [cabal-base c16f817e85b8]" as n2
-component "StateVar 1.2.2\nlib [cabal-base 8c0bdf70838f]" as n3
-component "aeson 2.3.3.0\nlib [cabal-base 7ea5773286aa]" as n4
-component "array 0.5.8.0\nlib [cabal-base b267b3b3376e]" as n5
-component "assoc 1.1.1\nlib [cabal-base 36c9711cfd11]" as n6
-component "base 4.20.2.0\nlib [cabal-base e8d9e273537b]" as n7
-component "base-orphans 0.9.4\nlib [cabal-base a3968ec30836]" as n8
-component "base64-bytestring 1.2.1.0\nlib [cabal-base a6c4f36f65b9]" as n9
-component "bifunctors 5.6.3\nlib [cabal-base 6ef9fea4e285]" as n10
-component "binary 0.8.9.3\nlib [cabal-base 5822043c7b87]" as n11
-component "bytestring 0.12.2.0\nlib [cabal-base 15f173b75952]" as n12
-component "character-ps 0.1\nlib [cabal-base fb9e940fa3f4]" as n13
-component "comonad 5.0.10\nlib [cabal-base b3329effca49]" as n14
-component "containers 0.7\nlib [cabal-base 05f4886304a4]" as n15
-component "contravariant 1.5.6\nlib [cabal-base bc56a31a7d71]" as n16
-component "data-fix 0.3.4\nlib [cabal-base 3ad41837da19]" as n17
-component "deepseq 1.5.0.0\nlib [cabal-base 52ae39e00d9c]" as n18
-component "directory 1.3.8.5\nlib [cabal-base 10c48f8894c7]" as n19
-component "distributive 0.6.3\nlib [cabal-base a9eb2f0a245b]" as n20
-component "dlist 1.0\nlib [cabal-base 32f873000b6c]" as n21
-component "exceptions 0.10.9\nlib [cabal-base 6487b2369cb4]" as n22
-component "filepath 1.5.4.0\nlib [cabal-base 8269277f09c2]" as n23
-component "ghc-bignum 1.3\nlib [cabal-base 630ebe885a00]" as n24
-component "ghc-boot-th 9.10.3\nlib [cabal-base 2f0e4ae71178]" as n25
-component "ghc-internal 9.1003.0\nlib [cabal-base ca9866e29f68]" as n26
-component "ghc-prim 0.12.0\nlib [cabal-base e43ce25c2797]" as n27
-component "hashable 1.5.1.0\nlib [cabal-base bacc1ae87841]" as n28
-component "hekate-client 0.1.0.0\nlib [cabal-base 423005ebae08]" as n29 <<selected>>
-component "hekate-server 0.1.0.0\nlib [cabal-base 4056bb64bc3d]" as n30 <<selected>>
-component "hekate-shared 0.1.0.0\nlib [cabal-base 04e9ac06ac66]" as n31 <<selected>>
-component "indexed-traversable 0.1.5\nlib [cabal-base d770e73f10d3]" as n32
-component "indexed-traversable-instances 0.1.2.1\nlib [cabal-base d9a3ea096591]" as n33
-component "integer-conversion 0.1.1\nlib [cabal-base 79bcd33bd805]" as n34
-component "integer-logarithms 1.0.5\nlib [cabal-base 351d62b39277]" as n35
-component "mtl 2.3.1\nlib [cabal-base 214af67a488f]" as n36
-component "network-uri 2.6.4.2\nlib [cabal-base 32f4b2d040d8]" as n37
-component "os-string 2.0.7\nlib [cabal-base a603b8310d6d]" as n38
-component "parsec 3.1.18.0\nlib [cabal-base d3f01a8eb5f3]" as n39
-component "pretty 1.1.3.6\nlib [cabal-base d56640a3dc44]" as n40
-component "primitive 0.9.1.0\nlib [cabal-base 9d5bb1ae09cf]" as n41
-component "process 1.6.26.1\nlib [cabal-base f50c0ecfa1b4]" as n42
-component "random 1.3.1\nlib [cabal-base a671350c45dd]" as n43
-component "rts 1.0.2\nlib [cabal-base 9eb6ae405be5]" as n44
-component "scientific 0.3.10.0\nlib [cabal-base fa5b006a0bc7]" as n45
-component "semialign 1.4\nlib [cabal-base 6a7e2c61ee61]" as n46
-component "semigroupoids 6.0.2\nlib [cabal-base f8be41f70119]" as n47
-component "splitmix 0.1.3.2\nlib [cabal-base c5b376a23be1]" as n48
-component "stm 2.5.3.1\nlib [cabal-base 9ab87c0db86a]" as n49
-component "strict 0.5.1\nlib [cabal-base c38239e2c4c6]" as n50
-component "tagged 0.8.11\nlib [cabal-base 2acf06630cd7]" as n51
-component "template-haskell 2.22.0.0\nlib [cabal-base 1f574c0cf99e]" as n52
-component "text 2.1.3\nlib [cabal-base cf2b3a05e7a3]" as n53
-component "text-iso8601 0.2.0.0\nlib [cabal-base 590b67bb5dca]" as n54
-component "text-short 0.1.6.1\nlib [cabal-base 09d6317fb984]" as n55
-component "th-abstraction 0.7.2.0\nlib [cabal-base bd2902607c76]" as n56
-component "th-compat 0.1.7\nlib [cabal-base b3e9ef96f331]" as n57
-component "these 1.2.1\nlib [cabal-base ce8559e36b66]" as n58
-component "time 1.12.2\nlib [cabal-base c9230f9cb385]" as n59
-component "time-compat 1.9.9\nlib [cabal-base b18915bbebb1]" as n60
-component "transformers 0.6.1.1\nlib [cabal-base 7a2460927d85]" as n61
-component "transformers-compat 0.8\nlib [cabal-base 4764f778d24e]" as n62
-component "triage 0.2.0.14\nexe:triage [cabal-base 23f9d0cc8a3c]" as n63 <<selected>>
-component "unix 2.8.7.0\nlib [cabal-base 38903b280137]" as n64
-component "unordered-containers 0.2.21.1\nlib [cabal-base 23b80450b2da]" as n65
-component "uuid-types 1.0.6.1\nlib [cabal-base c4d21830d69b]" as n66
-component "vector 0.13.2.0\nlib [cabal-base f49f64720ebe]" as n67
-component "vector-stream 0.1.0.1\nlib [cabal-base 66cc239e6c84]" as n68
-component "witherable 0.5\nlib [cabal-base b6d5c3050cb6]" as n69
+component "OneTuple 0.4.3\nlib [cabal-base bb2cff8b6495]" as n1
+component "QuickCheck 2.19.0.0\nlib [cabal-base 6d2b0b9b4815]" as n2
+component "StateVar 1.2.2\nlib [cabal-base cd82704610e5]" as n3
+component "aeson 2.3.3.0\nlib [cabal-base 904b54c8a890]" as n4
+component "array 0.5.8.0\nlib [cabal-base d88574eba768]" as n5
+component "assoc 1.1.1\nlib [cabal-base b01bf8419401]" as n6
+component "base 4.20.2.0\nlib [cabal-base 3159dbcd1fb6]" as n7
+component "base-orphans 0.9.4\nlib [cabal-base 27c00913e1fc]" as n8
+component "base64-bytestring 1.2.1.0\nlib [cabal-base 33817f7a50e0]" as n9
+component "bifunctors 5.6.3\nlib [cabal-base 3de20ca3b9a3]" as n10
+component "binary 0.8.9.3\nlib [cabal-base fb8b6bff5a56]" as n11
+component "bytestring 0.12.2.0\nlib [cabal-base ec8f8c9218ff]" as n12
+component "character-ps 0.1\nlib [cabal-base 792071495bc1]" as n13
+component "comonad 5.0.10\nlib [cabal-base 3227828df51b]" as n14
+component "containers 0.7\nlib [cabal-base 5da01350b721]" as n15
+component "contravariant 1.5.6\nlib [cabal-base fb315fc115eb]" as n16
+component "data-fix 0.3.4\nlib [cabal-base a35576654b41]" as n17
+component "deepseq 1.5.0.0\nlib [cabal-base 8a77a20afd08]" as n18
+component "directory 1.3.8.5\nlib [cabal-base cfa4f49b58ec]" as n19
+component "distributive 0.6.3\nlib [cabal-base 8ad2bddeda9a]" as n20
+component "dlist 1.0\nlib [cabal-base 9093a0634765]" as n21
+component "exceptions 0.10.9\nlib [cabal-base c836746ad769]" as n22
+component "filepath 1.5.4.0\nlib [cabal-base 9c1f81b4b2d5]" as n23
+component "ghc-bignum 1.3\nlib [cabal-base 1bd3f5527514]" as n24
+component "ghc-boot-th 9.10.3\nlib [cabal-base f0cef38d34d3]" as n25
+component "ghc-internal 9.1003.0\nlib [cabal-base e915c8908eb1]" as n26
+component "ghc-prim 0.12.0\nlib [cabal-base 19bb1b280012]" as n27
+component "hashable 1.5.1.0\nlib [cabal-base 82b10337b12e]" as n28
+component "hekate-client 0.1.0.0\nlib [cabal-base 005787568141]" as n29 <<selected>>
+component "hekate-server 0.1.0.0\nlib [cabal-base aea73014e956]" as n30 <<selected>>
+component "hekate-shared 0.1.0.0\nlib [cabal-base cab9f5bd4965]" as n31 <<selected>>
+component "indexed-traversable 0.1.5\nlib [cabal-base 6d9be78d9ffb]" as n32
+component "indexed-traversable-instances 0.1.2.1\nlib [cabal-base dd2340f1fdad]" as n33
+component "integer-conversion 0.1.1\nlib [cabal-base 476ccf22bba8]" as n34
+component "integer-logarithms 1.0.5\nlib [cabal-base e911090b7739]" as n35
+component "mtl 2.3.1\nlib [cabal-base d0732631174f]" as n36
+component "network-uri 2.6.4.2\nlib [cabal-base 4496f04a6626]" as n37
+component "os-string 2.0.7\nlib [cabal-base 7cab2275f875]" as n38
+component "parsec 3.1.18.0\nlib [cabal-base bf327d12e46f]" as n39
+component "pretty 1.1.3.6\nlib [cabal-base c1d0295f4e68]" as n40
+component "primitive 0.9.1.0\nlib [cabal-base 56e1cf9d4ef1]" as n41
+component "process 1.6.26.1\nlib [cabal-base 1134a0c98f95]" as n42
+component "random 1.3.1\nlib [cabal-base b2317b65cdf5]" as n43
+component "rts 1.0.2\nlib [cabal-base c14e97fef7ff]" as n44
+component "scientific 0.3.10.0\nlib [cabal-base 2366994ead94]" as n45
+component "semialign 1.4\nlib [cabal-base c10f16af1bc1]" as n46
+component "semigroupoids 6.0.2\nlib [cabal-base a95a63b1fe3a]" as n47
+component "splitmix 0.1.3.2\nlib [cabal-base 62c73c1b2697]" as n48
+component "stm 2.5.3.1\nlib [cabal-base 7d927dc22ab0]" as n49
+component "strict 0.5.1\nlib [cabal-base e95a4c824802]" as n50
+component "tagged 0.8.11\nlib [cabal-base fa827a5ffe79]" as n51
+component "template-haskell 2.22.0.0\nlib [cabal-base be55e5309a32]" as n52
+component "text 2.1.3\nlib [cabal-base e4d1aebfe694]" as n53
+component "text-iso8601 0.2.0.0\nlib [cabal-base 2616222fd008]" as n54
+component "text-short 0.1.6.1\nlib [cabal-base 6c5aafe3ef48]" as n55
+component "th-abstraction 0.7.2.0\nlib [cabal-base 1fa632d6b6ee]" as n56
+component "th-compat 0.1.7\nlib [cabal-base c3f39a0143d6]" as n57
+component "these 1.2.1\nlib [cabal-base 169208a2a905]" as n58
+component "time 1.12.2\nlib [cabal-base aaf7134c48ff]" as n59
+component "time-compat 1.9.9\nlib [cabal-base f26938d40452]" as n60
+component "transformers 0.6.1.1\nlib [cabal-base a0b45effab82]" as n61
+component "transformers-compat 0.8\nlib [cabal-base 451d9aac3e03]" as n62
+component "triage 0.2.0.14\nexe:triage [cabal-base 3d7335e35251]" as n63 <<selected>>
+component "unix 2.8.7.0\nlib [cabal-base 24bc3cd067e5]" as n64
+component "unordered-containers 0.2.21.1\nlib [cabal-base 2e43fffdb0f7]" as n65
+component "uuid-types 1.0.6.1\nlib [cabal-base 879519d93e66]" as n66
+component "vector 0.13.2.0\nlib [cabal-base 10782ecd6bf7]" as n67
+component "vector-stream 0.1.0.1\nlib [cabal-base 6a963a4469a5]" as n68
+component "witherable 0.5\nlib [cabal-base 6120b8232e93]" as n69
 n1 --> n7 : depends
 n1 --> n27 : depends
 n1 --> n52 : depends

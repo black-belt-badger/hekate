@@ -4,37 +4,37 @@
     {
       "name": "shared",
       "repository": "black-belt-badger/hekate",
-      "sourceRevision": "4bf8f56a4f8d28b783eb28276a862088b066beee",
-      "publicationRevision": "3e34278feddf75b49da59d0212a0b03fa9217d24",
+      "sourceRevision": "5fecaface8bcf9d1db62ee9b69d821e7df98f05a",
+      "publicationRevision": "cc249024252e41c1c34bb5b04118a77514a19158",
       "bundle": "hekate",
-      "manifestSha256": "8c09cb50703ccb43455544d351a87479069ae77934edf2f36600299a49f3496f",
+      "manifestSha256": "242f43a7b7d7e2d78fc850342748e7fd931929e4ed8c8a3a0e0b39a122763108",
       "view": "shared"
     },
     {
       "name": "client",
       "repository": "black-belt-badger/hekate",
-      "sourceRevision": "4bf8f56a4f8d28b783eb28276a862088b066beee",
-      "publicationRevision": "3e34278feddf75b49da59d0212a0b03fa9217d24",
+      "sourceRevision": "5fecaface8bcf9d1db62ee9b69d821e7df98f05a",
+      "publicationRevision": "cc249024252e41c1c34bb5b04118a77514a19158",
       "bundle": "hekate",
-      "manifestSha256": "8c09cb50703ccb43455544d351a87479069ae77934edf2f36600299a49f3496f",
+      "manifestSha256": "242f43a7b7d7e2d78fc850342748e7fd931929e4ed8c8a3a0e0b39a122763108",
       "view": "client"
     },
     {
       "name": "server",
       "repository": "black-belt-badger/hekate",
-      "sourceRevision": "4bf8f56a4f8d28b783eb28276a862088b066beee",
-      "publicationRevision": "3e34278feddf75b49da59d0212a0b03fa9217d24",
+      "sourceRevision": "5fecaface8bcf9d1db62ee9b69d821e7df98f05a",
+      "publicationRevision": "cc249024252e41c1c34bb5b04118a77514a19158",
       "bundle": "hekate",
-      "manifestSha256": "8c09cb50703ccb43455544d351a87479069ae77934edf2f36600299a49f3496f",
+      "manifestSha256": "242f43a7b7d7e2d78fc850342748e7fd931929e4ed8c8a3a0e0b39a122763108",
       "view": "server"
     },
     {
       "name": "triage",
       "repository": "black-belt-badger/hekate",
-      "sourceRevision": "4bf8f56a4f8d28b783eb28276a862088b066beee",
-      "publicationRevision": "3e34278feddf75b49da59d0212a0b03fa9217d24",
+      "sourceRevision": "5fecaface8bcf9d1db62ee9b69d821e7df98f05a",
+      "publicationRevision": "cc249024252e41c1c34bb5b04118a77514a19158",
       "bundle": "hekate",
-      "manifestSha256": "8c09cb50703ccb43455544d351a87479069ae77934edf2f36600299a49f3496f",
+      "manifestSha256": "242f43a7b7d7e2d78fc850342748e7fd931929e4ed8c8a3a0e0b39a122763108",
       "view": "triage"
     }
   ]
