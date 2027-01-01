@@ -46,6 +46,10 @@ jobs:
           if-no-files-found: error
 
   diagrams:
+    needs: check
+    permissions:
+      actions: read
+      contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -53,6 +57,21 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Select successful verification evidence
+        id: verify-evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          name=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" |
+            jq -er --arg prefix "hekate-verify-$GITHUB_SHA-" '
+              .artifacts | map(select(.expired == false and (.name | startswith($prefix))))
+              | max_by(.id) | .name // empty')
+          printf 'name=%s\n' "$name" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ${{ steps.verify-evidence.outputs.name }}
+          path: ${{ runner.temp }}/diagram-verify
       - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d
         with:
           ghc-version: '9.10.3'
@@ -63,7 +82,7 @@ jobs:
         run: cabal update
       - name: Check published diagram trees
         env:
-          TOOLS_REVISION: 7990d9a3ea0464bc1babc6b3d9556f4ab2f5b3f7
+          TOOLS_REVISION: c66a004a056490349e4ac9b5e7bfe61565626b23
         run: |
           set -euo pipefail
           export PATH="$JAVA_HOME_21_X64/bin:$PATH"
@@ -73,11 +92,18 @@ jobs:
             "https://raw.githubusercontent.com/black-belt-badger/haskell-verification-tools/$TOOLS_REVISION/checks/diagram-svg/prepare.sh" \
             -o "$RUNNER_TEMP/prepare-diagram-assets"
           bash "$RUNNER_TEMP/prepare-diagram-assets" "$assets"
-          ./tools/diagrams/build --check "$assets"
+          ./tools/diagrams/build --check "$assets" repo "$RUNNER_TEMP/diagram-verify"
           ./tools/diagrams/build --check "$assets" project
+          ./tools/diagrams/build --check "$assets" c4
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           name: diagram-pages-source
           path: derived/project/diagrams
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: c4-pages-source
+          path: derived/project/c4
           if-no-files-found: error

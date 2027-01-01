@@ -28,9 +28,9 @@ component "ghc-boot-th 9.10.3\nlib [cabal-base 2f0e4ae71178]" as n25
 component "ghc-internal 9.1003.0\nlib [cabal-base ca9866e29f68]" as n26
 component "ghc-prim 0.12.0\nlib [cabal-base e43ce25c2797]" as n27
 component "hashable 1.5.1.0\nlib [cabal-base bacc1ae87841]" as n28
-component "hekate-client 0.1.0.0\nlib [cabal-base 423005ebae08]" as n29 <<selected>>
-component "hekate-server 0.1.0.0\nlib [cabal-base 4056bb64bc3d]" as n30 <<selected>>
-component "hekate-shared 0.1.0.0\nlib [cabal-base 04e9ac06ac66]" as n31 <<selected>>
+component "hekate-client 0.1.0.0\nlib [cabal-base d31dcd4b2fac]" as n29 <<selected>>
+component "hekate-server 0.1.0.0\nlib [cabal-base d0d498cbc576]" as n30 <<selected>>
+component "hekate-shared 0.1.0.0\nlib [cabal-base 67e1ec661754]" as n31 <<selected>>
 component "indexed-traversable 0.1.5\nlib [cabal-base d770e73f10d3]" as n32
 component "indexed-traversable-instances 0.1.2.1\nlib [cabal-base d9a3ea096591]" as n33
 component "integer-conversion 0.1.1\nlib [cabal-base 79bcd33bd805]" as n34
@@ -62,7 +62,7 @@ component "time 1.12.2\nlib [cabal-base c9230f9cb385]" as n59
 component "time-compat 1.9.9\nlib [cabal-base b18915bbebb1]" as n60
 component "transformers 0.6.1.1\nlib [cabal-base 7a2460927d85]" as n61
 component "transformers-compat 0.8\nlib [cabal-base 4764f778d24e]" as n62
-component "triage 0.2.0.14\nexe:triage [cabal-base 23f9d0cc8a3c]" as n63 <<selected>>
+component "triage 0.2.0.14\nexe:triage [cabal-base 757adfb4252e]" as n63 <<selected>>
 component "unix 2.8.7.0\nlib [cabal-base 38903b280137]" as n64
 component "unordered-containers 0.2.21.1\nlib [cabal-base 23b80450b2da]" as n65
 component "uuid-types 1.0.6.1\nlib [cabal-base c4d21830d69b]" as n66

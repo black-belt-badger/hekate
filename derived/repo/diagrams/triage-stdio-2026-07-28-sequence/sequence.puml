@@ -1,0 +1,15 @@
+@startuml
+title triage-stdio-2026-07-28 / stdio / 2026-07-28
+participant "controlled-queue-peer" as p1
+participant "triage" as p2
+p2 -> p1 : request server/discover #2
+p1 --> p2 : reply #2
+p2 -> p1 : request tools/list #3
+p1 --> p2 : reply #3
+p2 -> p1 : request tools/list #4
+p1 --> p2 : reply #4
+p2 -> p1 : request tools/call #5
+p1 --> p2 : reply #5
+note over p1 : exit
+note over p2 : exit
+@enduml

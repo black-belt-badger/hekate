@@ -10,12 +10,27 @@ binary=$("${stack[@]}" path --snapshot-install-root)/bin/plan-diagrams
 
 case "${3:-repo}" in
   repo)
-    "$binary" build "$mode" . tools/diagrams/repo.json "$(git rev-parse HEAD)" "$assets" -- ./tools/diagrams/capture
+    evidence=$(realpath -e -- "${4:?pass the successful verify evidence directory}")
+    revision=$(sed -n 's/^tested=\([0-9a-f]\{40\}\)$/\1/p' "$evidence/summary.txt")
+    [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+    grep -Fxq 'PASS verify' "$evidence/summary.txt"
+    grep -Fxq 'checks=success' "$evidence/summary.txt"
+    if [[ -n ${GITHUB_SHA:-} ]]; then test "$revision" = "$GITHUB_SHA"; fi
+    "$binary" build "$mode" . tools/diagrams/repo.json "$revision" "$assets" -- \
+      ./tools/diagrams/capture "$evidence" "$binary" "$revision"
     ;;
-  project)
-    catalog=tools/diagrams/project.json
-    member=$(jq -er '
-      .members | select(length > 0 and all(.repository == "black-belt-badger/hekate" and .bundle == "hekate"))
+  project|c4)
+    if [[ "$3" == c4 ]]; then
+      catalog=tools/diagrams/c4.json
+      cmd=compose-c4
+      members='.libraries + [.scenarios[] | .build,.runtime]'
+    else
+      catalog=tools/diagrams/project.json
+      cmd=compose
+      members='.members'
+    fi
+    member=$(jq -er "$members"'
+      | select(length > 0 and all(.repository == "black-belt-badger/hekate" and .bundle == "hekate"))
       | map(.publicationRevision) | unique | select(length == 1) | .[0] | select(test("^[0-9a-f]{40}$"))
     ' "$catalog")
     git merge-base --is-ancestor "$member" HEAD
@@ -24,7 +39,7 @@ case "${3:-repo}" in
     mkdir "$work/hekate"
     git archive "$member" derived/repo/diagrams |
       tar -x --strip-components=3 -C "$work/hekate"
-    "$binary" compose "$mode" . "$catalog" "$work" "$assets"
+    "$binary" "$cmd" "$mode" . "$catalog" "$work" "$assets"
     ;;
   *) exit 2 ;;
 esac

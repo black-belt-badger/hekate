@@ -1,0 +1,14 @@
+@startuml
+!include <C4/C4_Dynamic>
+title triage-stdio-2026-07-28 / inspection
+Container(c1, "controlled-queue-peer", "Observed test process")
+Container(c2, "triage", "Observed test process")
+Rel(c2, c1, "1. request server/discover", "stdio")
+Rel(c1, c2, "2. reply", "stdio")
+Rel(c2, c1, "3. request tools/list", "stdio")
+Rel(c1, c2, "4. reply", "stdio")
+Rel(c2, c1, "5. request tools/list", "stdio")
+Rel(c1, c2, "6. reply", "stdio")
+Rel(c2, c1, "7. request tools/call", "stdio")
+Rel(c1, c2, "8. reply", "stdio")
+@enduml
