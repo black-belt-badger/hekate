@@ -10,7 +10,7 @@ direct edges, transitive reachability and unresolved component choices.
 ## Regenerate and check
 
 Use Stack 3.11.1, Cabal 3.16.1.0, the GHC 9.10.3 Ubuntu 20.04 x86-64
-bindist used by Linux CI, Java 21, Fontconfig and an initialized Cabal
+bindist used by Linux CI (ABI `b4c3`), Java 21, Fontconfig and an initialized Cabal
 index. The compiler ABI and unit identifiers are included in the views.
 The separate Stack lock pins the Common tooling packages and leaves
 Hekate's package builds independent of the diagram tools.

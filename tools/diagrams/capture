@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 dest=${PLAN_DIAGRAMS_CAPTURE_DIR:?run through plan-diagrams build}
+if [[ $(ghc-pkg field ghc id --simple-output) != ghc-9.10.3-b4c3 ]]; then
+  echo "Diagram capture requires GHC 9.10.3 Ubuntu bindist (ABI b4c3)" >&2
+  exit 1
+fi
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 for config in base wire; do
