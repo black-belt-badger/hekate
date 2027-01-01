@@ -12,3 +12,21 @@ for config in base wire; do
   cabal build --offline --builddir="$work/$config" --enable-tests "${flags[@]}" --only-dependencies --dry-run all
   cp "$work/$config/cache/plan.json" "$dest/$config.json"
 done
+
+evidence=${1:?pass the successful verify evidence directory}
+binary=${2:?pass plan-diagrams executable}
+revision=${3:?pass verified revision}
+cp "$evidence/triage/triage-plan.json" "$dest/triage-installed.json"
+"$binary" "$dest/triage-installed.json" . triage exe:triage cabal-triage-installed "$revision" "$work/build"
+# Match the versioned generator's compact, sorted evidence without checkoutRevision.
+build_digest=$(jq -cS 'del(.checkoutRevision)' "$work/build/evidence.json" | sha256sum | cut -d' ' -f1)
+for date in 2025-11-25 2026-07-28; do
+  run="triage-stdio-$date"
+  jq -ecS --arg protocol "$date" --arg run "$run" -f tools/diagrams/triage-transcript.jq \
+    "$evidence/triage/traces/$date-stdio-normal.json" >"$work/observations.json"
+  # Fingerprint the redacted projection. The original trace stays in verify evidence.
+  source_digest=$(sha256sum "$work/observations.json" | cut -d' ' -f1)
+  jq -c --arg revision "$revision" --arg run "$run" --arg source "$source_digest" --arg build "$build_digest" \
+    '. + {schema:1,revision:$revision,run:$run,sourceSha256:$source,buildEvidenceSha256:$build}' \
+    "$work/observations.json" >"$dest/$run.json"
+done
