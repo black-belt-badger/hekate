@@ -8,7 +8,7 @@ import qualified Data.CaseInsensitive as CI
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as UTF8
 import Network.HTTP.Client
-import Network.HTTP.Types (hAccept, hContentType, statusCode)
+import Network.HTTP.Types (hAccept, hAcceptEncoding, hContentType, statusCode)
 import System.IO
 import System.Timeout (timeout)
 import Text.Read (readMaybe)
@@ -23,19 +23,20 @@ runPost address deleting = do
     _ -> fail "invalid loopback port"
   let micros = if deleting then 250000 else 6000000
       req = defaultRequest { host="127.0.0.1", port=portNumber, path="/mcp",redirectCount=0,
+                              requestHeaders=[(hAcceptEncoding,"identity")],
                               decompress=const False,checkResponse = \_ _ -> pure (),
                               responseTimeout=responseTimeoutMicro micros }
   manager <- newManager (managerSetProxy noProxy defaultManagerSettings)
   if deleting then do
     sid <- readValue
-    let del = req {method="DELETE",requestHeaders=[("MCP-Protocol-Version","2025-11-25"),("Mcp-Session-Id",UTF8.encodeUtf8 sid)]}
+    let del = req {method="DELETE",requestHeaders=requestHeaders req ++ [("MCP-Protocol-Version","2025-11-25"),("Mcp-Session-Id",UTF8.encodeUtf8 sid)]}
     _ <- timeout micros (withResponse del manager (const (pure ())))
     pure ()
   else do
     (hs,raw) <- readValue
     let fields = [(CI.mk (UTF8.encodeUtf8 k),UTF8.encodeUtf8 v) | (k,v) <- hs]
         post = req {method="POST",requestBody=RequestBodyBS (UTF8.encodeUtf8 raw),
-                    requestHeaders=fields ++ [(hContentType,"application/json"),(hAccept,"application/json, text/event-stream")]}
+                    requestHeaders=requestHeaders req ++ fields ++ [(hContentType,"application/json"),(hAccept,"application/json, text/event-stream")]}
     withResponse post manager $ \response -> do
       let headers = [(UTF8.decodeLatin1 (CI.original k),T.dropAround (\c -> c==' ' || c=='\t') (UTF8.decodeLatin1 v)) | (k,v) <- responseHeaders response]
       L.putStrLn (encode (statusCode (responseStatus response),headers))

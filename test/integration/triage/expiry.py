@@ -14,12 +14,14 @@ def trial(date, mode, db):
             pass
 
         def do_DELETE(self):
+            assert self.headers.get_all("Accept-Encoding") == ["identity"]
             assert date == NOV and service.retire(self.headers.get("Mcp-Session-Id"))
             events.append(("delete", 204, None, False))
             self.send_response(204)
             self.end_headers()
 
         def do_POST(self):
+            assert self.headers.get_all("Accept-Encoding") == ["identity"]
             query = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             method = query["method"]
             sid = self.headers.get("Mcp-Session-Id")
