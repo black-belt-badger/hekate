@@ -2,7 +2,7 @@ module TriagePeer (runPeer) where
 
 import Control.Exception (bracket)
 import Control.Monad (unless)
-import Data.Aeson (eitherDecodeStrict', encode)
+import Data.Aeson (eitherDecodeStrict')
 import qualified Data.ByteString.Char8 as B
 import qualified Data.ByteString.Lazy as L
 import qualified Data.CaseInsensitive as CI
@@ -31,7 +31,7 @@ serveStdio peer = do
   unless eof $ do
     request <- B.hGetLine stdin >>= either fail pure . eitherDecodeStrict'
     (_,_,body) <- handle peer request []
-    mapM_ (\v -> L.hPut stdout (encode v) >> B.hPutStrLn stdout "" >> hFlush stdout) body
+    mapM_ (\v -> L.hPut stdout (encodeFrame v) >> B.hPutStrLn stdout "" >> hFlush stdout) body
     serveStdio peer
 
 serveHTTP :: Peer -> Bool -> IO ()
@@ -60,7 +60,7 @@ application peer july request respond =
                 case eitherDecodeStrict' (L.toStrict body) of
                   Right value | L.length body == fromInteger n -> do
                     (status,extra,answer) <- handle peer value headers
-                    let bytes = maybe L.empty encode answer
+                    let bytes = maybe L.empty encodeFrame answer
                         fields = [(CI.mk (UTF8.encodeUtf8 k),UTF8.encodeUtf8 v) | (k,v) <- extra]
                         media = [(hContentType,"application/json") | not (L.null bytes)]
                     respond (Wai.responseLBS (mkStatus status "") (fields ++ media ++ [(hContentLength,B.pack (show (L.length bytes)))]) bytes)

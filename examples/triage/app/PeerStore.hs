@@ -1,6 +1,6 @@
 {-# LANGUAGE LambdaCase #-}
 module PeerStore
-  ( withStore, addTicket, invoke, catalog, policy, blank, freshToken, idFits ) where
+  ( withStore, addTicket, invoke, catalog, policy, blank, freshToken, idFits, encodeFrame ) where
 
 import Control.Exception (bracket, onException, mask)
 import Control.Monad (unless, when)
@@ -8,6 +8,8 @@ import Data.Aeson
 import qualified Data.Aeson.Key as Key
 import qualified Data.Aeson.KeyMap as K
 import qualified Data.ByteString as B
+import qualified Data.ByteString.Builder as Builder
+import qualified Data.Aeson.Encoding as Encoding
 import qualified Data.ByteString.Base64.URL as URL
 import qualified Data.ByteString.Lazy as L
 import Data.Char (isSpace)
@@ -53,15 +55,24 @@ rowValue :: Text -> Text -> Int64 -> Text -> Text -> Value
 rowValue ticket title version assignee operation = object
   ["ticket" .= ticket, "title" .= title, "version" .= version, "assignee" .= assignee, "operation" .= operation]
 
--- The original compact UTF-8 row format uses two bytes for backspace and
--- form feed. Aeson's encoding uses six. Lookup keys must fit both formats.
-compactSize :: Value -> Int64
-compactSize v = L.length (encode v) - 4 * escaped v
+-- Preserve the short JSON escapes used by the queue's published byte budgets.
+-- Consume escape pairs together so literal strings such as "\\u0008" survive.
+shortEscapes :: L.ByteString -> L.ByteString
+shortEscapes = Builder.toLazyByteString . scan . L.toStrict
   where
-    escaped (String s) = fromIntegral (T.length (T.filter (\c -> c == '\b' || c == '\f') s))
-    escaped (Object o) = sum (fmap escaped o)
-    escaped (Array a) = sum (fmap escaped a)
-    escaped _ = 0
+    scan bytes = Builder.byteString prefix <> case B.uncons suffix of
+      Nothing -> mempty
+      Just (_,rest)
+        | Just more <- B.stripPrefix "u0008" rest -> Builder.string8 "\\b" <> scan more
+        | Just more <- B.stripPrefix "u000c" rest -> Builder.string8 "\\f" <> scan more
+        | otherwise -> Builder.word8 92 <> Builder.byteString (B.take 1 rest) <> scan (B.drop 1 rest)
+      where (prefix,suffix) = B.break (== 92) bytes
+
+encodeFrame :: Value -> L.ByteString
+encodeFrame = shortEscapes . encode
+
+compactSize :: Value -> Int64
+compactSize = L.length . encodeFrame
 
 readable :: Text -> Bool
 readable key = not (T.any (== '\0') key) && L.length (encode key) <= 61440
@@ -106,9 +117,13 @@ result (Just [SQL.SQLText k,SQL.SQLText title,SQL.SQLInteger n,who,op]) = do
   let optional SQL.SQLNull = pure ""
       optional (SQL.SQLText s) = pure s
       optional _ = fail "invalid stored assignment"
-  value <- rowValue k title n <$> optional who <*> optional op
+  assignee <- optional who
+  operation <- optional op
+  let value = rowValue k title n assignee operation
+      rowText = Encoding.pairs ("ticket" .= k <> "title" .= title <> "version" .= n <>
+                                "assignee" .= assignee <> "operation" .= operation)
   let reply msg = object ["structuredContent" .= value,"content" .= [object ["type" .= String "text","text" .= msg]]]
-      full = reply (UTF8.decodeUtf8 (L.toStrict (encode value)))
+      full = reply (UTF8.decodeUtf8 (L.toStrict (shortEscapes (Encoding.encodingToLazyByteString rowText))))
   pure $ if compactSize full > 61440 then reply ("Queue record in structuredContent." :: Text) else full
 result _ = fail "invalid stored ticket"
 
