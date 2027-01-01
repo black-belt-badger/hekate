@@ -41,3 +41,37 @@ def trial(http,phase,elapsed):
 for h in (False,True):
     for delay,expected in [(119,(True,True)),(119.5,(True,True)),(120,(False,False))]:
         assert tuple(trial(h,offset,delay) for offset in (0.125,0.875))==expected
+
+# Exercise the packaged peer's real clock and durable cleanup too. Move the
+# stored deadline into the past between processes so the test needs no sleep.
+def native_expiry(via):
+    import sqlite3
+    from time import time
+    from metadata import connection
+
+    with tempfile.TemporaryDirectory() as work:
+        db = Path(work) / "queue.db"
+        call = dict(name="queue.claim", arguments=dict(target="A", subject="Dispatch",
+                    expected=1, worker="Ada", reference="op"))
+        with connection(peer.JUL, via, db) as request:
+            request("server/discover", {}, {})
+            with sqlite3.connect(db) as sql:
+                sql.execute("insert into jobs(ticket,title) values('A','Dispatch')")
+            start = time()
+            call["requestState"] = request("tools/call", call, {})["requestState"]
+            with sqlite3.connect(db) as sql:
+                expiry, = sql.execute("select expires from offers where token=?",
+                                      (call["requestState"],)).fetchone()
+                assert start + 120 <= expiry <= time() + 120
+                sql.execute("update offers set expires=?", (start,))
+        with connection(peer.JUL, via, db) as request:
+            request("server/discover", {}, {})
+            answer = request("tools/call", call, {})
+            assert answer["isError"] and answer["content"][0]["text"] == "This review is no longer available"
+        with sqlite3.connect(db) as sql:
+            assert sql.execute("select * from offers").fetchall() == []
+            assert sql.execute("select version,assignee,operation from jobs").fetchall() == [(1,None,None)]
+
+
+for binding in ("stdio", "http"):
+    native_expiry(binding)
