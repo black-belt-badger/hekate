@@ -95,7 +95,10 @@ checkEvents events = do
 
 checkDatabase :: FilePath -> IO ()
 checkDatabase path =
-  bracket (SQL.open2 (T.pack path) [SQL.SQLOpenReadOnly] SQL.SQLVFSDefault) SQL.close $ \db ->
+  bracket (SQL.open2 (T.pack path) [SQL.SQLOpenReadOnly] SQL.SQLVFSDefault) SQL.close $ \db -> do
+    SQL.withStatement db "SELECT * FROM jobs LIMIT 0" $ \schema -> do
+      width <- SQL.columnCount schema
+      expect (width == 5) "unexpected stored receipt columns"
     SQL.withStatement db "SELECT ticket,title,version,assignee,operation FROM jobs ORDER BY ticket" $ \stmt -> do
       let check fields = do
             result <- SQL.step stmt
