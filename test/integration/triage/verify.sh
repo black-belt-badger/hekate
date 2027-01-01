@@ -8,7 +8,8 @@ case "$out/" in "$PWD/"*) echo "choose an external directory" >&2; exit 2;; esac
 mkdir -- "$out"
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-packaging/haskell/projects "$(dirname "$out")" "$tmp" "$out" triage joint
+projects="$PWD/packaging/haskell/projects"
+"$projects" "$(dirname "$out")" "$tmp" "$out" triage joint
 # Only the extracted runtime can supply peer.py and post.py. Do not put
 # the ordinary wire peer or its relay on this Python path.
 harness="$tmp/harness"
@@ -150,7 +151,7 @@ timeout 100 python3 -Bu "$harness/padding.py" "$PWD" "$exe" > "$out/padding.json
 test "$(wc -l < "$out/padding.jsonl")" = 7
 echo "PASS regression July claim and November receipt reads 7"
 
-store=$(cabal path --output-format=json | python3 -c 'import json,sys; print(json.load(sys.stdin)["compiler"]["store-path"]+"/package.db")')
+store=$(cabal path --output-format=json | "$projects" --store-package-db)
 for opt in 0 1; do
   ghc -XGHC2021 -XOverloadedStrings -Wall -Werror -O"$opt" -v0 -threaded -rtsopts \
     -hide-all-packages -package-db "$store" -package-db "$db" -package hekate-client -package hekate-server -package hekate-shared \

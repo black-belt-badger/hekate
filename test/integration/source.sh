@@ -6,7 +6,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 c=(cabal)
 if [[ -n ${MCP_DEMO_STORE:-} ]]; then c+=("--store-dir=$MCP_DEMO_STORE"); fi
-db=$("${c[@]}" path --output-format=json | python3 -c 'import json,sys; print(json.load(sys.stdin)["compiler"]["store-path"]+"/package.db")')
+db=$("${c[@]}" path --output-format=json | packaging/haskell/projects --store-package-db)
 args=(-v0 -XGHC2021 -Wall -Werror -hide-all-packages -package-db "$db"
   -package base -package aeson -package scientific -package text -package bytestring
   -package containers -package deepseq -package base64-bytestring -ipackages/hekate-shared/src
