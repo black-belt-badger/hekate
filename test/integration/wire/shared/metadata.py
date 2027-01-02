@@ -1,4 +1,5 @@
 """Exercise identical request metadata on the quote service and the packaged queue."""
+import os
 from contextlib import contextmanager, closing
 from pathlib import Path
 import json
@@ -25,7 +26,7 @@ LEVEL_CASES = {"typo": {LEVEL: "typo"}, "level-array": {LEVEL: []}, "level-null"
 def connection(date, via, db=None):
     """Use a fresh peer with real pipes or HTTP. Verify every correlation and status."""
     july, http = date == JUL, via == "http"
-    command = ([sys.executable, "peer.py", via, date, db] if db else
+    command = ([os.environ["HEKATE_TRIAGE_BIN"], "peer", via, date, db] if db else
                [sys.argv[1], "http" if http else "server", "jul" if july else "nov"])
     with sp.Popen(command, stdin=sp.PIPE, stdout=sp.PIPE, stderr=sp.PIPE, bufsize=0) as p:
         try:
@@ -100,9 +101,7 @@ def exercise(date, via, db):
     if db and not july:
         # HTTP headers alone cannot establish that no hidden session was allocated.
         sys.path.insert(0, str(Path.cwd()))
-        import peer
-        assert Path(peer.__file__).resolve() == Path.cwd() / "peer.py"
-        from peer import Peer, decode
+        from scenarios import Peer, decode
         local = Peer(db, NOV, via == "http")
         with closing(local.db):
             for fields in invalid.values():

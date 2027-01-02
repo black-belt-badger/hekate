@@ -2,7 +2,7 @@
 import os
 import pty
 import select
-from peer import connect
+from scenarios import connect
 from queueops import NOV, JUL, closing, endpoint, env, json, log, Path, sp, src, state, tempfile
 
 key = "T-Ł"

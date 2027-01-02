@@ -2,8 +2,8 @@
 
 CI resolves two Linux Cabal plans from the checkout, with `wire-tests` off
 and on. The repository views cover Shared, Client, Server, Triage and the
-two configurations of the test suite. The diagram-specific wire plan selects
-bundled zlib so its resolved units are independent of the system zlib version.
+two configurations of the test suite. Both diagram plans select bundled zlib so the Triage HTTP client and wire
+test unit identifiers are independent of the system zlib version.
 Each view records the selected unit,
 direct edges, transitive reachability and unresolved component choices.
 

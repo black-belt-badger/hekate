@@ -15,7 +15,7 @@ def run(date,via,mode):
         env=dict(os.environ,PYTHONPATH=str(tr),TRIAGE_PEER=str(peer),SHAPE=mode,
                  CALLS=str(calls),PYTHONDONTWRITEBYTECODE="1")
         env.pop("TRIAGE_WORKER_MS",None)
-        sp.run([sys.executable,"peer.py","add",db,"T-9","Original plan"],cwd=tr,check=True)
+        sp.run([os.environ["HEKATE_TRIAGE_BIN"], "peer","add",db,"T-9","Original plan"],cwd=tr,check=True)
         def command(verb,answers,*approval):
             address=str(db)
             server=None

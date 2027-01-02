@@ -1,4 +1,5 @@
 """Direct dated peer checks over pipes and loopback HTTP."""
+import os
 import base64, json, select, subprocess as sp, sys, tempfile
 from pathlib import Path
 from http.client import HTTPConnection
@@ -16,9 +17,8 @@ def encoded(name):
 def run(via,date,tmp):
     http=via=="http"
     db=tmp/"queue.db"
-    peer=Path.cwd() / "peer.py"
-    sp.run([sys.executable,peer,"add",db,"D-1","Inspect a timetable"],check=True)
-    args=[sys.executable,peer,via,date,db]
+    sp.run([os.environ["HEKATE_TRIAGE_BIN"],"peer","add",db,"D-1","Inspect a timetable"],check=True)
+    args=[os.environ["HEKATE_TRIAGE_BIN"],"peer",via,date,db]
     with sp.Popen(args,stdin=sp.PIPE,stdout=sp.PIPE,stderr=sp.PIPE,bufsize=0) as p:
         serial=0
         session={}
@@ -129,7 +129,7 @@ def run(via,date,tmp):
                         else: assert answer["error"]["code"]==-32020
                     # A matching name reaches routing. The peer has no resources/read method.
                     for label,source,value in [
-                            ("overlap","","=?base64?="), ("empty","",""),
+                            ("overlap","=?base64?=","=?base64?="), ("empty","",""),
                             ("encoded-empty","",encoded("")), ("utf8","Łódź",encoded("Łódź")),
                             ("literal",encoded("other"),encoded(encoded("other")))]:
                         matched=label!="overlap"

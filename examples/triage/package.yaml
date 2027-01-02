@@ -10,8 +10,6 @@ description: A command line consumer of the Hekate library with a local SQLite p
 language: GHC2021
 extra-source-files:
 - README.md
-- peer.py
-- post.py
 - run.sh
 - package.yaml
 executables:
@@ -30,3 +28,13 @@ executables:
     - deepseq >= 1.4 && < 1.6
     - text >= 2 && < 3
     - process >= 1.6 && < 1.7
+    - base64-bytestring >= 1.2 && < 1.3
+    - case-insensitive >= 1.2 && < 1.3
+    - direct-sqlite >= 2.3 && < 2.4
+    - http-client >= 0.7 && < 0.8
+    - http-types >= 0.12 && < 0.13
+    - network >= 3.1 && < 3.3
+    - scientific >= 0.3 && < 0.4
+    - time >= 1.12 && < 1.16
+    - wai >= 3.2 && < 3.3
+    - warp >= 3.3 && < 3.5

@@ -1,4 +1,5 @@
 """Black box MCP negotiation checks using synthetic peers in disposable stores."""
+import os
 import json,sys,subprocess as sp,tempfile,contextlib,http.client
 from pathlib import Path
 if not __debug__: raise RuntimeError("Enable assertions")
@@ -10,7 +11,7 @@ version="MCP-Protocol-Version"
 @contextlib.contextmanager
 def peer(kind,date):
     with tempfile.TemporaryDirectory() as d:
-        cmd=([sys.executable,"-B",target/"peer.py","http",date,Path(d)/"db"] if kind=="triage"
+        cmd=([os.environ["HEKATE_TRIAGE_BIN"], "peer","http",date,Path(d)/"db"] if kind=="triage"
            else [target,kind,"nov" if date==nov else "jul"])
         with sp.Popen(cmd,stdin=sp.PIPE,stdout=sp.PIPE) as p:
             try: yield int(p.stdout.readline())
