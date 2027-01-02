@@ -8,7 +8,7 @@ from contextlib import closing
 from http.client import HTTPConnection
 from itertools import count
 from pathlib import Path
-import peer
+import scenarios as peer
 
 
 class Census(peer.Peer):
@@ -100,7 +100,7 @@ def run():
     exe = Path(sys.argv[1]).resolve()
     with tempfile.TemporaryDirectory() as work:
         db = Path(work)/"queue.db"
-        sp.run([sys.executable, "-B", "peer.py", "add", db, "A", "Calendar"], check=True)
+        sp.run([os.environ["HEKATE_TRIAGE_BIN"], "peer", "add", db, "A", "Calendar"], check=True)
         before = db.read_bytes()
         for date in (peer.NOV, peer.JUL):
             census = Path(work)/date

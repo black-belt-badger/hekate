@@ -7,7 +7,7 @@ import tempfile
 from contextlib import contextmanager, closing
 from pathlib import Path
 
-from peer import JUL, NOV, connect
+from scenarios import JUL, NOV, connect
 
 if not __debug__:
     sys.exit("Run with Python assertions enabled")

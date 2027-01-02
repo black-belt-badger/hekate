@@ -1,4 +1,5 @@
 """Exercise identical November readiness and July HTTP ordering on both services."""
+import os
 import base64
 from contextlib import closing
 from pathlib import Path
@@ -71,7 +72,7 @@ def headers(db):
 def seed(folder):
     if queue:
         db = Path(folder) / "queue.db"
-        sp.run([sys.executable, "peer.py", "add", db, "A", "Plan"], check=True, timeout=6)
+        sp.run([os.environ["HEKATE_TRIAGE_BIN"], "peer", "add", db, "A", "Plan"], check=True, timeout=6)
         return db
     return None
 

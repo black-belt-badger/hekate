@@ -52,7 +52,7 @@ def run(name):
             for opt in (0,1):
                 if sum(s.startswith(f"{tag}-{opt} ") for s in lines)!=n: result["exit"]=1
     if name=="triage" and rc==0:
-        for probe,size in (("http-fields",23),("padding",7),("expiry",13),("lifetime",27),("retirement",16),("diagnostics",20)):
+        for probe,size in (("http-fields",23),("padding",7),("expiry",15),("lifetime",27),("retirement",16),("diagnostics",20)):
             if len((out/"triage"/(probe+".jsonl")).read_text().splitlines())!=size: result["exit"]=1
         result["workflows"]=len((out/"triage/results.jsonl").read_text().splitlines())
         result["negotiations"]=len((out/"triage/negotiation.jsonl").read_text().splitlines())

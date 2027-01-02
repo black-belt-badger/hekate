@@ -1,11 +1,13 @@
 LICENSE
 README.md
 app/Main.hs
+app/PeerProtocol.hs
+app/PeerStore.hs
 app/Queue.hs
 app/Supervisor.hs
 app/Transport.hs
+app/TriagePeer.hs
+app/TriagePost.hs
 package.yaml
-peer.py
-post.py
 run.sh
 triage.cabal

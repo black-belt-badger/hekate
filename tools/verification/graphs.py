@@ -23,7 +23,11 @@ def check(edges, versions, wire):
                     seen.add(dep)
         assert seen.intersection(allowed) == expected, (name, seen)
         if name != "hekate-tests":
-            assert not seen.intersection({"hspec", "warp", "wai"})
+            assert "hspec" not in seen
+            if name == "triage":
+                assert {"warp", "wai", "direct-sqlite", "http-client"} <= set(edges[name])
+            else:
+                assert not seen.intersection({"warp", "wai"})
             # aeson itself depends on QuickCheck. No local runtime uses it directly.
             assert "QuickCheck" not in edges[name]
         else:

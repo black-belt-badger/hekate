@@ -1,4 +1,5 @@
 """Exercise literal argv and revision-1 admission with the installed client."""
+import os
 from contextlib import closing
 import json
 from pathlib import Path
@@ -10,7 +11,7 @@ from roundtrip import endpoint, NOV, JUL
 
 
 def add(db, key, title, allowed=True):
-    p = sp.run([sys.executable, "peer.py", "add", db, key, title], capture_output=True, timeout=8)
+    p = sp.run([os.environ["HEKATE_TRIAGE_BIN"], "peer", "add", db, key, title], capture_output=True, timeout=8)
     if allowed:
         assert p.returncode == 0, p.stderr
     else:

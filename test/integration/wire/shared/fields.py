@@ -17,9 +17,9 @@ class Record(http.client.HTTPConnection):
 def exercise(kind,date,db):
     queue=kind=="triage"
     if queue:
-        sp.run([sys.executable,"peer.py","add",db,"A","Calendar"],env=env,cwd=src,check=True)
+        sp.run([os.environ["HEKATE_TRIAGE_BIN"], "peer","add",db,"A","Calendar"],env=env,cwd=src,check=True)
         pristine=db.read_bytes()
-    command=[sys.executable,"peer.py","http",date,db] if queue else [quote,"http","jul" if date==JUL else "nov"]
+    command=[os.environ["HEKATE_TRIAGE_BIN"], "peer","http",date,db] if queue else [quote,"http","jul" if date==JUL else "nov"]
     with sp.Popen(command,env=env,cwd=src,stdin=sp.PIPE,stdout=sp.PIPE) as server:
         try:
             port=int(server.stdout.readline())

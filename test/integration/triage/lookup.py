@@ -1,4 +1,5 @@
 """A compact JSON writer and a separate installed CLI share only the database."""
+import os
 from contextlib import closing
 import json
 from pathlib import Path
@@ -6,7 +7,7 @@ import sqlite3
 import subprocess as sp
 import sys
 import tempfile
-from peer import JUL, NOV, connect
+from scenarios import JUL, NOV, connect
 from roundtrip import endpoint
 
 from metadata import connection, hello, log
@@ -49,7 +50,7 @@ def exercise(date, via, label, db):
         assert width(successor) == 61440 + int(label == "joint-row")
         assert width(ticket) + 4*(ticket.count("\b")+ticket.count("\f")) == 61440
         assert width(op) + 4*(op.count("\b")+op.count("\f")) == 61440 + 4*int(label == "joint-key")
-    add = sp.run([sys.executable, "peer.py", "add", db, ticket, title], capture_output=True, timeout=6)
+    add = sp.run([os.environ["HEKATE_TRIAGE_BIN"], "peer", "add", db, ticket, title], capture_output=True, timeout=6)
     assert (add.returncode == 0) == imported
     if not imported:
         assert b"lookup budget" in add.stderr and not db.exists()
@@ -132,7 +133,7 @@ for profile in (NOV, JUL):
                 if case == "tabs":
                     stock = Path(work)/"stock.db"
                     key, reference = CASES[case][:2]
-                    sp.run([sys.executable, "peer.py", "add", stock, key, "Plan"], check=True)
+                    sp.run([os.environ["HEKATE_TRIAGE_BIN"], "peer", "add", stock, key, "Plan"], check=True)
                     with endpoint(profile, transport, stock, False) as cli:
                         decision, prompts = cli("claim", key, "Ada", reference)
                     assert decision["outcome"] == "claimed" and len(prompts) == (2 if profile == JUL else 1)

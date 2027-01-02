@@ -1,11 +1,9 @@
 path	phase	role	caller	inputs	outputs	failure	destination	owner
-examples/triage/peer.py	installed	runtime peer	Transport.hs stdio, Triage guide and verify.sh harness	date, binding, queue, JSON requests	stdio replies, HTTP responses and SQLite rows	protocol refusal or inconsistent durable assignment	Triage #59	Triage
-examples/triage/post.py	installed	runtime helper	Transport.hs POST and DELETE	port, request or session ID	status and response bytes	missing status or malformed HTTP entity	Triage #59	Triage
 packages/hekate-server/examples/red.py	package	peer	hekate-quickstart via root/client guide and server guide	Red executable, both protocol dates	quick-start.log	wrong colour, refusal, invalid params or unclean EOF	Red #52 and wire #58	Server
 test/integration/source/fixtures/public.py	verify	fixture	test/integration/source.sh	legacy public client and server	legacy.log	wrong correlation, effect count or reconciliation	wire #58	Wire
 test/integration/triage/admission.py	verify	driver	test/integration/triage/verify.sh	dated queue endpoints and raw messages	admission.jsonl	invalid message changes durable state	Triage #59	Triage
 test/integration/triage/arguments.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	arguments.jsonl	literal arguments misparsed as runtime options	Triage #59	Triage
-test/integration/triage/controlled_peer.py	verify	fixture	probe.py	packaged Peer and selected fault	controlled replies and trace	wrong handling of perturbed peer results	Triage #59	Triage
+test/integration/triage/controlled_peer.py	verify	fixture	probe.py	fixture Peer and selected fault	controlled replies and trace	wrong handling of perturbed peer results	Triage #59	Triage
 test/integration/triage/diagnostics.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	diagnostics.jsonl	ambiguous partial read or refusal	Triage #59	Triage
 test/integration/triage/exercise.py	verify	driver	verify.sh and contributor replay	extracted queue and installed CLI	results.jsonl and traces	wrong claim, recovery or approval state	Triage #59	Triage
 test/integration/triage/expiry.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	expiry.jsonl	first expiry masks sibling result	Triage #59	Triage
@@ -18,14 +16,14 @@ test/integration/triage/padding.py	verify	driver	test/integration/triage/verify.
 test/integration/triage/probe.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	controls.jsonl	incorrect consent or duplicate operation	Triage #59	Triage
 test/integration/triage/queueops.py	verify	module	diagnostics, expiry, padding, relay and retirement modules	extracted queue and installed CLI	seeded queue, managed endpoint and decoded records	setup or endpoint failure	Triage #59	Triage
 test/integration/triage/receipt.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	receipts.jsonl	receipt disagrees with approved intent	Triage #59	Triage
-test/integration/triage/receipt_peer.py	verify	fixture	receipt.py	packaged Peer and receipt scenario	altered or traced replies	acceptance of altered assignments	Triage #59	Triage
+test/integration/triage/receipt_peer.py	verify	fixture	receipt.py	fixture Peer and receipt scenario	altered or traced replies	acceptance of altered assignments	Triage #59	Triage
 test/integration/triage/refusals.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	refusals.jsonl	different terminal and redirected decisions	Triage #59	Triage
 test/integration/triage/relay.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	relay.jsonl	final CLI request alters field semantics	Triage #59	Triage
 test/integration/triage/repeated.py	verify	driver	test/integration/triage/verify.sh	live HTTP queue and repeated fields	repeated.jsonl	duplicate required fields accepted	Triage #59	Triage
 test/integration/triage/restart.py	verify	driver	verify.sh and contributor replay	extracted queue and installed CLI	restart.jsonl	lost reply causes duplicate write	Triage #59	Triage
 test/integration/triage/retirement.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	retirement.jsonl	eviction disrupts pending handshakes	Triage #59	Triage
 test/integration/triage/roundtrip.py	verify	driver	test/integration/triage/verify.sh	extracted queue and installed CLI	roundtrip.jsonl	stored row differs from approved intent	Triage #59	Triage
-test/integration/triage/scenarios.py	verify	fixture	exercise, diagnostics, refusals, roundtrip and restart modules	packaged Peer and selected scenario	fault responses and trace	missed interrupt, refusal or lost reply	Triage #59	Triage
+test/integration/triage/scenarios.py	verify	fixture	exercise, diagnostics, refusals, roundtrip and restart modules	fixture Peer and selected scenario	fault responses and trace	missed interrupt, refusal or lost reply	Triage #59	Triage
 test/integration/triage/wire.py	verify	driver	test/integration/triage/verify.sh	raw pipe and HTTP traffic to packaged queue	wire.jsonl	wrong notification, status or protocol response	Triage #59	Triage
 test/integration/wire/agreement_release.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	agreement_release.jsonl	agreement release or acknowledgement error	wire #58	Wire
 test/integration/wire/boundaries.py	verify	driver	test/integration/source.sh	compiled quote peer and synthetic frames	boundaries.jsonl	HTTP framing error at socket boundary	wire #58	Wire
