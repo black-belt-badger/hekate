@@ -1,0 +1,72 @@
+cabal-version: 1.12
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           hekate-mutation-trial
+version:        0.1.0.0
+build-type:     Simple
+extra-source-files:
+    observe.bash
+    test/driver.bash
+
+library
+  exposed-modules:
+      Trial
+  other-modules:
+      Paths_hekate_mutation_trial
+  hs-source-dirs:
+      src
+  ghc-options: -Wall -Wcompat -Werror
+  build-depends:
+      aeson
+    , async
+    , base >=4.20 && <5
+    , bytestring
+    , directory
+    , filepath
+    , interactive-process
+    , process
+    , temporary
+    , unix
+  default-language: GHC2021
+
+executable hekate-mutation-trial
+  main-is: Main.hs
+  other-modules:
+      Paths_hekate_mutation_trial
+  hs-source-dirs:
+      app
+  ghc-options: -Wall -Wcompat -Werror -threaded
+  build-depends:
+      base >=4.20 && <5
+    , bytestring
+    , directory
+    , filepath
+    , hekate-mutation-trial
+    , interactive-process
+    , process
+    , temporary
+    , unix
+  default-language: GHC2021
+
+test-suite trial-tests
+  type: exitcode-stdio-1.0
+  main-is: Main.hs
+  other-modules:
+      Paths_hekate_mutation_trial
+  hs-source-dirs:
+      test
+  ghc-options: -Wall -Wcompat -Werror -threaded
+  build-depends:
+      async
+    , base >=4.20 && <5
+    , bytestring
+    , directory
+    , filepath
+    , hekate-mutation-trial
+    , process
+    , temporary
+    , unix
+  default-language: GHC2021
