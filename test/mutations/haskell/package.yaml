@@ -1,0 +1,28 @@
+name: hekate-mutation-trial
+version: 0.1.0.0
+language: GHC2021
+ghc-options: [-Wall, -Wcompat, -Werror]
+dependencies:
+  - base >= 4.20 && < 5
+  - bytestring
+  - directory
+  - filepath
+  - process
+  - temporary
+  - unix
+extra-source-files: [observe.bash, test/driver.bash]
+library:
+  source-dirs: src
+  dependencies: [aeson, async, interactive-process]
+executables:
+  hekate-mutation-trial:
+    main: Main.hs
+    source-dirs: app
+    ghc-options: [-threaded]
+    dependencies: [hekate-mutation-trial, interactive-process]
+tests:
+  trial-tests:
+    main: Main.hs
+    source-dirs: test
+    ghc-options: [-threaded]
+    dependencies: [async, hekate-mutation-trial]
