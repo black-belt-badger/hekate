@@ -1,0 +1,17 @@
+name: hekate-quint
+version: 0.1.0.0
+synopsis: Side-by-side finite-state verification for Hekate
+ghc-options: -Wall -Werror
+executables:
+  hekate-quint:
+    main: Main.hs
+    ghc-options: -threaded
+    source-dirs: app
+    dependencies:
+      - aeson
+      - base
+      - bytestring
+      - containers
+      - filepath
+      - quint-tlc
+      - text
