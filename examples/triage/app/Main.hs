@@ -17,6 +17,8 @@ import System.Environment (getArgs, lookupEnv)
 import System.Exit (ExitCode(..), exitFailure)
 import System.IO
 import Text.Read (readMaybe)
+import qualified TriagePeer
+import qualified TriagePost
 import Transport
 
 quoted :: Text -> String
@@ -173,6 +175,9 @@ main = do
   args <- getArgs
   -- Keep the old optional --RTS prefix before DATE. Never strip command data.
   case dropWhile (== "--RTS") args of
+    "peer":rest -> TriagePeer.runPeer rest
+    ["post",port] -> TriagePost.runPost port False
+    ["post",port,"delete"] -> TriagePost.runPost port True
     date:via:address:args' | not (any blankArgument args'), Just command <- parseCommand (map T.pack args') -> do
       rev <- case date of
         "2025-11-25" -> pure November2025

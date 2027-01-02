@@ -6,7 +6,7 @@ import pty
 import subprocess as sp
 import sys
 import tempfile
-from peer import NOV, JUL
+from scenarios import NOV, JUL
 
 if not __debug__:
     sys.exit("Enable assertions")
@@ -18,7 +18,7 @@ paths = {"initial-field": "/inputSchema/properties/worker/description",
 
 def exercise(date, via, label, title, folder):
     db, trace = Path(folder)/"queue.db", Path(folder)/"calls"
-    sp.run([sys.executable, "peer.py", "add", db, "A", title], check=True, timeout=6)
+    sp.run([os.environ["HEKATE_TRIAGE_BIN"], "peer", "add", db, "A", title], check=True, timeout=6)
     env = dict(os.environ, TRIAGE_PEER=str(Path(__file__).resolve().with_name("scenarios.py")), TRIAGE_CASE=label, TRIAGE_TRACE=str(trace))
     before = db.read_bytes()
     proc = None

@@ -4,13 +4,13 @@ Claim and receipt commands reject all-blank arguments before opening a peer or p
 
 ## Local queue consumer
 
-Triage is a local work queue for assigning a reviewed ticket once. The Haskell CLI reads two pages of tools, inspects the item, asks the operator to approve a specific revision and checks the resulting receipt. An independent Python service stores the assignment in SQLite. Stop both processes and reopen the same database to find out what happened. All examples use local synthetic data.
+Triage is a local work queue for assigning a reviewed ticket once. The Haskell CLI reads two pages of tools, inspects the item, asks the operator to approve a specific revision and checks the resulting receipt. A Haskell peer stores the assignment in SQLite. Stop both processes and reopen the same database to find out what happened. All examples use local synthetic data.
 
 For a known queue tool, missing or extra fields, blank text, and invalid revision values yield a correlated tool result with `isError: true` and a field diagnostic. The HTTP status is 200. The advertised integer type matches the typed Haskell client. The assignment domain requires a positive revision. The peer validates arguments before reading or writing any offers or assignments. Unknown tools, malformed call envelopes and invalid continuation metadata use protocol errors. See the [November tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#error-handling) and [July tools specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#error-handling).
 
 ## Try it
 
-Use GHC 9.10.3, Cabal 3.16.1.0, Python 3.11+ with SQLite, a UTF-8 locale
+Use GHC 9.10.3, Cabal 3.16.1.0, a UTF-8 locale
 and a writable temporary directory. In a checkout, run
 `./tools/verify-release bootstrap` at the root and select its external
 tools and caches in the current shell using the contributor instructions.
@@ -22,15 +22,14 @@ create a `cabal.project` with `packages: .` followed on the same line by
 the paths of the two library directories. Add
 `index-state: 2026-12-08T00:00:00Z` and `optimization: False` on separate
 lines. Run `cabal update` and `cabal build --only-dependencies exe:triage`
-once. The [wrapper](run.sh) builds offline. Keep [peer.py](peer.py)
-and [post.py](post.py) beside it. The CLI uses the public client and shared
-modules and the GHC process package. The queue service uses only Python.
+once. The [wrapper](run.sh) builds offline. The installed executable includes the SQLite peer and loopback HTTP helper. The CLI uses the public client and shared
+modules and the GHC process package.
 
 ```bash
 set -euo pipefail
 db="${TRIAGE_DEMO_DB:-$(mktemp -d)/work.db}"
-python3 peer.py add "$db" T-7 'Review the Łódź timetable'
-python3 peer.py add "$db" T-8 'Verify platform changes'
+bash run.sh peer add "$db" T-7 'Review the Łódź timetable'
+bash run.sh peer add "$db" T-8 'Verify platform changes'
 bash run.sh 2025-11-25 stdio "$db" show T-7 T-8
 bash run.sh 2026-07-28 stdio "$db" claim-pinned T-7 Ada dispatch-7
 bash run.sh 2025-11-25 stdio "$db" check T-7 Ada dispatch-7 1 'Review the Łódź timetable'
@@ -42,7 +41,7 @@ Type `yes` at both July prompts. A different answer or EOF declines locally. The
 
 On July HTTP, a required protocol version, method or mirrored name must occur exactly once. Repeating a field, including under different casing, yields HTTP 400 and −32020 before routing. A rejected request leaves any pending offer available.
 
-For loopback HTTP run `python3 peer.py http 2026-07-28 "$db"` in a terminal. It prints an ephemeral port. In a second terminal run `bash run.sh 2026-07-28 http PORT show T-7` with the printed number. Stop the service with Ctrl-C. Repeat with 2025-11-25 on both sides for initialization and pairing.
+For loopback HTTP run `bash run.sh peer http 2026-07-28 "$db"` in a terminal. It prints an ephemeral port. In a second terminal run `bash run.sh 2026-07-28 http PORT show T-7` with the printed number. Stop the service with Ctrl-C. Repeat with 2025-11-25 on both sides for initialization and pairing.
 
 | Command | Contract |
 | --- | --- |
@@ -72,7 +71,7 @@ The command exits zero for an inspected, claimed or verified result with clean e
 
 ## Receipt limits
 
-Before opening SQLite, `peer.py add` checks the entire compact unassigned row, including revision 1 and empty assignee and operation fields. The 61,440-byte limit reserves room for the response envelope on both dates and bindings. An individually admissible key can still make the row too large. For example, 61,438 ASCII characters in the key leave no room for a title and the rest of the row under this policy. Some imports that previously worked on one binding are now refused on all. Existing rows are unchanged. For an oversized historical unassigned ticket, stop writers and inspect `jobs` locally in read-only mode by ticket.
+Before opening SQLite, `triage peer add` checks the entire compact unassigned row, including revision 1 and empty assignee and operation fields. The 61,440-byte limit reserves room for the response envelope on both dates and bindings. An individually admissible key can still make the row too large. For example, 61,438 ASCII characters in the key leave no room for a title and the rest of the row under this policy. Some imports that previously worked on one binding are now refused on all. Existing rows are unchanged. For an oversized historical unassigned ticket, stop writers and inspect `jobs` locally in read-only mode by ticket.
 
 Before prompting, the CLI encodes the proposed successor including the assigned worker, operation and incremented revision. The peer independently checks it before creating or consuming an offer and before assignment. The maximum row is 61,440 bytes of compact UTF-8 JSON. This leaves 4 KiB in the client’s 65,536-byte frame for the surrounding result, request ID, dated metadata and local headers. The peer reserves up to 2,048 encoded bytes for an assignment request ID. The ordinary client uses small integers. The separate request limit still applies, especially when pinned metadata repeats the operation ID.
 
@@ -112,8 +111,8 @@ An unavailable or nonmatching record remains unresolved. Do not retry the write 
 - [Queue](app/Queue.hs) owns typed wire products, domain checks and the optional July terms.
 - [Supervisor](app/Supervisor.hs) uses the library supervisor, limits restored lookup retries to one prompt, and classifies final evidence.
 - [Main](app/Main.hs) handles human decisions, overlapping reads and reconciliation.
-- [Transport](app/Transport.hs) uses the package stdio adapter and a [local HTTP helper](post.py). One process sends one POST and publishes the head. It waits for the entity request, then reads bounded JSON with a six-second socket timeout. The lane owns cleanup even if it skips the read. The local queue peer returns JSON. An SSE response from another server produces a media failure in this helper. General Streamable HTTP clients must support JSON and SSE on both dates.
-- [Peer](peer.py) owns the SQLite transaction and independent MCP implementation.
+- [Transport](app/Transport.hs) uses the package stdio adapter and a [local HTTP helper](app/TriagePost.hs). One process sends one POST and publishes the head. It waits for the entity request, then reads bounded JSON with a six-second socket timeout. The lane owns cleanup even if it skips the read. The local queue peer returns JSON. An SSE response from another server produces a media failure in this helper. General Streamable HTTP clients must support JSON and SSE on both dates.
+- [Peer](app/TriagePeer.hs) owns the SQLite transaction and independent MCP implementation.
 
 The [November transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management) uses a session. The CLI makes one best-effort DELETE for its last accepted, unexpired pairing, including an interrupted handshake before readiness on disposal. A peer can decline it. `Clean` describes local cleanup. The single-threaded queue holds at most 16 November HTTP entries, including unfinished handshakes. Valid session use refreshes recency. Initializing at capacity retires the least recently used entry, which can include a live idle client. Its next request gets 404. Recovery never replays that request. GET returns 405. A successful DELETE returns 204 without Content-Length and subsequent use returns 404, including a pending initialized notification. The readiness 404 has no JSON-RPC body. Recovery starts a new session without replaying the interrupted read. POST and DELETE strip outer spaces and tabs from each field separately, preserving duplicates for rejection. [July](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http#earlier-streamable-http-revisions) keeps no HTTP pairings and declines both legacy methods with 405.
 

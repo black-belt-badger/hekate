@@ -10,11 +10,12 @@ from pathlib import Path
 
 nov, jul = "2025-11-25", "2026-07-28"
 exe = str(Path(sys.argv[1]).resolve())
+os.environ["HEKATE_TRIAGE_BIN"] = exe
 for date, other in [(nov, jul), (jul, nov)]:
     with tempfile.TemporaryDirectory() as work:
         db = Path(work) / "store.db"
         log = Path(work) / "trace.jsonl"
-        sp.run([sys.executable, "peer.py", "add", db, "R-3", "Verify Łódź timetable"], check=True)
+        sp.run([os.environ["HEKATE_TRIAGE_BIN"], "peer", "add", db, "R-3", "Verify Łódź timetable"], check=True)
         env = dict(os.environ, TRIAGE_TRACE=str(log), TRIAGE_PEER=str(Path(__file__).resolve().with_name("scenarios.py")),
                    TRIAGE_CASE="interrupt", PYTHONDONTWRITEBYTECODE="1")
         env.pop("TRIAGE_WORKER_MS", None)

@@ -91,5 +91,5 @@ triage	PASS regression approved writes 6
 triage	PASS regression July claim and November receipt reads 7
 triage	PASS regression July mirrored header values 23
 triage	PASS regression HTTP methods and lifetime 27
-triage	PASS regression paired HTTP reads 13
+triage	PASS regression paired HTTP reads 15
 triage	PASS regression paired join 12

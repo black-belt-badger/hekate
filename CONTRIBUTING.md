@@ -117,7 +117,7 @@ explains the staged policy, exceptions and removal procedure.
 ## Replay Triage against the independent queue
 
 After bootstrap, use the prepared shell above. From the repository root, build
-the external caller and replay against its separate Python peer. Use a fresh
+the external caller and replay the instrumented Python fixture. Use a fresh
 external evidence directory and keep Python assertions enabled.
 
 ```bash
@@ -126,7 +126,7 @@ root=$PWD
 cd examples/triage
 cabal build --builddir="$evidence/build" exe:triage
 triage=$(cabal list-bin --offline --builddir="$evidence/build" exe:triage)
-export PYTHONPATH="$PWD"
+export HEKATE_TRIAGE_BIN="$triage"
 unset PYTHONOPTIMIZE TRIAGE_PEER TRIAGE_CASE TRIAGE_TRACE TRIAGE_WORKER_MS
 timeout 360 python3 -B "$root/test/integration/triage/exercise.py" \
   "$triage" "$evidence/traces" > "$evidence/workflows.jsonl"

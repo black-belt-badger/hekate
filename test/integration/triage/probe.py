@@ -16,15 +16,15 @@ def make(date,via,mode):
     with tempfile.TemporaryDirectory(dir=out) as d:
         db=Path(d)/"q.db"
         events=Path(d)/"events"
-        sp.run([sys.executable,"peer.py","add",db,"T-9","Resolve duplicate"],cwd=tr,check=True)
+        sp.run([os.environ["HEKATE_TRIAGE_BIN"], "peer","add",db,"T-9","Resolve duplicate"],cwd=tr,check=True)
         env=dict(os.environ,PYTHONPATH=str(tr),MODE=mode,EVENTS=str(events),PYTHONDONTWRITEBYTECODE="1")
         for key in ["TRIAGE_WORKER_MS","TRIAGE_PEER","TRIAGE_CASE","TRIAGE_TRACE"]: env.pop(key,None)
         server=None
         yield_start=str(db)
-        peer=controlled if mode not in ("plain-race","ordinary","plain-pinned") else tr/"peer.py"
+        peer=controlled if mode not in ("plain-race","ordinary","plain-pinned") else None
         if peer==controlled: env["TRIAGE_PEER"]=str(controlled)
         if via=="http":
-            server=sp.Popen([sys.executable,peer,"http",date,db],text=True,stdout=sp.PIPE,cwd=tr,env=env)
+            server=sp.Popen(([sys.executable,peer] if peer else [os.environ["HEKATE_TRIAGE_BIN"],"peer"]) + ["http",date,db],text=True,stdout=sp.PIPE,cwd=tr,env=env)
             yield_start=server.stdout.readline().strip()
             assert yield_start.isdigit()
         def start(command):

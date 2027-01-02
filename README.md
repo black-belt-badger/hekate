@@ -114,7 +114,7 @@ replay a write to find out what happened.
 4. If July requests another round, ask again. Revalidate the original binding on every attempted continuation. A restored lookup also requires a fresh decision.
 5. The SQLite service conditionally assigns one version. Retain the approved title and revision before issue. After loss, a fresh process can verify a receipt against that approval. A lookup by identity alone returns `assignment-found` and leaves settlement open. An unresolved query gives no permission to repeat a write.
 
-The [independent Python peer](examples/triage/peer.py) and [Haskell caller](examples/triage/app/Main.hs) share no implementation modules. The queue is a second executable consumer alongside the purchase workflow.
+The [Haskell queue peer](examples/triage/app/TriagePeer.hs) and [Haskell caller](examples/triage/app/Main.hs) share no implementation modules. The queue is a second executable consumer alongside the purchase workflow.
 
 ## What happens during a purchase
 
@@ -156,7 +156,7 @@ Only the [2026-07-28 revision](https://modelcontextprotocol.io/specification/202
 
 The suite uses child processes, controlled adapters, a loopback Warp server and an HTTP relay. The HTTP client corpus includes simulated framed exchanges. Hekate supports selected schema and text shapes, no general task engine, no full JSON Schema validator, no durable order store and no general remote deployment. See [policy and limits](docs/developer/runtime.md).
 
-Triage's [HTTP helper](examples/triage/post.py) accepts JSON only and reports SSE as a
+Triage's [HTTP helper](examples/triage/app/TriagePost.hs) accepts JSON only and reports SSE as a
 media failure. The [July publisher](docs/developer/runtime.md#july-interim-response-metadata)
 omits optional server identity on interim state-only input requests.
 

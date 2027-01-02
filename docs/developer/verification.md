@@ -131,7 +131,7 @@ file hashes in `*.inventory.json` and the raw bytes in `pkg/`. The
 [reader](../../packaging/haskell/Archive.hs) rejects unexpected prefixes, duplicate
 members, missing files, extra files and changed bytes before extraction.
 The Hspec mode control extracts Triage with non-executable `run.sh` and executable
-`peer.py`, checks permissions and runs the script through Bash.
+`app/TriagePeer.hs`, checks permissions and runs the script through Bash.
 Each extracted directory gets `haddock-bundles check-markdown` from the pinned
 packaging Stack project, followed by `cabal check`. The [documentation Hspec suite](../../packaging/haskell/DocumentationSpec.hs) checks
 the source snapshot, guide routes, published examples and standalone package fixtures.
@@ -197,7 +197,7 @@ The expected count is 31 November stdio, 32 November HTTP, 36 July stdio and 38 
 
 ## Paired reads and worker lifetime
 
-[PairScope](../../test/integration/triage/PairScope.hs) drives the real supervisor and ticket reader through interrupted joins and a synchronous sibling failure. [Expiry](../../test/integration/triage/expiry.py) checks status preservation and independent paired reads through the packaged CLI. [Lifetime](../../test/integration/triage/lifetime.py) measures peer counts separately from local disposal, including abandoned initialization and eviction. [The runner](../../test/integration/triage/verify.sh) checks 12, 13 and 27 records respectively.
+[PairScope](../../test/integration/triage/PairScope.hs) drives the real supervisor and ticket reader through interrupted joins and a synchronous sibling failure. [Expiry](../../test/integration/triage/expiry.py) checks status preservation and independent paired reads through the packaged CLI. [Lifetime](../../test/integration/triage/lifetime.py) measures peer counts separately from local disposal, including abandoned initialization and eviction. [The runner](../../test/integration/triage/verify.sh) checks 12, 15 and 27 records respectively.
 
 ## HTTP response padding
 
@@ -319,14 +319,11 @@ installed and Triage records, runner hashes and mutation witnesses.
 
 ### Shipped files and independent checks
 
-Each of Stack and Cabal ships three scripts across four archives. Shared and
-client ship zero. Server ships the Red driver. Triage ships the SQLite queue
-peer and the HTTP helper. Its [transport](../../examples/triage/app/Transport.hs)
-starts the interpreter even with a TRIAGE_PEER override. Each POST uses one
-helper, and disposal with a session ID uses another. Keep these runtime
-dependencies visible until [#59](https://github.com/black-belt-badger/hekate/issues/59).
-The queue implements the other side of the protocol independently of Haskell.
-Fault fixtures that import its implementation add no independent peer.
+The server archive ships the Red driver. The other three archives contain no
+Python files. Triage starts its own executable for the SQLite queue peer,
+loopback POST and session DELETE. Its installed integration check runs both
+transports on both dates with an empty executable search path. Fault-injection
+tests can select an executable stdio peer with `TRIAGE_PEER`.
 
 Two independent **test peers** have reviewed exceptions. Red checks both
 dates over stdio in the packaged quick start pending

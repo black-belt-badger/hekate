@@ -1,4 +1,5 @@
 """Send distinct HTTP field lines to the packaged queue, including a live offer."""
+import os
 from contextlib import closing
 from http.client import HTTPConnection
 from pathlib import Path
@@ -7,7 +8,7 @@ import sqlite3
 import subprocess as sp
 import sys
 import tempfile
-from peer import JUL, PREFIX, encode
+from scenarios import JUL, PREFIX, encode
 
 if not __debug__:
     sys.exit("Enable assertions")
@@ -104,8 +105,8 @@ def exercise(db, port):
 
 with tempfile.TemporaryDirectory() as work:
     db = Path(work)/"cases.db"
-    sp.run([sys.executable, "peer.py", "add", db, "A", "Plan"], check=True, timeout=6)
-    with sp.Popen([sys.executable, "peer.py", "http", JUL, db], stdout=sp.PIPE) as peer:
+    sp.run([os.environ["HEKATE_TRIAGE_BIN"], "peer", "add", db, "A", "Plan"], check=True, timeout=6)
+    with sp.Popen([os.environ["HEKATE_TRIAGE_BIN"], "peer", "http", JUL, db], stdout=sp.PIPE) as peer:
         try:
             port = int(peer.stdout.readline())
             check_content_length(port)

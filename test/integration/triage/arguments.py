@@ -13,7 +13,7 @@ def run(date,via):
   with tempfile.TemporaryDirectory() as tmp:
     db=Path(tmp)/'queue.sqlite'
     def add(key,title):
-        subprocess.run([sys.executable,"peer.py","add",db,key,title],cwd=tr,env=env,check=True)
+        subprocess.run([os.environ["HEKATE_TRIAGE_BIN"], "peer","add",db,key,title],cwd=tr,env=env,check=True)
     def rows():
         with contextlib.closing(sqlite3.connect(db)) as c:
             return (c.execute("select * from jobs order by ticket").fetchall(),
@@ -21,7 +21,7 @@ def run(date,via):
     def call(*args,yes=b"yes\nyes\n"):
         p=None
         if via=="http":
-            p=subprocess.Popen([sys.executable,"peer.py","http",date,db],stdout=subprocess.PIPE,cwd=tr,env=env)
+            p=subprocess.Popen([os.environ["HEKATE_TRIAGE_BIN"], "peer","http",date,db],stdout=subprocess.PIPE,cwd=tr,env=env)
         try:
             addr=str(int(p.stdout.readline())) if p else str(db)
             cli=subprocess.run([exe,date,via,addr,*args],input=yes,capture_output=True,timeout=15,cwd=tr,env=env)
