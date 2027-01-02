@@ -1,0 +1,30 @@
+cabal-version: 1.12
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           hekate-quint
+version:        0.1.0.0
+synopsis:       Side-by-side finite-state verification for Hekate
+build-type:     Simple
+
+executable hekate-quint
+  main-is: Main.hs
+  other-modules:
+      Cases
+      Finite
+      QuintIR
+      Paths_hekate_quint
+  hs-source-dirs:
+      app
+  ghc-options: -Wall -Werror -threaded
+  build-depends:
+      aeson
+    , base
+    , bytestring
+    , containers
+    , filepath
+    , quint-tlc
+    , text
+  default-language: Haskell2010
