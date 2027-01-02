@@ -75,6 +75,16 @@ traces. Inspect each mutation driver's `executions.jsonl` for control and
 mutant exits, compiler proof, before and after source hashes and both streams.
 A later compile failure invalidates the earlier proof.
 
+[installed.sh](../../packaging/consumer/installed.sh) stages a fresh workspace
+from the package evidence and runs the Stack-built `hekate-installed` executable
+there. The compiler probes use the exact Hekate library unit IDs from the
+joint archive build plan. The runner reports named `CASE installed/…` entries
+on stderr and retains the existing proof markers and trace filenames.
+To replay against an existing package result, load the prepared environment
+from [contributor setup](../../CONTRIBUTING.md) and run
+`packaging/consumer/installed.sh /absolute/package-evidence/installed`
+with a fresh `installed` directory name.
+
 The installed runner writes redirected traces directly to `installed/`
 before checking status, row counts or agreement across runs. Both test and
 verify run [failure controls](../../tools/verification/runner_controls.py). Inspect

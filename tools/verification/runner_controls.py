@@ -91,6 +91,8 @@ with tempfile.TemporaryDirectory() as work:
     root = Path(work)
     scratch = root / "tmp"
     scratch.mkdir()
+    # Run the real Haskell orchestrator against stubbed children.
+    subprocess.run(["packaging/haskell/install-consumer-drivers", str(root), "installed"], check=True)
     os.environ.update(ORIGINAL_PATH=os.environ["PATH"], PATH=f"{root}:{os.environ['PATH']}",
                       TMPDIR=str(scratch), CONTROL=str(out), SLOW_COMPILER="")
     # Before packaging, stub the archive build and compilers, keeping real redirects.
@@ -126,6 +128,7 @@ exit 23
 for target in "$@"; do
   if [[ $target == hekate-readiness:exe:hekate-readiness ]]; then
     while [[ $1 != --local-bin-path ]]; do shift; done
+    cp "$(command -v hekate-installed)" "$2/"
     cp /bin/true "$2/hekate-conversations"
     cp "$(command -v hekate-readiness)" "$2/"
     exit 0
@@ -135,6 +138,10 @@ while [[ $# -gt 0 && $1 != run ]]; do shift; done
 if [[ $# == 4 && $2 == hekate-projects && $3 == -- && $4 == --store-package-db ]]; then
   cat >/dev/null
   echo fixture/package.db
+  exit 0
+fi
+if [[ $# == 6 && $2 == hekate-projects && $3 == -- && $4 == --installed-unit-ids ]]; then
+  printf '%s\n' hekate-{shared,client,server}-fixture
   exit 0
 fi
 [[ $# == 7 && $2 == hekate-projects && $3 == -- && $7 == joint ]] || exit 99
