@@ -114,6 +114,7 @@ component "warp 3.4.22\nlib" as n111
 component "witherable 0.5\nlib" as n112
 component "word8 0.1.4\nlib" as n113
 component "zlib 0.7.1.1\nlib" as n114
+component "zlib-clib 1.4\nlib" as n115
 n1 --> n12 : depends
 n1 --> n47 : depends
 n1 --> n88 : depends
@@ -699,5 +700,6 @@ n112 --> n108 : depends
 n113 --> n12 : depends
 n114 --> n12 : depends
 n114 --> n21 : depends
+n114 --> n115 : depends
 n114 --> n51 : exe-depends
 @enduml
