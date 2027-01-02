@@ -9,6 +9,7 @@ import qualified Data.ByteString.Lazy.Char8 as L
 import qualified Data.Map.Strict as M
 import Data.Maybe (fromMaybe)
 import ProjectPlan (projectPackages, verifyPlan)
+import Verification.Cabal.Plan (readPlanAt, select, unitId)
 import System.Directory (canonicalizePath, copyFile, createDirectory, getCurrentDirectory)
 import System.Environment (getArgs, getEnvironment, lookupEnv)
 import System.Exit (ExitCode(ExitSuccess), die)
@@ -55,6 +56,11 @@ main = do
       let storePath = withObject "cabal path" $ \obj -> obj .: "compiler" >>= (.: "store-path")
       path <- either die pure (eitherDecode' input >>= parseEither storePath)
       putStrLn (path ++ "/package.db")
+    ["--installed-unit-ids", root, path] -> do
+      plan <- readPlanAt root path
+      names <- projectPackages "joint"
+      selected <- either die pure (traverse (\name -> select plan name "lib") names)
+      mapM_ (putStrLn . unitId . fst) selected
     record:work:out:labels@(_:_) -> do
       source <- getCurrentDirectory
       records <- canonicalizePath record
@@ -62,4 +68,4 @@ main = do
       output <- canonicalizePath out
       packageFiles records
       forM_ labels (build source records workspace output)
-    _ -> die "usage: hekate-projects --store-package-db | RECORD WORK OUTPUT PROJECT..."
+    _ -> die "usage: hekate-projects --store-package-db | --installed-unit-ids ROOT PLAN | RECORD WORK OUTPUT PROJECT..."
